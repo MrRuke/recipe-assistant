@@ -2,6 +2,14 @@
 
 An intelligent culinary assistant that learns from your personal PDF cookbooks using Retrieval-Augmented Generation (RAG). Instead of relying on generic AI knowledge, this system provides accurate recipes directly from your own sources.
 
+**Next direction:** household profiles (height, weight, goals) and AI-adapted per-person portions/calories — see [docs/](docs/).
+
+## Documentation
+- [Architecture (as-is)](docs/ARCHITECTURE.md)
+- [Product vision](docs/PRODUCT_VISION.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Personalization spec](docs/PERSONALIZATION_SPEC.md)
+
 ## 🚀 Key Features
 - **RAG Engine:** Automatically retrieves relevant context from PDF books using vector similarity search.
 - **Smart Parsing:** Processes complex PDF layouts and splits them into meaningful segments for the AI.
