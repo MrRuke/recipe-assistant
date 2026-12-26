@@ -28,7 +28,7 @@ Project skills: `run-app`, `change-recipe-schema`.
 From the repo root, in Git Bash:
 
 ```bash
-.venv/Scripts/python start_all.py                    # backend :8000 + frontend :4200, uses real data
+.venv/Scripts/python start_all.py                    # backend :8020 + frontend :4200, uses real data
 .venv/Scripts/python -m pytest -q                    # backend tests, about 45 s; needs requirements-dev.txt
 .venv/Scripts/ruff check app scripts tests           # backend lint
 (cd frontend && npx ng build)

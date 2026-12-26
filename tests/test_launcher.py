@@ -1,3 +1,4 @@
+import json
 import subprocess
 from pathlib import Path
 
@@ -13,6 +14,16 @@ def test_only_this_computer_can_reach_the_app(monkeypatch):
     monkeypatch.setattr(launcher.uvicorn, "run", lambda app, **kw: calls.append(kw))
     launcher.run_server()
     assert calls[0]["host"] == "127.0.0.1"
+
+
+def test_the_frontend_finds_the_backend_and_port_8000_stays_free(monkeypatch):
+    calls = []
+    monkeypatch.setattr(launcher.uvicorn, "run", lambda app, **kw: calls.append(kw))
+    launcher.run_server()
+    proxy = json.loads((ROOT / "frontend/proxy.conf.json").read_text())
+    port = calls[0]["port"]
+    assert proxy["/api"]["target"] == f"http://localhost:{port}"
+    assert port != 8000  # the owner's other project uses it
 
 
 @pytest.mark.parametrize(

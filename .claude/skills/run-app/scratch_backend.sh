@@ -4,7 +4,7 @@
 # Usage: bash .claude/skills/run-app/scratch_backend.sh [port]
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-PORT="${1:-8000}"
+PORT="${1:-8020}"
 PY="$ROOT/.venv/Scripts/python"
 [ -x "$PY" ] || [ -x "$PY.exe" ] || PY="$ROOT/.venv/bin/python"
 

@@ -189,13 +189,13 @@ Notes:
 | `/save`, `DELETE /favorites/{id}` | OK |
 | Calorie calculation with live Gemini, all 8 saved recipes | OK, about 2-10 s each; 36 of 39 foods matched to USDA |
 | `/api/diary/read` with live Gemini | OK, 3-7 s for typed meals. For photos only a drawn picture was tried, no real food photo |
-| `pytest` | 212 pass, about 20 s |
+| `pytest` | 213 pass, about 20 s |
 | `ruff check` | Clean |
 | `ng build` | OK |
 | `ng test` | 143 pass |
 | `ng lint` | Clean |
 | `start_all.py` | OK; the backend listens on this computer only |
-| Docker | The compose files are valid, but the images were never built or run here (the daemon was not running) |
+| Docker | Built and run on Docker Desktop on 2026-12-26: logins, HTTPS with a local certificate, backup and restore work. Not run on a real server |
 
 ## Known defects
 

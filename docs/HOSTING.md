@@ -1,6 +1,6 @@
 # Hosting on your own server
 
-For a Linux server with Docker. **Not tried yet:** the images have never been built or run, so check each step (state of 2026-12-26). Run the commands on the server unless a step says otherwise. In the commands, `you@server` stands for your own login and address.
+For a Linux server with Docker. Tested on 2026-12-26 with Docker Desktop on Windows: build, logins, HTTPS with a local test certificate, backup, restore and restart. Not tested: a real server, a real domain and certificate, options B and C. Run the commands on the server unless a step says otherwise. In the commands, `you@server` stands for your own login and address.
 
 ## 1. If an older version runs there
 
@@ -9,6 +9,7 @@ It has no login. Stop it, and keep its data in case it holds recipes you want:
 ```bash
 cd ai-recepie
 docker compose down
+sudo chown -R $USER data    # Docker created these files as root
 cp -r data data-old
 git pull
 ```
@@ -40,7 +41,7 @@ From now on use only the server. The two copies do not sync.
 
 ## 3. Create the logins, before the app is reachable
 
-One for each of you. Use the same name as on the People page, so the diary opens on the right person. The command asks for the password.
+One for each of you. Use the same name as on the People page, so the diary opens on the right person. The command asks for the password. The first build takes about five minutes.
 
 ```bash
 docker compose build
@@ -85,7 +86,7 @@ It prints an `https://` address that only your own devices can open.
 
 - `docker compose ps` shows every service as running.
 - The address opens the login page with a lock in the address bar.
-- `http://your-server:8000` and `http://your-server:8080` do not open.
+- `http://your-server:8080` does not open.
 
 ## Later
 
