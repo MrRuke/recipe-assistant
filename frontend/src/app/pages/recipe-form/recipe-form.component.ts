@@ -5,6 +5,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RecipeService } from '../../api/api.service';
 import { Ingredient, Recipe, RecipeForm } from '../../api/models/all.i';
 import { ToastService } from '../../services/toast.service';
+import { LanguageService } from '../../services/language.service';
+import { Text } from '../../services/russian';
 
 /** Writes a new recipe, or edits a saved one when the address has an id. */
 @Component({
@@ -19,6 +21,7 @@ export class RecipeFormComponent implements OnInit {
     private router = inject(Router);
     private fb = inject(NonNullableFormBuilder);
 
+    protected t = inject(LanguageService).t;
     protected readonly recipeId = inject(ActivatedRoute).snapshot.paramMap.get('id');
     protected busy = signal<'loading' | 'sorting' | 'saving' | null>(null);
 
@@ -47,7 +50,7 @@ export class RecipeFormComponent implements OnInit {
     protected fillFromText(): void {
         const text = this.roughText.value.trim();
         if (!text || this.busy()) return;
-        if (this.hasContent() && !confirm('Replace what is already in the form?')) return;
+        if (this.hasContent() && !confirm(this.t('Replace what is already in the form?'))) return;
 
         this.busy.set('sorting');
         this.recipeService.parseRecipe(text).subscribe({
@@ -58,7 +61,7 @@ export class RecipeFormComponent implements OnInit {
             error: (err) => {
                 console.error(err);
                 this.busy.set(null);
-                this.toastService.show('Could not sort the text. You can still fill in the form yourself.');
+                this.toastService.show(this.t('Could not sort the text. You can still fill in the form yourself.'), 'error');
             }
         });
     }
@@ -68,7 +71,7 @@ export class RecipeFormComponent implements OnInit {
         const recipe = this.read();
         const problem = this.findProblem(recipe);
         if (problem) {
-            this.toastService.show(problem);
+            this.toastService.show(problem, 'error');
             return;
         }
 
@@ -78,13 +81,16 @@ export class RecipeFormComponent implements OnInit {
             : this.recipeService.createRecipe(recipe);
         request.subscribe({
             next: () => {
-                this.toastService.show('Recipe saved');
+                this.toastService.show(this.t('Recipe saved'), 'success');
                 this.router.navigateByUrl('/favorites');
             },
             error: (err: HttpErrorResponse) => {
                 console.error(err);
                 this.busy.set(null);
-                this.toastService.show(err.status === 404 ? 'This recipe no longer exists' : 'Could not save the recipe');
+                this.toastService.show(
+                    this.t(err.status === 404 ? 'This recipe no longer exists' : 'Could not save the recipe'),
+                    'error',
+                );
             }
         });
     }
@@ -108,8 +114,8 @@ export class RecipeFormComponent implements OnInit {
         });
     }
 
-    private leave(message: string): void {
-        this.toastService.show(message);
+    private leave(message: Text): void {
+        this.toastService.show(this.t(message), 'error');
         this.router.navigateByUrl('/favorites');
     }
 
@@ -150,13 +156,13 @@ export class RecipeFormComponent implements OnInit {
     }
 
     private findProblem(recipe: RecipeForm): string | null {
-        if (!recipe.title) return 'Give the recipe a name';
-        if (!recipe.ingredients.length) return 'Add at least one ingredient';
+        if (!recipe.title) return this.t('Give the recipe a name');
+        if (!recipe.ingredients.length) return this.t('Add at least one ingredient');
         const unnamed = recipe.ingredients.find(item => !item.name);
-        if (unnamed) return `Name the ingredient for "${unnamed.amount}"`;
+        if (unnamed) return this.t('Name the ingredient for "{amount}"', { amount: unnamed.amount });
         const numbers = [recipe.servings, recipe.prep_time_minutes];
         if (numbers.some(n => n !== null && (!Number.isInteger(n) || n < 1))) {
-            return 'People and minutes must be whole numbers above zero';
+            return this.t('People and minutes must be whole numbers above zero');
         }
         return null;
     }

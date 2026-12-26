@@ -27,7 +27,7 @@ describe('CardComponent', () => {
 
         const text = fixture.nativeElement.textContent;
         expect(text).toContain('847 kcal in the whole dish');
-        expect(text).toContain('82g');
+        expect(text).toContain('82 g');
         expect(text).not.toContain('341');
         expect(text).not.toContain('AI estimate');
     });

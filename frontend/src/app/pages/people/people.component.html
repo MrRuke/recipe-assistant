@@ -1,70 +1,70 @@
 <div class="form-card">
-    <h2>People</h2>
-    <p class="hint">The app uses this to share a dish between you. It stays on this computer and is never sent to AI.</p>
+    <h2>{{ t('People') }}</h2>
+    <p class="hint">{{ t('The app uses this to share a dish between you. It stays on this computer and is never sent to AI.') }}</p>
 
     @for (member of members(); track member.id) {
     <div class="person">
         <strong>{{ member.name }}</strong>
-        <span>{{ member.daily_kcal }} kcal a day</span>
-        <button type="button" class="plain-btn edit-person" (click)="edit(member)">Edit</button>
-        <button type="button" class="plain-btn delete-person" (click)="remove(member)">Remove</button>
+        <span>{{ t('{n} kcal a day', { n: member.daily_kcal }) }}</span>
+        <button type="button" class="plain-btn edit-person" (click)="edit(member)">{{ t('Edit') }}</button>
+        <button type="button" class="plain-btn delete-person" (click)="remove(member)">{{ t('Remove') }}</button>
     </div>
     }
 
     @if (editing(); as current) {
     <form (submit)="$event.preventDefault(); save()">
-        <h3>{{ current.id === null ? 'New person' : 'Edit person' }}</h3>
-        <label for="name">Name</label>
+        <h3>{{ t(current.id === null ? 'New person' : 'Edit person') }}</h3>
+        <label for="name">{{ t('Name') }}</label>
         <input id="name" data-field="name" [formControl]="name">
 
         <div class="modes">
             <label><input type="radio" name="mode" [checked]="!knowsNumber()" (change)="knowsNumber.set(false)">
-                Calculate the daily calories</label>
+                {{ t('Calculate the daily calories') }}</label>
             <label><input type="radio" name="mode" [checked]="knowsNumber()" (change)="knowsNumber.set(true)">
-                I know the number</label>
+                {{ t('I know the number') }}</label>
         </div>
 
         @if (knowsNumber()) {
-        <label for="own">Calories a day</label>
+        <label for="own">{{ t('Calories a day') }}</label>
         <input id="own" data-field="own_daily_kcal" type="number" [formControl]="ownNumber">
         } @else {
         <div class="grid" [formGroup]="body">
-            <label>Height (cm) <input data-field="height_cm" type="number" formControlName="height_cm"></label>
-            <label>Weight (kg) <input data-field="weight_kg" type="number" step="0.1"
+            <label>{{ t('Height (cm)') }} <input data-field="height_cm" type="number" formControlName="height_cm"></label>
+            <label>{{ t('Weight (kg)') }} <input data-field="weight_kg" type="number" step="0.1"
                     formControlName="weight_kg"></label>
-            <label>Age <input data-field="age" type="number" formControlName="age"></label>
-            <label>Sex
+            <label>{{ t('Age') }} <input data-field="age" type="number" formControlName="age"></label>
+            <label>{{ t('Sex') }}
                 <select data-field="sex" formControlName="sex">
-                    <option value="female">Female</option>
-                    <option value="male">Male</option>
+                    <option value="female">{{ t('Female') }}</option>
+                    <option value="male">{{ t('Male') }}</option>
                 </select>
             </label>
-            <label>Activity
+            <label>{{ t('Activity') }}
                 <select data-field="activity" formControlName="activity">
-                    <option value="sedentary">Mostly sitting</option>
-                    <option value="light">Light exercise 1-3 days a week</option>
-                    <option value="moderate">Exercise 3-5 days a week</option>
-                    <option value="active">Hard exercise 6-7 days a week</option>
-                    <option value="very_active">Physical job and hard exercise</option>
+                    <option value="sedentary">{{ t('Mostly sitting') }}</option>
+                    <option value="light">{{ t('Light exercise 1-3 days a week') }}</option>
+                    <option value="moderate">{{ t('Exercise 3-5 days a week') }}</option>
+                    <option value="active">{{ t('Hard exercise 6-7 days a week') }}</option>
+                    <option value="very_active">{{ t('Physical job and hard exercise') }}</option>
                 </select>
             </label>
-            <label>Goal
+            <label>{{ t('Goal') }}
                 <select data-field="goal" formControlName="goal">
-                    <option value="lose">Lose weight</option>
-                    <option value="maintain">Keep weight</option>
-                    <option value="gain">Gain weight</option>
+                    <option value="lose">{{ t('Lose weight') }}</option>
+                    <option value="maintain">{{ t('Keep weight') }}</option>
+                    <option value="gain">{{ t('Gain weight') }}</option>
                 </select>
             </label>
         </div>
         }
-        <p class="hint">A guide for cooking, not medical advice. It does not fit pregnancy or illness.</p>
+        <p class="hint">{{ t('A guide for cooking, not medical advice. It does not fit pregnancy or illness.') }}</p>
 
         <div class="row actions">
-            <button type="button" class="plain-btn" (click)="editing.set(null)">Cancel</button>
-            <button type="submit" class="save-btn" [disabled]="saving()">Save</button>
+            <button type="button" class="plain-btn" (click)="editing.set(null)">{{ t('Cancel') }}</button>
+            <button type="submit" class="save-btn" [disabled]="saving()">{{ t('Save') }}</button>
         </div>
     </form>
     } @else {
-    <button type="button" class="add-person" (click)="edit(null)">Add a person</button>
+    <button type="button" class="add-person" (click)="edit(null)">{{ t('Add a person') }}</button>
     }
 </div>

@@ -4,6 +4,8 @@ import { NutritionService } from '../../api/nutrition.service';
 import { SavedRecipe } from '../../api/models/all.i';
 import { FoodCorrection, NutritionItem, UsdaFood } from '../../api/models/nutrition.i';
 import { ToastService } from '../../services/toast.service';
+import { LanguageService } from '../../services/language.service';
+import { Text } from '../../services/russian';
 
 /** Shows how a dish's calories were counted and lets people correct any number. */
 @Component({
@@ -15,6 +17,7 @@ export class NutritionDetailsComponent {
     private nutritionService = inject(NutritionService);
     private toastService = inject(ToastService);
 
+    protected t = inject(LanguageService).t;
     favorite = input.required<SavedRecipe>();
     changed = output<SavedRecipe>();
 
@@ -61,7 +64,7 @@ export class NutritionDetailsComponent {
         const [kcal, protein_g, fat_g, carbs_g] = fields.map(field => field.valueAsNumber);
         const nutrients = [protein_g, fat_g, carbs_g];
         if (!(kcal >= 0 && kcal <= 900) || nutrients.some(value => !(value >= 0 && value <= 100))) {
-            this.toastService.show('Fill in all four values per 100 g');
+            this.toastService.show(this.t('Fill in all four values per 100 g'), 'error');
             return;
         }
         this.correctFood({ name, kcal, protein_g, fat_g, carbs_g });
@@ -76,7 +79,7 @@ export class NutritionDetailsComponent {
         );
     }
 
-    private run(request: Observable<SavedRecipe>, problem: string, then?: (saved: SavedRecipe) => void): void {
+    private run(request: Observable<SavedRecipe>, problem: Text, then?: (saved: SavedRecipe) => void): void {
         if (this.busy()) return;
         this.busy.set(true);
         request.subscribe({
@@ -92,8 +95,8 @@ export class NutritionDetailsComponent {
         });
     }
 
-    private report(err: unknown, problem: string): void {
+    private report(err: unknown, problem: Text): void {
         console.error(err);
-        this.toastService.show(problem);
+        this.toastService.show(this.t(problem), 'error');
     }
 }

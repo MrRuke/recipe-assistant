@@ -4,6 +4,8 @@ import { FormControl, FormGroup, NonNullableFormBuilder, ReactiveFormsModule, Va
 import { NutritionService } from '../../api/nutrition.service';
 import { Member, MemberForm } from '../../api/models/nutrition.i';
 import { ToastService } from '../../services/toast.service';
+import { LanguageService } from '../../services/language.service';
+import { Text } from '../../services/russian';
 
 type BodyControls = { [K in keyof Omit<MemberForm, 'name' | 'own_daily_kcal'>]: FormControl<MemberForm[K]> };
 
@@ -19,6 +21,8 @@ export class PeopleComponent implements OnInit {
     private toastService = inject(ToastService);
     private fb = inject(NonNullableFormBuilder);
 
+    private language = inject(LanguageService);
+    protected t = this.language.t;
     protected members = signal<Member[]>([]);
     /** Null while the form is closed; the id is null for a new person. */
     protected editing = signal<{ id: number | null } | null>(null);
@@ -55,7 +59,7 @@ export class PeopleComponent implements OnInit {
         if (!editing || this.saving()) return;
         const problem = this.findProblem();
         if (problem) {
-            this.toastService.show(problem);
+            this.toastService.show(this.t(problem), 'error');
             return;
         }
         const nothing = { height_cm: null, weight_kg: null, age: null, sex: null, activity: null, goal: null };
@@ -77,24 +81,24 @@ export class PeopleComponent implements OnInit {
                 this.saving.set(false);
                 const reason: string | undefined = err.error?.detail?.[0]?.msg;
                 this.toastService.show(reason?.startsWith('Value error, ')
-                    ? reason.slice('Value error, '.length)
-                    : 'Could not save this person');
+                    ? this.language.translate(reason.slice('Value error, '.length))
+                    : this.t('Could not save this person'), 'error');
             },
         });
     }
 
     protected remove(member: Member): void {
-        if (!confirm(`Remove ${member.name}?`)) return;
+        if (!confirm(this.t('Remove {name}?', { name: member.name }))) return;
         this.nutritionService.deleteMember(member.id).subscribe({
             next: () => this.load(),
             error: (err) => {
                 console.error(err);
-                this.toastService.show('Could not remove this person');
+                this.toastService.show(this.t('Could not remove this person'), 'error');
             },
         });
     }
 
-    private findProblem(): string | null {
+    private findProblem(): Text | null {
         if (!this.name.value.trim()) return 'Give this person a name';
         if (this.knowsNumber()) {
             return this.ownNumber.valid ? null : 'The daily number must be between 1000 and 6000 kcal';
@@ -110,7 +114,7 @@ export class PeopleComponent implements OnInit {
             next: ({ members }) => this.members.set(members),
             error: (err) => {
                 console.error(err);
-                this.toastService.show('Could not load the people');
+                this.toastService.show(this.t('Could not load the people'), 'error');
             },
         });
     }

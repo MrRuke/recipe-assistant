@@ -6,6 +6,8 @@ import { NutritionService } from '../../api/nutrition.service';
 import { SavedRecipe } from '../../api/models/all.i';
 import { Meal, Member, Portions } from '../../api/models/nutrition.i';
 import { ToastService } from '../../services/toast.service';
+import { LanguageService } from '../../services/language.service';
+import { Text } from '../../services/russian';
 
 /** Shares a dish with known calories between the people eating it. */
 @Component({
@@ -18,6 +20,7 @@ export class PortionsComponent implements OnInit {
     private nutritionService = inject(NutritionService);
     private toastService = inject(ToastService);
 
+    protected t = inject(LanguageService).t;
     favorite = input.required<SavedRecipe>();
 
     protected readonly meals: Meal[] = ['breakfast', 'lunch', 'dinner', 'snack'];
@@ -68,9 +71,9 @@ export class PortionsComponent implements OnInit {
         this.cookedWeight.set(grams > 0 ? grams : null);
     }
 
-    private report(err: unknown, problem: string) {
+    private report(err: unknown, problem: Text) {
         console.error(err);
-        this.toastService.show(problem);
+        this.toastService.show(this.t(problem), 'error');
         return of(null);
     }
 }

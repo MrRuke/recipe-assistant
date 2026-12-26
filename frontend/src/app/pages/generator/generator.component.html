@@ -1,9 +1,9 @@
 <div class="search-box">
     <input type="text" [(ngModel)]="searchQuery"
-        placeholder="What recipe do you need? (for example: a chicken dinner under 400 kcal)" [disabled]="isLoading()">
+        [placeholder]="t('What recipe do you need? (for example: a chicken dinner under 400 kcal)')" [disabled]="isLoading()">
 
     <button (click)="generateRecipe()" [disabled]="isLoading() || !searchQuery()">
-        {{ isLoading() ? 'Generating...' : 'Create recipe' }}
+        {{ t(isLoading() ? 'Generating...' : 'Create recipe') }}
     </button>
 </div>
 
@@ -11,7 +11,7 @@
 @if (isLoading()) {
 <div class="loading">
     <div class="loader-spinner"></div>
-    <p>Generating recipe...</p>
+    <p>{{ t('Generating recipe...') }}</p>
 </div>
 }
 
@@ -21,20 +21,20 @@
 <app-card [recipe]="current">
     @if (revisionsLeft() > 0 && !isSaved()) {
     <div class="refine-box">
-        <p>Edits remaining: <strong>{{ revisionsLeft() }}</strong></p>
+        <p>{{ t('Edits remaining:') }} <strong>{{ revisionsLeft() }}</strong></p>
 
         <div class="refine-input-group">
             <input type="text" [(ngModel)]="refinementQuery"
-                placeholder="What would you change? (For example: replace chicken with turkey)">
+                [placeholder]="t('What would you change? (For example: replace chicken with turkey)')">
 
-            <button (click)="refineRecipe()" [disabled]="!refinementQuery()">Update recipe</button>
+            <button (click)="refineRecipe()" [disabled]="!refinementQuery()">{{ t('Update recipe') }}</button>
         </div>
     </div>
     }
 
     <div class="actions">
         <button class="save-btn" (click)="saveRecipe()" [disabled]="isSaved()">
-            {{ isSaved() ? 'Saved' : 'Save' }}
+            {{ t(isSaved() ? 'Saved' : 'Save') }}
         </button>
     </div>
 </app-card>

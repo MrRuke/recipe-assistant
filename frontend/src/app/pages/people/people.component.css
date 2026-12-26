@@ -1,5 +1,6 @@
 .person {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 12px;
     padding: 12px 0;
@@ -7,7 +8,7 @@
 }
 
 .person span {
-    flex: 1;
+    flex: 1 0 auto;
     color: var(--text-secondary);
 }
 

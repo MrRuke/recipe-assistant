@@ -9,36 +9,36 @@
 
     <div class="meta-info">
         @if (current.source === 'own') {
-        <span class="badge own">Ours</span>
+        <span class="badge own">{{ t('Ours') }}</span>
         }
         @if (current.servings) {
-        <span class="badge">👥 Feeds {{ current.servings }}</span>
+        <span class="badge">👥 {{ t('Feeds {n}', { n: current.servings }) }}</span>
         }
         @if (current.prep_time_minutes) {
-        <span class="badge time">⏱ {{ current.prep_time_minutes }} min</span>
+        <span class="badge time">⏱ {{ current.prep_time_minutes }} {{ t('min') }}</span>
         }
         @if (nutrition(); as counted) {
-        <span class="badge calories">🔥 {{ counted.macros.calories }} kcal in the whole dish</span>
+        <span class="badge calories">🔥 {{ t('{n} kcal in the whole dish', { n: counted.macros.calories }) }}</span>
         } @else if (current.macros) {
-        <span class="badge calories">🔥 {{ current.macros.calories }} kcal (AI estimate)</span>
+        <span class="badge calories">🔥 {{ t('{n} kcal (AI estimate)', { n: current.macros.calories }) }}</span>
         } @else {
-        <span class="badge">Calories not calculated yet</span>
+        <span class="badge">{{ t('Calories not calculated yet') }}</span>
         }
     </div>
 
     @if (nutrition()?.macros ?? current.macros; as macros) {
     <div class="macros-box">
-        <div><strong>Protein:</strong> {{ macros.protein_g }}g</div>
+        <div><strong>{{ t('Protein') }}:</strong> {{ macros.protein_g }} {{ t('g') }}</div>
 
-        <div><strong>Fat:</strong> {{ macros.fat_g }}g</div>
+        <div><strong>{{ t('Fat') }}:</strong> {{ macros.fat_g }} {{ t('g') }}</div>
 
-        <div><strong>Carbs:</strong> {{ macros.carbs_g }}g</div>
+        <div><strong>{{ t('Carbs') }}:</strong> {{ macros.carbs_g }} {{ t('g') }}</div>
     </div>
     }
 
     <div class="recipe-content">
         <div class="column">
-            <h3>🛒 Ingredients</h3>
+            <h3>🛒 {{ t('Ingredients') }}</h3>
             <ul>
                 @for (item of current.ingredients; track $index) {
                 <li>
@@ -48,7 +48,7 @@
             </ul>
 
             @if (current.substitutions.length) {
-            <h3>🔄 Substitutions</h3>
+            <h3>🔄 {{ t('Substitutions') }}</h3>
             <ul class="substitutions">
 
                 @for (sub of current.substitutions; track $index) {
@@ -60,7 +60,7 @@
 
         <div class="column">
             @if (current.steps.length) {
-            <h3>👨‍🍳 How to cook</h3>
+            <h3>👨‍🍳 {{ t('How to cook') }}</h3>
             <ol>
                 @for (step of current.steps; track $index) {
                 <li>{{ step }}</li>
@@ -69,7 +69,7 @@
             }
 
             @if (current.notes) {
-            <h3>📝 Notes</h3>
+            <h3>📝 {{ t('Notes') }}</h3>
             <p class="notes">{{ current.notes }}</p>
             }
         </div>

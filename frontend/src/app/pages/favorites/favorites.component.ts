@@ -8,6 +8,7 @@ import { CardComponent } from '../../components/card.component/card.component';
 import { NutritionDetailsComponent } from '../../components/nutrition-details/nutrition-details.component';
 import { PortionsComponent } from '../../components/portions/portions.component';
 import { ToastService } from '../../services/toast.service';
+import { LanguageService } from '../../services/language.service';
 
 @Component({
     selector: 'app-favorites',
@@ -28,6 +29,7 @@ export class FavoritesComponent implements OnInit {
     private cdr = inject(ChangeDetectorRef);
     private toastService = inject(ToastService);
 
+    protected t = inject(LanguageService).t;
     favorites: SavedRecipe[] = [];
     selectedFavorite: SavedRecipe | null = null;
     showDeleteModal = false;
@@ -45,7 +47,7 @@ export class FavoritesComponent implements OnInit {
             },
             error: (err) => {
                 console.error(err);
-                this.toastService.show('Could not load your recipes');
+                this.toastService.show(this.t('Could not load your recipes'), 'error');
             }
         });
     }
@@ -82,11 +84,11 @@ export class FavoritesComponent implements OnInit {
             next: () => {
                 this.loadFavorites();
                 this.closeDeleteModal();
-                this.toastService.show('Recipe removed');
+                this.toastService.show(this.t('Recipe removed'), 'success');
             },
             error: (err) => {
                 console.error(err);
-                this.toastService.show('Could not remove the recipe');
+                this.toastService.show(this.t('Could not remove the recipe'), 'error');
             }
         });
     }

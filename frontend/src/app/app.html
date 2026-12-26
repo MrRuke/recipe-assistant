@@ -1,18 +1,25 @@
 <div class="container">
     <div class="header-row">
         <h1>AI Recipe Assistant</h1>
-        <button class="theme-toggle" (click)="toggleTheme()" aria-label="Toggle theme">
-            {{ isDark() ? '☀️' : '🌙' }}
-        </button>
+        <div class="header-controls">
+            <select class="lang-selector" #language [attr.aria-label]="t('Language')"
+                (change)="setLanguage(language.value)">
+                <option value="en" [selected]="lang() === 'en'">EN</option>
+                <option value="ru" [selected]="lang() === 'ru'">RU</option>
+            </select>
+            <button class="theme-toggle" (click)="toggleTheme()" [attr.aria-label]="t('Toggle theme')">
+                {{ isDark() ? '☀️' : '🌙' }}
+            </button>
+        </div>
     </div>
 
     <div class="nav-tabs">
         <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="createTabMatch" class="nav-btn">
-            Create recipe
+            {{ t('Create recipe') }}
         </a>
-        <a routerLink="/favorites" routerLinkActive="active" class="nav-btn">My recipes</a>
-        <a routerLink="/people" routerLinkActive="active" class="nav-btn">People</a>
-        <a routerLink="/catalog" routerLinkActive="active" class="nav-btn">Catalog</a>
+        <a routerLink="/favorites" routerLinkActive="active" class="nav-btn">{{ t('My recipes') }}</a>
+        <a routerLink="/people" routerLinkActive="active" class="nav-btn">{{ t('People') }}</a>
+        <a routerLink="/catalog" routerLinkActive="active" class="nav-btn">{{ t('Catalog') }}</a>
     </div>
 
     <router-outlet></router-outlet>

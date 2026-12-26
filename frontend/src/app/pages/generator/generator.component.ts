@@ -5,6 +5,7 @@ import { RecipeService } from '../../api/api.service';
 import { Recipe } from '../../api/models/all.i';
 import { CardComponent } from '../../components/card.component/card.component';
 import { ToastService } from '../../services/toast.service';
+import { LanguageService } from '../../services/language.service';
 
 @Component({
     selector: 'app-generator',
@@ -19,6 +20,7 @@ export class GeneratorComponent {
     private recipeService = inject(RecipeService);
     private cdr = inject(ChangeDetectorRef);
 
+    protected t = inject(LanguageService).t;
     protected isLoading = signal(false);
     protected isSaved = signal(false);
 
@@ -34,7 +36,7 @@ export class GeneratorComponent {
 
     protected generateRecipe(): void {
         if (!this.searchQuery().trim()) return;
-        this.toastService.show('Generating recipe...');
+        this.toastService.show(this.t('Generating recipe...'));
         this.isLoading.set(true);
         this.currentRecipe.set(null);
         this.isSaved.set(false);
@@ -46,12 +48,12 @@ export class GeneratorComponent {
                 this.currentRecipe.set(recipe);
                 this.isLoading.set(false);
                 this.cdr.detectChanges();
-                this.toastService.show('Recipe generated!');
+                this.toastService.show(this.t('Recipe generated!'), 'success');
             },
             error: (err) => {
                 console.error('Error:', err);
                 this.isLoading.set(false);
-                this.toastService.show('Error generating recipe');
+                this.toastService.show(this.t('Error generating recipe'), 'error');
             }
         });
     }
@@ -66,11 +68,12 @@ export class GeneratorComponent {
                 this.revisionsLeft.set(this.revisionsLeft() - 1);
                 this.refinementQuery.set('');
                 this.isLoading.set(false);
+                this.toastService.show(this.t('Recipe updated!'), 'success');
             },
             error: (err) => {
                 console.error('Error:', err);
                 this.isLoading.set(false);
-                this.toastService.show('Could not update the recipe');
+                this.toastService.show(this.t('Could not update the recipe'), 'error');
             }
         });
     }
@@ -81,11 +84,11 @@ export class GeneratorComponent {
         this.recipeService.saveRecipe(this.originalQuery()!, this.currentRecipe()!).subscribe({
             next: () => {
                 this.isSaved.set(true);
-                this.toastService.show('Recipe saved');
+                this.toastService.show(this.t('Recipe saved'), 'success');
             },
             error: (err) => {
                 console.error('Error:', err);
-                this.toastService.show('Could not save the recipe');
+                this.toastService.show(this.t('Could not save the recipe'), 'error');
             }
         });
     }

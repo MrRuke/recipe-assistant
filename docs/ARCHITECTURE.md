@@ -66,6 +66,7 @@ flowchart LR
 | Path | Responsibility |
 |------|----------------|
 | [`routes.ts`](../frontend/src/app/routes.ts) | `/` Generator, `/favorites` My recipes, `/recipes/new`, `/recipes/:id/edit`, `/people`, `/catalog` |
+| [`services/language.service.ts`](../frontend/src/app/services/language.service.ts), [`russian.ts`](../frontend/src/app/services/russian.ts) | English/Russian selector. English texts are the keys; `russian.spec.ts` checks every screen for leftover English |
 | [`api/api.service.ts`](../frontend/src/app/api/api.service.ts) | HTTP client for recipe API |
 | [`api/models/all.i.ts`](../frontend/src/app/api/models/all.i.ts) | `Recipe`, `Macros`, `Ingredient`, `SavedRecipe` |
 | [`pages/generator/`](../frontend/src/app/pages/generator/) | Generate / refine / save UX |
@@ -212,7 +213,7 @@ Notes:
 | `pytest` | 86 pass, 20-45 s |
 | `ruff check` | Clean |
 | `ng build` | OK |
-| `ng test` | 55 pass |
+| `ng test` | 71 pass |
 | `ng lint` | Clean |
 | Ingest | Tested with a fake Gemini client; not re-run against the real book |
 | `start_all.py` | OK; the backend listens on this computer only. `launcher.py` reads `APP_HOST`, which the Dockerfile sets to `0.0.0.0` |

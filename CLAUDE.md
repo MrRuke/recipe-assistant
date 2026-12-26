@@ -44,7 +44,7 @@ Backend tests use temporary databases and never call Gemini. `tests/conftest.py`
 - **Never send people's names or body data to Gemini.**
 - **The GitHub repo is public.** Never commit `.env`, databases, body measurements or more cookbook PDFs.
 - `/generate`, `/refine`, `/parse` and `/favorites/{id}/nutrition` call the paid Gemini API. Use them sparingly in testing.
-- The current cookbook is in Russian. Recipes answer in the language of the query. New UI text is English.
+- The current cookbook is in Russian. Recipes answer in the language of the query. UI text is written in English as `t('...')`, with its Russian in `frontend/src/app/services/russian.ts`; a missing translation does not compile.
 
 ## Conventions
 

@@ -1,15 +1,14 @@
 @let nutrition = favorite().nutrition;
 
 @if (!nutrition) {
-<p class="hint">Calories are counted from the ingredients: values come from the USDA food database, and AI finds the
-    matching foods.</p>
+<p class="hint">{{ t('Calories are counted from the ingredients: values come from the USDA food database, and AI finds the matching foods.') }}</p>
 <button type="button" class="calculate-btn" (click)="calculate()" [disabled]="busy()">
-    {{ busy() ? 'Calculating...' : 'Calculate calories' }}
+    {{ t(busy() ? 'Calculating...' : 'Calculate calories') }}
 </button>
 } @else {
 <details>
-    <summary>See how it was counted</summary>
-    <p class="hint">Correct anything that is wrong. A corrected food is remembered for all your recipes.</p>
+    <summary>{{ t('See how it was counted') }}</summary>
+    <p class="hint">{{ t('Correct anything that is wrong. A corrected food is remembered for all your recipes.') }}</p>
 
     <ul>
         @for (item of nutrition.items; track $index) {
@@ -18,56 +17,56 @@
                 <strong>{{ item.name }}</strong>
                 <span class="amount">
                     <input class="grams" type="number" min="0" step="any" [value]="item.grams ?? ''" #grams
-                        [disabled]="busy()" [attr.aria-label]="'Grams of ' + item.name"
-                        (change)="correctGrams($index, item, grams)"> g
+                        [disabled]="busy()" [attr.aria-label]="t('Grams of {name}', { name: item.name })"
+                        (change)="correctGrams($index, item, grams)"> {{ t('g') }}
                 </span>
-                <span class="kcal">{{ item.kcal === null ? '' : item.kcal + ' kcal' }}</span>
+                <span class="kcal">{{ item.kcal === null ? '' : item.kcal + ' ' + t('kcal') }}</span>
             </div>
 
             @switch (item.grams_source) {
-            @case ('missing') { <p class="warning">No amount given, not counted</p> }
-            @case ('ai') { <p class="hint">"{{ item.amount }}" is an estimate</p> }
+            @case ('missing') { <p class="warning">{{ t('No amount given, not counted') }}</p> }
+            @case ('ai') { <p class="hint">{{ t('"{amount}" is an estimate', { amount: item.amount }) }}</p> }
             }
 
             @if (item.food; as food) {
             <p class="hint">
                 @switch (food.source) {
                 @case ('usda') { USDA: {{ food.usda_name }} }
-                @case ('ai') { <span class="warning">Values estimated by AI</span> }
-                @case ('own') { Your choice{{ food.usda_name ? ': ' + food.usda_name : '' }} }
+                @case ('ai') { <span class="warning">{{ t('Values estimated by AI') }}</span> }
+                @case ('own') { {{ t('Your choice') }}{{ food.usda_name ? ': ' + food.usda_name : '' }} }
                 }
-                ({{ food.kcal }} kcal per 100 g)
+                ({{ food.kcal }} {{ t('kcal per 100 g') }})
                 <button type="button" class="change-food" (click)="toggleEditing($index)">
-                    {{ editing() === $index ? 'Close' : 'Change' }}
+                    {{ t(editing() === $index ? 'Close' : 'Change') }}
                 </button>
             </p>
 
             @if (editing() === $index) {
             <div class="editor">
-                <label [for]="'search-' + $index">Search the USDA database, in English</label>
+                <label [for]="'search-' + $index">{{ t('Search the USDA database, in English') }}</label>
                 <div class="row">
                     <input class="food-search" [id]="'search-' + $index" #query (keydown.enter)="search(query.value)">
-                    <button type="button" class="plain-btn search-btn" (click)="search(query.value)">Search</button>
+                    <button type="button" class="plain-btn search-btn" (click)="search(query.value)">{{ t('Search') }}</button>
                 </div>
                 @for (usda of found(); track usda.id) {
                 <button type="button" class="plain-btn found" [disabled]="busy()"
                     (click)="correctFood({ name: item.name, usda_id: usda.id })">
-                    {{ usda.name }} ({{ usda.kcal }} kcal)
+                    {{ usda.name }} ({{ usda.kcal }} {{ t('kcal') }})
                 </button>
                 }
                 @if (found()?.length === 0) {
-                <p class="hint">Nothing found. Try a simpler name, such as "salmon raw".</p>
+                <p class="hint">{{ t('Nothing found. Try a simpler name, such as "{example}".', { example: 'salmon raw' }) }}</p>
                 }
 
-                <p>Or type the values per 100 g from the package</p>
+                <p>{{ t('Or type the values per 100 g from the package') }}</p>
                 <div class="row package">
-                    <label>kcal <input type="number" min="0" step="any" #kcal></label>
-                    <label>Protein <input type="number" min="0" step="any" #protein></label>
-                    <label>Fat <input type="number" min="0" step="any" #fat></label>
-                    <label>Carbs <input type="number" min="0" step="any" #carbs></label>
+                    <label>{{ t('kcal') }} <input type="number" min="0" step="any" #kcal></label>
+                    <label>{{ t('Protein') }} <input type="number" min="0" step="any" #protein></label>
+                    <label>{{ t('Fat') }} <input type="number" min="0" step="any" #fat></label>
+                    <label>{{ t('Carbs') }} <input type="number" min="0" step="any" #carbs></label>
                 </div>
                 <button type="button" class="plain-btn save-food" [disabled]="busy()"
-                    (click)="savePackage(item.name, [kcal, protein, fat, carbs])">Save values</button>
+                    (click)="savePackage(item.name, [kcal, protein, fat, carbs])">{{ t('Save values') }}</button>
             </div>
             }
             }
