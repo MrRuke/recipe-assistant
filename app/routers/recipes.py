@@ -4,7 +4,7 @@ import re
 from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Body, HTTPException, Query
 from pydantic import Field
 
 from ..ai_service import (
@@ -304,6 +304,14 @@ async def get_portions(
         raise HTTPException(status_code=422, detail="Give one number per person")
     counted = counted_shares(recipe, counts)
     return share_dish(macros, members, cooked_weight_g, counted, recipe["servings"])
+
+
+@router.put("/favorites/{recipe_id}/servings")
+async def set_servings(
+    recipe_id: int, servings: Annotated[int, Body(embed=True, ge=1, le=1000)]
+):
+    recipe = find_favorite(recipe_id)["recipe_data"]
+    return store_recipe(recipe_id, {**recipe, "servings": servings})
 
 
 @router.put("/favorites/{recipe_id}/eaten-portions")

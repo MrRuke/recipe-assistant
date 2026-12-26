@@ -13,6 +13,10 @@
     margin: 0;
 }
 
+.pick-btn {
+    background: var(--panel);
+}
+
 .photo-btn {
     display: inline-flex;
     margin: 0;

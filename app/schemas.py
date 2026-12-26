@@ -156,6 +156,8 @@ class DiaryMealInput(BaseModel):
     meal: Meal
     title: RequiredText
     items: list[EatenFoodInput] = Field(min_length=1)
+    # Set when a portion of a saved recipe is eaten again.
+    recipe_id: int | None = None
 
 
 class DiaryPortionInput(BaseModel):

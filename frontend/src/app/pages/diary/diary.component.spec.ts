@@ -6,7 +6,7 @@ import { DiaryDay } from '../../api/models/diary.i';
 import { Member } from '../../api/models/nutrition.i';
 import { SessionService } from '../../services/session.service';
 import { ToastService } from '../../services/toast.service';
-import { makeDay, makeEntry, makeMember } from '../../testing';
+import { makeChoices, makeDay, makeEntry, makeMember } from '../../testing';
 import { DiaryComponent } from './diary.component';
 
 describe('DiaryComponent', () => {
@@ -172,6 +172,53 @@ describe('DiaryComponent', () => {
         request.flush(makeEntry());
         await answer('/api/diary/1/2026-12-26');
         expect(toasts).toEqual(['Added to today']);
+    });
+
+    it('adds a saved recipe to the person and day shown', async () => {
+        await open();
+        await answer('/api/diary/1/2026-12-26');
+        await click('.previous-day');
+        await answer('/api/diary/1/2026-12-25', makeDay({ day: '2026-12-25' }));
+        await click('.pick-btn');
+        http.expectOne('/api/diary/1/choices').flush(makeChoices());
+        await fixture.whenStable();
+        await click('.choice');
+        await click('.add-btn');
+        const request = http.expectOne({ method: 'POST', url: '/api/diary/1/2026-12-25/portion' });
+        expect(request.request.body).toEqual({ recipe_id: 7, member_ids: [1], meal: 'lunch', fit: false, count: 2 });
+        request.flush(makeEntry());
+        await answer('/api/diary/1/2026-12-25');
+        expect(toasts).toEqual(['Added to the diary']);
+        expect(page.querySelector('app-dish-picker')).toBeNull();
+    });
+
+    it('keeps the list open when adding fails, and the typed words when it is closed', async () => {
+        await open();
+        await answer('/api/diary/1/2026-12-26');
+        const words = page.querySelector<HTMLTextAreaElement>('textarea')!;
+        words.value = 'two eggs';
+        words.dispatchEvent(new Event('input'));
+        await click('.pick-btn');
+        http.expectOne('/api/diary/1/choices').flush(makeChoices());
+        await fixture.whenStable();
+        await click('.choice', 3);
+        await click('.add-btn');
+        http.expectOne({ method: 'POST', url: '/api/diary/1/2026-12-26' }).flush('', { status: 500, statusText: 'Error' });
+        await fixture.whenStable();
+        expect(toasts).toEqual(['Could not save the meal']);
+        await click('.close-picker');
+        expect(page.querySelector('app-dish-picker')).toBeNull();
+        expect(page.querySelector('textarea')!.value).toBe('two eggs');
+    });
+
+    it('repeats a portion as the same recipe', async () => {
+        await open();
+        await answer('/api/diary/1/2026-12-26', makeDay({ entries: [makeEntry({ recipe_id: 7 })] }));
+        await click('.repeat-entry');
+        const request = http.expectOne({ method: 'POST', url: '/api/diary/1/2026-12-26' });
+        expect(request.request.body.recipe_id).toBe(7);
+        request.flush(makeEntry());
+        await answer('/api/diary/1/2026-12-26');
     });
 
     it('keeps the draft when saving fails', async () => {

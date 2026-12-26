@@ -9,6 +9,8 @@ export interface EatenFood {
 
 /** A checked meal, ready for the diary. The server counts its calories. */
 export interface DiaryMeal {
+    /** The saved recipe this was a portion of. */
+    recipe_id?: number;
     meal: Meal;
     title: string;
     items: EatenFood[];
@@ -16,6 +18,7 @@ export interface DiaryMeal {
 
 export interface DiaryEntry {
     id: number;
+    recipe_id?: number | null;
     day: string;
     meal: Meal;
     title: string;
@@ -38,4 +41,33 @@ export interface MealToRead {
     /** A JPEG in base64. */
     photo: string | null;
     language: 'en' | 'ru';
+}
+
+/** What a person can add with a few taps. */
+export interface DiaryChoices {
+    recipes: RecipeChoice[];
+    meals: MealChoice[];
+}
+
+export interface RecipeChoice {
+    recipe_id: number;
+    title: string;
+    /** How many portions it makes, when known. */
+    servings: number | null;
+    /** How many portions this person ate last time. */
+    count: number | null;
+    dish_kcal: number | null;
+}
+
+export interface MealChoice {
+    title: string;
+    meal: Meal;
+    calories: number;
+    items: EatenFood[];
+}
+
+export interface DiaryPortion {
+    recipeId: number;
+    count: number;
+    meal: Meal;
 }

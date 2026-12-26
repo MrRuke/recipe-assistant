@@ -310,6 +310,11 @@ describe('PortionsComponent', () => {
             });
         });
 
+        it('still fits a dinner made for the family, though its portions were counted in the diary', async () => {
+            await show(people, { favorite: batch({ servings: 2, adapted: 'dinner', eaten_portions: { 1: 1 } }) });
+            expect(page.querySelectorAll<HTMLInputElement>('.sharing input')[1].checked).toBe(true);
+        });
+
         it('can fit the dish to the calories instead', async () => {
             await show(people, { favorite: batch() });
             await answer(shared);

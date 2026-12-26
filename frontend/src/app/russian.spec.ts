@@ -6,7 +6,7 @@ import { SavedRecipe } from './api/models/all.i';
 import { App } from './app';
 import { routes } from './routes';
 import { LanguageService } from './services/language.service';
-import { makeDay, makeEntry, makeFavorite, makeMember, makeNutrition, makeWeightLog } from './testing';
+import { makeChoices, makeDay, makeEntry, makeFavorite, makeMember, makeNutrition, makeWeightLog } from './testing';
 
 /** Every screen must be fully Russian; only names from the test data may stay in Latin letters. */
 describe('Russian interface', () => {
@@ -51,6 +51,9 @@ describe('Russian interface', () => {
                 recipe_data: favorite().recipe_data, nutrition: counted ? favorite().nutrition : null, portions: counted ? portions : null,
             }));
             http.match('/api/diary/read').forEach(r => r.flush({ title: 'Обед', items: favorite().nutrition!.items.slice(0, 2) }));
+            const choices = makeChoices();
+            [...choices.recipes, ...choices.meals].forEach(choice => choice.title = 'Еда');
+            http.match('/api/diary/1/choices').forEach(r => r.flush(choices));
             http.match(r => /^\/api\/diary\/1\//.test(r.url)).forEach(r => r.flush(makeDay({
                 entries: [makeEntry({ title: 'Обед', items: favorite().nutrition!.items.slice(0, 2) })],
             })));
@@ -96,6 +99,10 @@ describe('Russian interface', () => {
         ['person with own number', '/people', ['.edit-person']],
         ['changing the password', '/people', ['.change-password']],
         ['diary', '/diary', []],
+        ['a dish for the diary', '/diary', ['.pick-btn', '.choice']],
+        ['a dish without portions', '/diary', ['.pick-btn', '.recipes li:nth-child(2) .choice']],
+        ['a dish without calories', '/diary', ['.pick-btn', '.recipes li:nth-child(3) .choice']],
+        ['an earlier meal', '/diary', ['.pick-btn', '.meals .choice']],
         ['diary entry', '/diary', ['.edit-entry', '.change-food']],
         ['new recipe with portions', '/', ['.idea', '.search-box button']],
         ['new recipe after saving', '/', ['.idea', '.search-box button', '.save-btn']],

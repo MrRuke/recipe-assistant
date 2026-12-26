@@ -1,5 +1,5 @@
 import { Recipe, SavedRecipe } from './api/models/all.i';
-import { DiaryDay, DiaryEntry } from './api/models/diary.i';
+import { DiaryChoices, DiaryDay, DiaryEntry } from './api/models/diary.i';
 import { Member, Nutrition } from './api/models/nutrition.i';
 import { WeightLog } from './api/models/weight.i';
 
@@ -98,5 +98,18 @@ export function makeWeightLog(): WeightLog {
             status: 'suggestion', daily_kcal: 2000, suggested_kcal: 1850, rate_kg_week: -0.1, goal_kg_week: -0.36,
             weigh_ins_left: 0, days_left: 0, diary_days: 25, period_days: 27, too_fast: false, see_doctor: false,
         },
+    };
+}
+
+export function makeChoices(): DiaryChoices {
+    return {
+        recipes: [
+            { recipe_id: 7, title: 'Chicken for the week', servings: 10, count: 2, dish_kcal: 2000 },
+            { recipe_id: 8, title: 'Borscht', servings: null, count: null, dish_kcal: 600 },
+            { recipe_id: 9, title: 'New soup', servings: 4, count: null, dish_kcal: null },
+        ],
+        meals: [{
+            title: 'Porridge', meal: 'breakfast', calories: 230, items: [{ name: 'Oats', grams: 60, grams_source: 'own' }],
+        }],
     };
 }

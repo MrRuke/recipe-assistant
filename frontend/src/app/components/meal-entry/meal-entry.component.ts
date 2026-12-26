@@ -38,6 +38,8 @@ export class MealEntryComponent implements OnInit {
     saving = input(false);
     save = output<DiaryMeal>();
     cancelled = output<void>();
+    /** The person would rather choose a saved dish. */
+    pick = output<void>();
 
     protected readonly meals: Meal[] = ['breakfast', 'lunch', 'dinner', 'snack'];
     protected text = signal('');

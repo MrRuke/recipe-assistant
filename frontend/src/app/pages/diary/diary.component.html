@@ -35,7 +35,13 @@
     }
 
     @for (current of [form()]; track current.id) {
-    <app-meal-entry [entry]="current.entry" [saving]="saving()" (save)="saveMeal($event)" (cancelled)="resetForm()" />
+    <app-meal-entry [style.display]="picking() ? 'none' : null" [entry]="current.entry" [saving]="saving()"
+        (save)="saveMeal($event)" (cancelled)="resetForm()" (pick)="picking.set(true)" />
+    }
+
+    @if (picking()) {
+    <app-dish-picker [memberId]="person()!" [saving]="saving()" (portion)="addPortion($event)" (repeated)="addAgain($event)"
+        (closed)="picking.set(false)" />
     }
 
     @if (shown(); as current) {

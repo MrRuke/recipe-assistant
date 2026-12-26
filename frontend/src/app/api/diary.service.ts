@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { DiaryDay, DiaryEntry, DiaryMeal, MealToRead } from './models/diary.i';
+import { DiaryChoices, DiaryDay, DiaryEntry, DiaryMeal, MealToRead } from './models/diary.i';
 import { Eating, NutritionItem } from './models/nutrition.i';
 
 @Injectable({ providedIn: 'root' })
@@ -16,6 +16,11 @@ export class DiaryService {
 
     getDay(memberId: number, day: string): Observable<DiaryDay> {
         return this.http.get<DiaryDay>(`${this.url}/${memberId}/${day}`);
+    }
+
+    /** Saved recipes and earlier meals, the likeliest first. */
+    getChoices(memberId: number): Observable<DiaryChoices> {
+        return this.http.get<DiaryChoices>(`${this.url}/${memberId}/choices`);
     }
 
     add(memberId: number, day: string, meal: DiaryMeal): Observable<DiaryEntry> {

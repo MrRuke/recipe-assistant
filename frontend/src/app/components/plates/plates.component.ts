@@ -1,10 +1,12 @@
 import { Component, inject, input, output } from '@angular/core';
 import { Portions } from '../../api/models/nutrition.i';
 import { LanguageService } from '../../services/language.service';
+import { StepperComponent } from '../stepper/stepper.component';
 
 /** Shows how much of the dish each person gets. */
 @Component({
     selector: 'app-plates',
+    imports: [StepperComponent],
     templateUrl: './plates.component.html',
     styleUrl: './plates.component.css',
 })

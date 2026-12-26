@@ -117,9 +117,10 @@ export class PortionsComponent implements OnInit {
         this.nutritionService.getMembers().subscribe({
             next: ({ members }) => {
                 this.members.set(members);
-                const { servings, eaten_portions: before } = this.favorite().recipe_data;
+                const { servings, eaten_portions: before, adapted } = this.favorite().recipe_data;
                 this.chosen.set(before ?? {});
-                this.countMode.set(!!before || (servings ?? 0) > members.length);
+                // A dinner made for the family fits the calories, also when the diary counted its portions.
+                this.countMode.set((!!before && !adapted) || (servings ?? 0) > members.length);
                 this.eating.set(this.eaters() ?? members.map(member => member.id));
             },
             error: (err) => this.report(err, 'Could not load the people'),

@@ -5,16 +5,10 @@
 <div class="portion">
     <strong>{{ portion.name }}</strong>
     @if (counts(); as counted) {
-    <span class="stepper">
-        <button type="button" class="plain-btn icon-btn less" [disabled]="counted[portion.member_id] <= 0.5"
-            [attr.aria-label]="t('Fewer portions for {name}', { name: portion.name })"
-            (click)="countChanged.emit({ person: portion.member_id, by: -0.5 })">−</button>
-        <span class="count" aria-live="polite">{{ number(counted[portion.member_id]) }}</span>
-        <button type="button" class="plain-btn icon-btn more" [disabled]="!canAddMore()"
-            [attr.aria-label]="t('More portions for {name}', { name: portion.name })"
-            (click)="countChanged.emit({ person: portion.member_id, by: 0.5 })">+</button>
+    <app-stepper [value]="counted[portion.member_id]" [canAdd]="canAddMore()" [name]="portion.name"
+        (changed)="countChanged.emit({ person: portion.member_id, by: $event })">
         @if (portion.grams !== null) { <strong>{{ portion.grams }} {{ t('g') }}</strong> }
-    </span>
+    </app-stepper>
     } @else {
     <span class="share">{{ portion.grams === null ? portion.percent + '%' : portion.grams + ' ' + t('g') + ' (' +
         portion.percent + '%)' }}</span>

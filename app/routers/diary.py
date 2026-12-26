@@ -11,17 +11,26 @@ from ..meal_reader import read_meal
 from ..nutrition import (
     MEAL_FRACTIONS,
     NUTRIENTS,
+    food_key,
     recipe_nutrition,
     split_dish,
 )
 from ..schemas import DiaryMealInput, DiaryPortionInput, MealToRead
 from .household import find_member
-from .recipes import counted_macros, counted_shares, find_favorite
+from .recipes import (
+    counted_macros,
+    counted_shares,
+    find_favorite,
+    store_recipe,
+    to_favorite,
+)
 
 router = APIRouter(prefix="/api/diary", tags=["Diary"])
 
 MEAL_ORDER = {meal: n for n, meal in enumerate(MEAL_FRACTIONS)}
 COLUMNS = "id, day, meal, meal_json"
+# How far earlier meals are offered again.
+LOOK_BACK = timedelta(days=180)
 
 
 def to_entry(row: tuple, foods: dict) -> dict:
@@ -35,6 +44,7 @@ def to_entry(row: tuple, foods: dict) -> dict:
         "day": row[1],
         "meal": row[2],
         "title": eaten["title"],
+        "recipe_id": eaten.get("recipe_id"),
         **nutrition,
     }
 
@@ -48,9 +58,9 @@ def find_entry(entry_id: int) -> dict:
     return to_entry(row, load_foods())
 
 
-def meal_json(title: str, ingredients: list[dict]) -> str:
+def meal_json(title: str, ingredients: list[dict], **source) -> str:
     """The stored form; the same shape as a recipe, so the same code counts it."""
-    eaten = {"title": title, "ingredients": ingredients}
+    eaten = {"title": title, "ingredients": ingredients, **source}
     if recipe_nutrition(eaten, load_foods()) is None:
         raise HTTPException(status_code=409, detail="A food has no values yet")
     return json.dumps(eaten, ensure_ascii=False)
@@ -58,7 +68,8 @@ def meal_json(title: str, ingredients: list[dict]) -> str:
 
 def checked_meal(form: DiaryMealInput) -> str:
     rows = [{**item.model_dump(), "amount": ""} for item in form.items]
-    return meal_json(form.title, rows)
+    source = {} if form.recipe_id is None else {"recipe_id": form.recipe_id}
+    return meal_json(form.title, rows, **source)
 
 
 def add_entry(member_id: int, day: date, meal: str, eaten: str) -> dict:
@@ -83,6 +94,67 @@ def read_eaten_meal(req: MealToRead):
         raise HTTPException(status_code=500, detail=f"Could not read the meal: {e}")
     nutrition = recipe_nutrition(eaten, load_foods())
     return {"title": eaten["title"], "items": nutrition["items"]}  # type: ignore
+
+
+# Before the route with a day, which would take "choices" for one.
+@router.get("/{member_id}/choices")
+async def get_choices(member_id: int):
+    """What this person can add with a few taps: saved recipes and earlier meals."""
+    find_member(member_id)
+    foods = load_foods()
+    since = date.today() - LOOK_BACK
+    rows = sqlite_conn.execute(
+        f"SELECT {COLUMNS} FROM diary_entries "
+        "WHERE member_id = ? AND day >= ? ORDER BY day, id",
+        (member_id, since.isoformat()),
+    ).fetchall()
+    last_eaten: dict[int, int] = {}
+    meals: dict[str, dict] = {}
+    for order, row in enumerate(rows):
+        eaten = json.loads(row[3])
+        if "recipe_id" in eaten:
+            last_eaten[eaten["recipe_id"]] = order
+            continue
+        key = food_key(eaten["title"])
+        times = meals[key]["times"] + 1 if key in meals else 1
+        meals[key] = {"row": row, "times": times, "order": order}
+    usual = sorted(meals.values(), key=lambda m: (m["times"], m["order"]), reverse=True)
+
+    recipes = [
+        to_favorite(row, foods)
+        for row in sqlite_conn.execute(
+            "SELECT id, original_query, recipe_json, created_at FROM saved_recipes"
+        ).fetchall()
+    ]
+    recipes.sort(key=lambda r: (last_eaten.get(r["id"], -1), r["id"]), reverse=True)
+    return {
+        "recipes": [to_recipe_choice(recipe, member_id) for recipe in recipes],
+        "meals": [to_meal_choice(meal["row"], foods) for meal in usual],
+    }
+
+
+def to_recipe_choice(favorite: dict, member_id: int) -> dict:
+    recipe, nutrition = favorite["recipe_data"], favorite["nutrition"]
+    return {
+        "recipe_id": favorite["id"],
+        "title": recipe["title"],
+        "servings": recipe.get("servings"),
+        "count": (recipe.get("eaten_portions") or {}).get(str(member_id)),
+        "dish_kcal": (nutrition and nutrition["macros"]["calories"]) or None,
+    }
+
+
+def to_meal_choice(row: tuple, foods: dict) -> dict:
+    entry = to_entry(row, foods)
+    return {
+        "title": entry["title"],
+        "meal": entry["meal"],
+        "calories": entry["macros"]["calories"],
+        "items": [
+            {key: item[key] for key in ("name", "grams", "grams_source")}
+            for item in entry["items"]
+        ],
+    }
 
 
 @router.get("/{member_id}/{day}")
@@ -148,7 +220,12 @@ async def add_portion(member_id: int, day: date, form: DiaryPortionInput):
         for row in recipe["ingredients"]
         if row.get("grams")
     ]
-    return add_entry(member_id, day, form.meal, meal_json(recipe["title"], rows))
+    eaten = meal_json(recipe["title"], rows, recipe_id=form.recipe_id)
+    entry = add_entry(member_id, day, form.meal, eaten)
+    if form.count is not None:
+        counts = {**(recipe.get("eaten_portions") or {}), str(member_id): form.count}
+        store_recipe(form.recipe_id, {**recipe, "eaten_portions": counts})
+    return entry
 
 
 @router.put("/entries/{entry_id}")

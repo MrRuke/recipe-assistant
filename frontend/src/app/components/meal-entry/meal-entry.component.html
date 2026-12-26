@@ -18,6 +18,11 @@
         <button type="button" class="read-btn" [disabled]="reading() || (!text().trim() && !photo())" (click)="read()">
             {{ t(reading() ? 'Calculating...' : 'Count the calories') }}
         </button>
+        @if (!entry()) {
+        <button type="button" class="plain-btn pick-btn" [disabled]="reading()" (click)="pick.emit()">
+            <app-icon name="book" /> {{ t('Choose a dish') }}
+        </button>
+        }
     </div>
     <p class="hint">{{ t('AI reads your words and photo, so keep faces out of the picture. A few words about oil, sauce and weight make a photo much more exact.') }}</p>
 </div>

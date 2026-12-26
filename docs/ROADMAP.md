@@ -91,6 +91,12 @@ A weight log with a smoothed trend, and careful suggestions for the daily calori
 
 ---
 
+## P3h — Pick a dish in the diary (done 2026-12-26)
+
+One list of saved recipes and earlier meals, added by portions without AI ([design](superpowers/specs/2026-12-26-pick-in-diary-design.md)).
+
+---
+
 ## P4 — Later
 
 After the core personalization loop works:

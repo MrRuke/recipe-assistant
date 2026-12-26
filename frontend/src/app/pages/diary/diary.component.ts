@@ -2,9 +2,10 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Observable, Subscription } from 'rxjs';
 import { DiaryService } from '../../api/diary.service';
-import { DiaryDay, DiaryEntry, DiaryMeal } from '../../api/models/diary.i';
+import { DiaryDay, DiaryEntry, DiaryMeal, DiaryPortion } from '../../api/models/diary.i';
 import { Member } from '../../api/models/nutrition.i';
 import { NutritionService } from '../../api/nutrition.service';
+import { DishPickerComponent } from '../../components/dish-picker/dish-picker.component';
 import { IconComponent } from '../../components/icon/icon.component';
 import { MacrosComponent } from '../../components/macros/macros.component';
 import { MealEntryComponent, toEaten } from '../../components/meal-entry/meal-entry.component';
@@ -20,7 +21,7 @@ const LAST_PERSON = 'diary-person';
 /** What each person ate, day by day. */
 @Component({
     selector: 'app-diary',
-    imports: [RouterLink, IconComponent, MacrosComponent, MealEntryComponent, WeightComponent],
+    imports: [RouterLink, DishPickerComponent, IconComponent, MacrosComponent, MealEntryComponent, WeightComponent],
     templateUrl: './diary.component.html',
     styleUrl: './diary.component.css',
 })
@@ -40,6 +41,8 @@ export class DiaryComponent implements OnInit {
     protected waiting = signal(false);
     /** The form for a new or changed meal; a new number starts it afresh. */
     protected form = signal<{ id: number; entry: DiaryEntry | null }>({ id: 0, entry: null });
+    /** Choosing a saved dish; the form stays behind it with whatever was typed. */
+    protected picking = signal(false);
     protected saving = signal(false);
 
     protected left = computed(() => {
@@ -107,6 +110,7 @@ export class DiaryComponent implements OnInit {
     }
 
     protected edit(entry: DiaryEntry): void {
+        this.picking.set(false);
         this.resetForm(entry);
         window.scrollTo({ top: 0 });
     }
@@ -120,11 +124,27 @@ export class DiaryComponent implements OnInit {
         );
     }
 
+    protected addPortion({ recipeId, count, meal }: DiaryPortion): void {
+        const person = this.person()!;
+        const eating = { people: [person], meal, day: null, counts: [count] };
+        this.addPicked(this.diaryService.addPortion(person, this.day(), recipeId, eating));
+    }
+
+    protected addAgain(meal: DiaryMeal): void {
+        this.addPicked(this.diaryService.add(this.person()!, this.day(), meal));
+    }
+
+    private addPicked(request: Observable<DiaryEntry>): void {
+        this.store(request, 'Added to the diary', () => this.picking.set(false));
+    }
+
     protected repeat(entry: DiaryEntry): void {
         const items = toEaten(entry.items).map(({ name, grams, grams_source }) => ({ name, grams, grams_source }));
         const today = this.today();
         this.store(
-            this.diaryService.add(this.person()!, today, { meal: mealNow(), title: entry.title, items }),
+            this.diaryService.add(this.person()!, today, {
+                meal: mealNow(), title: entry.title, items, ...(entry.recipe_id ? { recipe_id: entry.recipe_id } : {}),
+            }),
             'Added to today',
             () => this.day.set(today),
         );

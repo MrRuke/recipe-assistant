@@ -80,6 +80,7 @@ See the [design](superpowers/specs/2026-12-26-ask-and-portion-design.md).
 | [`components/nutrition-details/`](../frontend/src/app/components/nutrition-details/) | Calculate calories, show where they come from, correct them |
 | [`components/eaters/`](../frontend/src/app/components/eaters/), [`components/plates/`](../frontend/src/app/components/plates/) | Choose people and meal; show each portion |
 | [`components/portions/`](../frontend/src/app/components/portions/) | Share a saved dish between people, and adapt its amounts to them |
+| [`components/dish-picker/`](../frontend/src/app/components/dish-picker/) | Choose a saved recipe or an earlier meal for the diary |
 | [`components/card.component/`](../frontend/src/app/components/card.component/) | Recipe display |
 | [`components/macros/`](../frontend/src/app/components/macros/) | Protein, fat and carbs with a bar of their share of calories |
 | [`components/icon/`](../frontend/src/app/components/icon/) | Inline SVG icons |
@@ -110,11 +111,12 @@ Prefix: `/api/recipes`
 | `POST` | `/favorites/{id}/nutrition` | Work out grams and foods, asking Gemini only about unknown ones |
 | `PUT` | `/favorites/{id}/grams` | Correct one ingredient's grams |
 | `GET` | `/favorites/{id}/portions` | Share the dish between people for a meal, by their targets or by `counts` of portions |
+| `PUT` | `/favorites/{id}/servings` | Set how many portions the dish makes |
 | `PUT` | `/favorites/{id}/eaten-portions` | Remember how many portions each person eats |
 | `GET` `POST` | `/favorites/{id}/adapted` | Preview new amounts for people and a meal; save them as a new recipe |
 | `DELETE` | `/favorites/{id}` | Delete favorite |
 
-Outside that prefix: `GET /api/foods/usda?q=`, `PUT /api/foods`, `GET POST PUT DELETE /api/household/members`, and the diary under `/api/diary` (see its [design](superpowers/specs/2026-12-26-food-diary-design.md)).
+Outside that prefix: `GET /api/foods/usda?q=`, `PUT /api/foods`, `GET POST PUT DELETE /api/household/members`, and the diary under `/api/diary` (see its [design](superpowers/specs/2026-12-26-food-diary-design.md), and [picking a dish](superpowers/specs/2026-12-26-pick-in-diary-design.md) for `/{member_id}/choices`).
 
 Health: `GET /` → `{"message": "API works"}`.
 

@@ -1,0 +1,93 @@
+<div class="head">
+    <h3>{{ t('What did you eat?') }}</h3>
+    <button type="button" class="plain-btn icon-btn close-picker" [attr.aria-label]="t('Close')" (click)="closed.emit()">
+        <app-icon name="close" /></button>
+</div>
+
+@if (loading()) {
+<p class="hint">{{ t('Loading...') }}</p>
+} @else if (isEmpty()) {
+<p>{{ t('No saved recipes or earlier meals yet.') }}</p>
+} @else {
+<input class="search" type="search" #words [value]="search()" (input)="search.set(words.value)"
+    [placeholder]="t('Search by name')" [attr.aria-label]="t('Search by name')">
+
+@if (recipes().shown.length) {
+<h4>{{ t('Our recipes') }}</h4>
+<ul class="recipes">
+    @for (recipe of recipes().shown; track recipe.recipe_id) {
+    <li [class.open]="selected() === recipe.recipe_id">
+        <button type="button" class="plain-btn choice" [attr.aria-expanded]="selected() === recipe.recipe_id" (click)="select(recipe)">
+            <span class="name">{{ recipe.title }}</span>
+            <small>
+                @if (!recipe.dish_kcal) { {{ t('Calories not calculated yet') }} }
+                @else if (!recipe.servings) { {{ t('{n} kcal in the whole dish', { n: recipe.dish_kcal }) }} }
+                @else { {{ t('{n} kcal a portion', { n: kcal(recipe, 1) }) }} }
+            </small>
+        </button>
+        @if (selected() === recipe.recipe_id) {
+        <div class="details">
+            @if (!recipe.dish_kcal) {
+            <button type="button" class="calculate" [disabled]="busy()" (click)="calculate(recipe)">
+                {{ t(busy() ? 'Calculating...' : 'Calculate calories') }}</button>
+            } @else if (!recipe.servings) {
+            <form class="line" novalidate (submit)="$event.preventDefault(); saveServings(recipe, servings)">
+                <label for="servings">{{ t('How many portions does it make?') }}</label>
+                <input id="servings" class="servings" type="number" min="1" max="1000" step="1" #servings>
+                <button type="submit" class="save-servings" [disabled]="busy()">{{ t('Save') }}</button>
+            </form>
+            } @else {
+            <div class="line">
+                <app-stepper [value]="count(recipe)" [canAdd]="count(recipe) + 0.5 <= recipe.servings" [name]="recipe.title"
+                    (changed)="changeCount(recipe, $event)" />
+                <strong class="sum">{{ kcal(recipe, count(recipe)) }} {{ t('kcal') }}</strong>
+            </div>
+            <div class="line">
+                <select #mealField [attr.aria-label]="t('Meal')" (change)="setMeal(mealField.value)">
+                    @for (option of mealNames; track option) {
+                    <option [value]="option" [selected]="option === meal()">{{ t(option) }}</option>
+                    }
+                </select>
+                <button type="button" class="add-btn" [disabled]="saving()" (click)="addRecipe(recipe)">{{ t('Add to the diary') }}</button>
+            </div>
+            }
+        </div>
+        }
+    </li>
+    }
+</ul>
+}
+
+@if (meals().shown.length) {
+<h4>{{ t('Eaten before') }}</h4>
+<ul class="meals">
+    @for (dish of meals().shown; track dish.title) {
+    <li [class.open]="selected() === dish.title">
+        <button type="button" class="plain-btn choice" [attr.aria-expanded]="selected() === dish.title" (click)="select(dish)">
+            <span class="name">{{ dish.title }}</span>
+            <small>{{ dish.calories }} {{ t('kcal') }}</small>
+        </button>
+        @if (selected() === dish.title) {
+        <div class="details">
+            <div class="line">
+                <select #mealField [attr.aria-label]="t('Meal')" (change)="setMeal(mealField.value)">
+                    @for (option of mealNames; track option) {
+                    <option [value]="option" [selected]="option === meal()">{{ t(option) }}</option>
+                    }
+                </select>
+                <button type="button" class="add-btn" [disabled]="saving()" (click)="addMeal(dish)">{{ t('Add to the diary') }}</button>
+            </div>
+        </div>
+        }
+    </li>
+    }
+</ul>
+}
+
+@if (recipes().more || meals().more) {
+<button type="button" class="plain-btn show-all" (click)="showAll.set(true)">{{ t('Show all') }}</button>
+}
+@if (!recipes().shown.length && !meals().shown.length) {
+<p class="nothing">{{ t('Nothing found') }}</p>
+}
+}

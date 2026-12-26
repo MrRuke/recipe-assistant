@@ -27,6 +27,11 @@ export class NutritionService {
         return this.http.get<Portions>(`${this.recipes}/${recipeId}/portions`, { params });
     }
 
+    /** Sets how many portions the dish makes. */
+    setServings(recipeId: number, servings: number): Observable<SavedRecipe> {
+        return this.http.put<SavedRecipe>(`${this.recipes}/${recipeId}/servings`, { servings });
+    }
+
     /** Keeps how many portions each person eats, for the next time. */
     rememberPortions(recipeId: number, counts: Record<number, number>): Observable<SavedRecipe> {
         return this.http.put<SavedRecipe>(`${this.recipes}/${recipeId}/eaten-portions`, counts);

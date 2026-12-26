@@ -321,3 +321,101 @@ def test_the_numbers_are_remembered_with_the_recipe(api, anna, gemini):
     api_url = f"{url}/adapted?member_ids={anna}&meal=dinner"
     assert "eaten_portions" not in api.post(api_url).json()["recipe_data"]
     assert api.put(url, json=form).json()["recipe_data"]["eaten_portions"]
+
+
+def log_portion(api, member, recipe, count=1, day=DAY):
+    body = {"recipe_id": recipe, "member_ids": [member], "meal": "dinner"}
+    url = f"{DIARY}/{member}/{day}/portion"
+    return api.post(url, json={**body, "count": count})
+
+
+def read_choices(api, member):
+    return api.get(f"{DIARY}/{member}/choices").json()
+
+
+def test_recipes_to_choose_start_with_the_last_eaten(api, anna, gemini):
+    database.sqlite_conn.execute("DELETE FROM saved_recipes")
+    boris = add_person(api, "Boris")
+    old, new = save_batch(api), save_dish(api)
+    assert [r["recipe_id"] for r in read_choices(api, anna)["recipes"]] == [new, old]
+    log_portion(api, anna, old, count=2)
+    assert read_choices(api, anna)["recipes"][0] == {
+        "recipe_id": old,
+        "title": "Курица с гречкой",
+        "servings": 10,
+        "count": 2,
+        "dish_kcal": 2100,
+    }
+    # The other person has another history.
+    other = read_choices(api, boris)["recipes"]
+    assert [(r["recipe_id"], r["count"]) for r in other] == [(new, None), (old, None)]
+
+
+def test_a_recipe_without_calories_can_still_be_listed(api, anna, gemini):
+    form = {"title": "Борщ", "ingredients": [{"name": "Что-то новое"}]}
+    recipe = api.post("/api/recipes/own", json=form).json()["id"]
+    listed = read_choices(api, anna)["recipes"]
+    assert next(r for r in listed if r["recipe_id"] == recipe)["dish_kcal"] is None
+
+
+def test_logging_remembers_only_this_persons_number(api, anna, gemini):
+    recipe = save_batch(api)
+    url = f"/api/recipes/favorites/{recipe}/eaten-portions"
+    api.put(url, json={str(anna): 1, "77": 3})
+    log_portion(api, anna, recipe, count=1.5)
+    listed = api.get("/api/recipes/favorites").json()["favorites"]
+    stored = next(f for f in listed if f["id"] == recipe)["recipe_data"]
+    assert stored["eaten_portions"] == {str(anna): 1.5, "77": 3}
+
+
+def test_earlier_meals_are_grouped_and_the_usual_ones_come_first(api, anna, gemini):
+    boris = add_person(api, "Boris")
+    items = [{"name": "Овсянка", "grams": 200}]
+    for food in ("Овсянка", "Гречка варёная", "Курица жареная"):
+        values = {"kcal": 200, "protein_g": 1, "fat_g": 1, "carbs_g": 1}
+        api.put("/api/foods", json={"name": food, **values})
+
+    def eat(member, title, day, grams=200, meal="breakfast"):
+        body = {
+            "meal": meal,
+            "title": title,
+            "items": [{**items[0], "grams": grams}],
+        }
+        assert api.post(f"{DIARY}/{member}/{day}", json=body).status_code == 200
+
+    eat(anna, "Каша", "2026-12-20")
+    eat(anna, "каша ", "2026-12-22", grams=300)
+    eat(anna, "Суп", "2026-12-25", meal="lunch")
+    eat(anna, "Давно", "2026-01-01")
+    eat(boris, "Чужое", "2026-12-25")
+    log_portion(api, anna, save_batch(api))
+
+    meals = read_choices(api, anna)["meals"]
+    assert [(m["title"], m["meal"], m["calories"]) for m in meals] == [
+        ("каша", "breakfast", 600),
+        ("Суп", "lunch", 400),
+    ]
+    assert meals[0]["items"] == [
+        {"name": "Овсянка", "grams": 300, "grams_source": "own"}
+    ]
+
+
+def test_the_number_of_portions_can_be_added_to_a_recipe(api, gemini):
+    recipe = save_dish(api)
+    url = f"/api/recipes/favorites/{recipe}/servings"
+    assert api.put(url, json={"servings": 0}).status_code == 422
+    assert api.put(url, json={"servings": 6}).json()["recipe_data"]["servings"] == 6
+
+
+def test_a_repeated_portion_still_counts_as_its_recipe(api, anna, gemini):
+    recipe = save_batch(api)
+    entry = log_portion(api, anna, recipe).json()
+    assert entry["recipe_id"] == recipe
+    items = [
+        {key: item[key] for key in ("name", "grams", "grams_source")}
+        for item in entry["items"]
+    ]
+    body = {"meal": "lunch", "title": entry["title"], "items": items}
+    again = api.post(f"{DIARY}/{anna}/{DAY}", json={**body, "recipe_id": recipe})
+    assert again.json()["recipe_id"] == recipe
+    assert read_choices(api, anna)["meals"] == []
