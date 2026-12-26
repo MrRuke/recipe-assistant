@@ -4,7 +4,8 @@
   Components use these variables, never their own colours, so that both themes keep working.
 */
 :root {
-    color-scheme: light;
+    /* 'only' stops phone browsers in dark mode from darkening the light theme themselves. */
+    color-scheme: only light;
 
     --ground: #fdf7f6;
     --panel: #ffffff;
