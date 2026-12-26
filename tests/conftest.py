@@ -16,9 +16,7 @@ os.environ["GEMINI_API_KEY"] = "test-key"
 from app import config  # noqa: E402
 
 config.DATA_DIR = _tmp.name
-config.CHROMA_DB_PATH = os.path.join(_tmp.name, "chroma_db")
 config.SQLITE_DB_PATH = os.path.join(_tmp.name, "pp_recipes.db")
-config.CATALOG_PATH = os.path.join(_tmp.name, "catalog.json")
 
 
 @pytest.fixture

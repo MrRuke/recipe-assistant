@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { CatalogGroup, Recipe, RecipeForm, SavedRecipe } from './models/all.i';
+import { PortionedRecipe, Recipe, RecipeChoice, RecipeForm, SavedRecipe } from './models/all.i';
 
 @Injectable({
     providedIn: 'root'
@@ -11,18 +11,21 @@ export class RecipeService {
 
     constructor(private http: HttpClient) { }
 
-    generateRecipe(query: string): Observable<Recipe> {
-        return this.http.post<Recipe>(`${this.apiUrl}/generate`, { query });
+    /** Writes a recipe, counts it and shares it. Saves nothing. */
+    generateRecipe(choice: RecipeChoice): Observable<PortionedRecipe> {
+        return this.http.post<PortionedRecipe>(`${this.apiUrl}/generate`, choice);
     }
 
-    refineRecipe(currentRecipe: Recipe, refinement: string): Observable<Recipe> {
-        return this.http.post<Recipe>(`${this.apiUrl}/refine`, {
+    refineRecipe(currentRecipe: Recipe, refinement: string, choice: RecipeChoice): Observable<PortionedRecipe> {
+        return this.http.post<PortionedRecipe>(`${this.apiUrl}/refine`, {
             current_recipe: currentRecipe,
-            refinement: refinement
+            refinement,
+            ...choice,
         });
     }
-    saveRecipe(originalQuery: string, recipeData: Recipe): Observable<unknown> {
-        return this.http.post(`${this.apiUrl}/save`, {
+
+    saveRecipe(originalQuery: string, recipeData: Recipe): Observable<SavedRecipe> {
+        return this.http.post<SavedRecipe>(`${this.apiUrl}/save`, {
             original_query: originalQuery,
             recipe_data: recipeData
         });
@@ -47,9 +50,5 @@ export class RecipeService {
 
     deleteFavorite(id: number): Observable<unknown> {
         return this.http.delete(`${this.apiUrl}/favorites/${id}`);
-    }
-
-    getCatalog(): Observable<{ catalog: CatalogGroup[] }> {
-        return this.http.get<{ catalog: CatalogGroup[] }>(`${this.apiUrl}/catalog`);
     }
 }

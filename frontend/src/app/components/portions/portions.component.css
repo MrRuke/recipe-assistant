@@ -12,64 +12,15 @@ h3 {
     margin: 0 0 16px;
 }
 
-.choices {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 16px;
-}
-
-.person {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 46px;
-    margin: 0;
-    padding: 8px 18px 8px 14px;
-    border-radius: 999px;
-    background: var(--panel);
-    color: var(--ink);
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.meal {
-    width: auto;
-    border-radius: 999px;
-    background: var(--panel);
-    font-weight: 700;
-}
-
-.plates {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
-    gap: 12px;
-}
-
-.portion {
-    display: grid;
-    gap: 2px;
-    padding: 20px 22px;
-    border-radius: var(--radius-m);
-    background: var(--panel);
-}
-
-.portion .share {
-    font-size: 1.7rem;
-    font-weight: 900;
-    line-height: 1.25;
-}
-
 small,
 .hint {
     color: var(--ink-soft);
     font-size: 0.9rem;
 }
 
-.leftover {
-    margin-top: 14px;
-    font-weight: 700;
+app-eaters {
+    display: block;
+    margin-bottom: 16px;
 }
 
 .adapt-btn {

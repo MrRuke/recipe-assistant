@@ -1,12 +1,12 @@
 import sqlite3
 
-import chromadb
-
-from .config import CHROMA_DB_PATH, SQLITE_DB_PATH
+from .config import SQLITE_DB_PATH
 
 
 def init_sqlite():
-    conn = sqlite3.connect(SQLITE_DB_PATH, check_same_thread=False)
+    # Slow routes run in threads. Without a statement cache, two threads never
+    # share a running query and cannot read each other's rows.
+    conn = sqlite3.connect(SQLITE_DB_PATH, check_same_thread=False, cached_statements=0)
     cursor = conn.cursor()
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS saved_recipes (
@@ -49,8 +49,3 @@ def init_sqlite():
 
 
 sqlite_conn = init_sqlite()
-
-chroma_client = chromadb.PersistentClient(path=CHROMA_DB_PATH)
-knowledge_collection = chroma_client.get_or_create_collection(
-    name="pp_recipes_knowledge"
-)

@@ -2,12 +2,12 @@
 
 Local app for a two-person household (the owner and their wife). It should:
 
-1. Give healthy recipes grounded in their own PDF cookbooks.
+1. Write a healthy recipe on request, sized for the people eating. (Cookbooks were removed on 2026-12-26; the owner is looking for better ones.)
 2. Say how much of a shared dish **each person** eats, and the calories in that portion.
 3. Keep their recipes in one place, including ones they write themselves.
 4. Adapt a recipe they already have to different people or calorie targets.
 
-All four work today; (2) and (4) for saved recipes only. Adapting scales the whole dish; it does not change its balance.
+All four work today. Adapting scales the whole dish; it does not change its balance.
 
 ## Where to look
 
@@ -18,7 +18,7 @@ All four work today; (2) and (4) for saved recipes only. Adapting scales the who
 | What to build next, open decisions | `docs/ROADMAP.md` |
 | Agreed designs, with the reasons | `docs/superpowers/specs/` |
 
-Project skills: `run-app`, `add-cookbook`, `change-recipe-schema`.
+Project skills: `run-app`, `change-recipe-schema`.
 
 ## Commands
 
@@ -33,18 +33,18 @@ From the repo root, in Git Bash:
 (cd frontend && npx ng lint)
 ```
 
-Backend tests use temporary databases and never call Gemini. `tests/conftest.py` must redirect the paths in `app.config` before anything imports `app.database`.
+Backend tests use temporary databases and never call Gemini. `tests/conftest.py` must redirect the path in `app.config` before anything imports `app.database`.
 
 ## Rules
 
 - **`data/` holds the only copy of the household's saved recipes, and git ignores it.** Test against a copy (`run-app` does this). Back up `data/pp_recipes.db` before changing its schema.
-- **Importing `app.database` opens the real SQLite and Chroma databases**, so any import of `app.main` or `app.ai_service` does too.
+- **Importing `app.database` opens the real database**, so any import of `app.main` or `app.ai_service` does too.
 - **Compute calories and portions in code, not in the prompt.** Gemini's macros are guesses and can contradict its own ingredient list.
 - **Corrections by the household always win.** AI may add foods and grams that are unknown, never replace existing ones.
-- **Never send people's names or body data to Gemini.**
-- **The GitHub repo is public.** Never commit `.env`, databases, body measurements or more cookbook PDFs.
+- **Never send people's names or body data to Gemini.** It may know the number of people and one calorie total for the meal.
+- **The GitHub repo is public.** Never commit `.env`, databases, body measurements or cookbook PDFs.
 - `/generate`, `/refine`, `/parse` and `/favorites/{id}/nutrition` call the paid Gemini API. Use them sparingly in testing.
-- The current cookbook is in Russian. Recipes answer in the language of the query. UI text is written in English as `t('...')`, with its Russian in `frontend/src/app/services/russian.ts`; a missing translation does not compile.
+- Recipes answer in the language of the query. UI text is written in English as `t('...')`, with its Russian in `frontend/src/app/services/russian.ts`; a missing translation does not compile.
 
 ## Conventions
 

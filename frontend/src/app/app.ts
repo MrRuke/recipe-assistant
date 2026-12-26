@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { IsActiveMatchOptions, RouterModule } from '@angular/router';
+import { RouterModule } from '@angular/router';
 import { IconComponent } from './components/icon/icon.component';
 import { ToastComponent } from './components/toast.component/toast.component';
 import { LanguageService } from './services/language.service';
@@ -15,14 +15,6 @@ export class App implements OnInit {
     protected t = this.language.t;
     protected lang = this.language.language;
     protected isDark = signal(false);
-
-    // The catalog opens this tab with a ?q= parameter, which must not affect highlighting.
-    protected readonly createTabMatch: IsActiveMatchOptions = {
-        paths: 'exact',
-        queryParams: 'ignored',
-        fragment: 'ignored',
-        matrixParams: 'ignored',
-    };
 
     ngOnInit() {
         const savedTheme = localStorage.getItem('theme');

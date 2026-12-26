@@ -1,0 +1,29 @@
+.plates {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: 12px;
+}
+
+.portion {
+    display: grid;
+    gap: 2px;
+    padding: 20px 22px;
+    border-radius: var(--radius-m);
+    background: var(--panel);
+}
+
+.portion .share {
+    font-size: 1.7rem;
+    font-weight: 900;
+    line-height: 1.25;
+}
+
+small {
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+}
+
+.leftover {
+    margin-top: 14px;
+    font-weight: 700;
+}

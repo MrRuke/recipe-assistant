@@ -27,13 +27,13 @@ If port 8000 is taken, the user may be running the real app. Ask before stopping
 ```bash
 curl -s localhost:8000/                          # {"message":"API works"}
 curl -s localhost:8000/api/recipes/favorites
-curl -s localhost:8000/api/recipes/catalog
+curl -s localhost:8000/api/household/members
 ```
 
 `/generate` and `/refine` call paid Gemini. One call is enough to prove the path works; for UI work, open a saved favorite instead.
 
 ```bash
-curl -s -H 'Content-Type: application/json' -d '{"query":"chicken dinner"}' localhost:8000/api/recipes/generate
+curl -s -H 'Content-Type: application/json' -d '{"query":"chicken dinner","member_ids":[1,2],"meal":"dinner"}' localhost:8000/api/recipes/generate
 ```
 
 ## When it fails
@@ -42,6 +42,5 @@ curl -s -H 'Content-Type: application/json' -d '{"query":"chicken dinner"}' loca
 |---|---|
 | 500 mentioning an API key | `GEMINI_API_KEY` missing or expired in `.env`; ask the user, never print the value |
 | 500 saying the model is not found | Google retired it; model names are in `app/config.py` |
-| Error about embedding dimensions | Embedding model changed without rebuilding the collection; see `add-cookbook` |
 | Backend edit has no effect | The scratch copy is made at start; restart it |
 | UI loads but API calls fail | Backend is not on port 8000 |

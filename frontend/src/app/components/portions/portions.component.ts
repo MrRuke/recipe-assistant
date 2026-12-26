@@ -1,6 +1,5 @@
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { toObservable, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
 import { catchError, Observable, of, switchMap, tap } from 'rxjs';
 import { NutritionService } from '../../api/nutrition.service';
 import { SavedRecipe } from '../../api/models/all.i';
@@ -8,12 +7,14 @@ import { AdaptedPreview, Meal, Member, Portions } from '../../api/models/nutriti
 import { ToastService } from '../../services/toast.service';
 import { LanguageService } from '../../services/language.service';
 import { Text } from '../../services/russian';
+import { EatersComponent } from '../eaters/eaters.component';
 import { IconComponent } from '../icon/icon.component';
+import { PlatesComponent } from '../plates/plates.component';
 
 /** Shares a dish with known calories between the people eating it. */
 @Component({
     selector: 'app-portions',
-    imports: [RouterLink, IconComponent],
+    imports: [EatersComponent, IconComponent, PlatesComponent],
     templateUrl: './portions.component.html',
     styleUrls: ['../../forms.css', './portions.component.css'],
 })
@@ -23,10 +24,13 @@ export class PortionsComponent implements OnInit {
 
     protected t = inject(LanguageService).t;
     favorite = input.required<SavedRecipe>();
+    /** Who eats at first; everyone when not given. */
+    eaters = input<number[] | null>(null);
+    /** The first meal; otherwise the one the recipe was adapted to. */
+    startMeal = input<Meal | null>(null);
     /** A new recipe was saved with amounts for these people. */
     adapted = output<SavedRecipe>();
 
-    protected readonly meals: Meal[] = ['breakfast', 'lunch', 'dinner', 'snack'];
     protected members = signal<Member[] | null>(null);
     protected eating = signal<number[]>([]);
     protected meal = signal<Meal>('dinner');
@@ -63,22 +67,14 @@ export class PortionsComponent implements OnInit {
     }
 
     ngOnInit(): void {
+        this.meal.set(this.startMeal() ?? this.favorite().recipe_data.adapted ?? 'dinner');
         this.nutritionService.getMembers().subscribe({
             next: ({ members }) => {
                 this.members.set(members);
-                this.eating.set(members.map(member => member.id));
+                this.eating.set(this.eaters() ?? members.map(member => member.id));
             },
             error: (err) => this.report(err, 'Could not load the people'),
         });
-    }
-
-    protected toggle(id: number): void {
-        const eating = this.eating();
-        this.eating.set(eating.includes(id) ? eating.filter(other => other !== id) : [...eating, id]);
-    }
-
-    protected setMeal(meal: string): void {
-        this.meal.set(meal as Meal);
     }
 
     protected setWeight(grams: number): void {

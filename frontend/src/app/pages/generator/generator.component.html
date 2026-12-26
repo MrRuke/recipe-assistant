@@ -1,7 +1,7 @@
-<section class="hero" [class.small]="isLoading() || currentRecipe()">
+<section class="hero" [class.small]="isLoading() || current()">
     <div class="welcome">
         <h2>{{ t('What shall we cook today?') }}</h2>
-        <p>{{ t('Say what you feel like eating. The recipe comes from your own cookbook, with its calories.') }}</p>
+        <p>{{ t('Say what you feel like eating. You get a recipe with the right amount for each of you.') }}</p>
     </div>
 
     <svg class="picture" viewBox="0 0 320 230" aria-hidden="true">
@@ -21,12 +21,16 @@
     <div class="search-box">
         <input type="text" [(ngModel)]="searchQuery" (keydown.enter)="generateRecipe()"
             [attr.aria-label]="t('What shall we cook today?')"
-            [placeholder]="t('For example: a chicken dinner under 400 kcal')" [disabled]="isLoading()">
+            [placeholder]="t('For example: chicken with vegetables')" [disabled]="isLoading()">
 
         <button (click)="generateRecipe()" [disabled]="isLoading() || !searchQuery()">
             {{ t(isLoading() ? 'Generating...' : 'Create recipe') }}
         </button>
     </div>
+
+    @if (members(); as people) {
+    <app-eaters class="for-whom" [members]="people" [(eating)]="eating" [(meal)]="meal" />
+    }
 </section>
 
 @if (isLoading()) {
@@ -36,9 +40,7 @@
 </div>
 }
 
-@let current = currentRecipe();
-
-@if (!isLoading() && !current) {
+@if (!isLoading() && !current()) {
 <section class="ideas">
     <h3>{{ t('Or start from an idea') }}</h3>
     <div class="idea-list">
@@ -49,9 +51,27 @@
 </section>
 }
 
-@if (!isLoading() && current) {
-<app-card [recipe]="current">
-    @if (revisionsLeft() > 0 && !isSaved()) {
+@if (!isLoading() && current(); as shown) {
+<app-card [recipe]="shown.recipe_data" [nutrition]="shown.nutrition">
+    @if (saved(); as recipe) {
+    <div class="portions">
+        @if (recipe.nutrition) {
+        <app-portions [favorite]="recipe" [eaters]="writtenFor().member_ids" [startMeal]="writtenFor().meal"
+            (adapted)="saved.set($event)" />
+        }
+        <app-nutrition-details [favorite]="recipe" (changed)="saved.set($event)" />
+    </div>
+    } @else {
+    @if (written()?.portions; as portions) {
+    <div class="shares">
+        <h3><app-icon name="cutlery" /> {{ t('Who eats how much') }}</h3>
+        <app-plates [portions]="portions" />
+    </div>
+    }
+    @if (!shown.nutrition) {
+    <p class="not-counted">{{ t('The calories could not be counted this time. Save the recipe, and you can try again here.') }}</p>
+    }
+    @if (revisionsLeft() > 0) {
     <div class="refine-box">
         <label for="refine">{{ t('Edits remaining:') }} <strong>{{ revisionsLeft() }}</strong></label>
 
@@ -64,8 +84,9 @@
     </div>
     }
 
-    <button class="save-btn" (click)="saveRecipe()" [disabled]="isSaved()">
-        {{ t(isSaved() ? 'Saved' : 'Save') }}
+    <button class="save-btn" (click)="saveRecipe()" [disabled]="isSaving()">
+        {{ t(isSaving() ? 'Saving...' : 'Save') }}
     </button>
+    }
 </app-card>
 }

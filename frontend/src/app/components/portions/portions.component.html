@@ -1,40 +1,11 @@
 <h3><app-icon name="cutlery" /> {{ t('Who eats how much') }}</h3>
 
 @if (members(); as people) {
-@if (people.length === 0) {
-<p>{{ t('Add the people you cook for, and the app will share the dish between them.') }} <a routerLink="/people">{{ t('Add people') }}</a></p>
-} @else {
-<div class="choices">
-    @for (member of people; track member.id) {
-    <label class="person">
-        <input type="checkbox" [checked]="eating().includes(member.id)" (change)="toggle(member.id)">
-        {{ member.name }}
-    </label>
-    }
-    <select class="meal" #mealField [attr.aria-label]="t('Meal')" (change)="setMeal(mealField.value)">
-        @for (option of meals; track option) {
-        <option [value]="option" [selected]="option === meal()">{{ t(option) }}</option>
-        }
-    </select>
-</div>
+<app-eaters [members]="people" [(eating)]="eating" [(meal)]="meal" />
 
+@if (people.length) {
 @if (result(); as shared) {
-<div class="plates">
-@for (portion of shared.portions; track portion.member_id) {
-<div class="portion">
-    <strong>{{ portion.name }}</strong>
-    <span class="share">{{ portion.grams === null ? portion.percent + '%' : portion.grams + ' ' + t('g') + ' (' +
-        portion.percent + '%)' }}</span>
-    <span>{{ portion.macros.calories }} {{ t('kcal') }} <small>({{ t('target {n}', { n: portion.target_kcal }) }})</small></span>
-    <small>{{ t('Protein') }} {{ portion.macros.protein_g }} {{ t('g') }}, {{ t('Fat') }} {{ portion.macros.fat_g }} {{ t('g') }},
-        {{ t('Carbs') }} {{ portion.macros.carbs_g }} {{ t('g') }}</small>
-</div>
-}
-</div>
-@if (shared.leftover; as rest) {
-<p class="leftover">{{ t('Left over:') }} {{ rest.grams === null ? rest.percent + '%' : rest.grams + ' ' + t('g') }},
-    {{ rest.calories }} {{ t('kcal') }}</p>
-}
+<app-plates [portions]="shared" />
 }
 
 @if (preview(); as next) {

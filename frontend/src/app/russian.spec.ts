@@ -14,6 +14,14 @@ describe('Russian interface', () => {
 
     const data = /Culina|USDA|EN|RU|Fish, salmon, Atlantic, farmed, raw|2 cloves|Anna|Salmon soup/g;
 
+    const portions = {
+        portions: [{
+            member_id: 1, name: 'Anna', target_kcal: 700, percent: 50, grams: 300,
+            macros: { calories: 423, protein_g: 41, fat_g: 27, carbs_g: 2 },
+        }],
+        leftover: { percent: 50, calories: 424, grams: 300 },
+    };
+
     function favorite(): SavedRecipe {
         const nutrition = makeNutrition();
         nutrition.items.forEach(item => item.name = 'Еда');
@@ -24,7 +32,7 @@ describe('Russian interface', () => {
         return makeFavorite({ recipe_data: recipe, nutrition });
     }
 
-    async function open(url: string, clicks: string[] = []): Promise<string[]> {
+    async function open(url: string, clicks: string[] = [], counted = true): Promise<string[]> {
         TestBed.configureTestingModule({
             providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
         });
@@ -35,15 +43,12 @@ describe('Russian interface', () => {
         const answer = async () => {
             await new Promise(done => setTimeout(done));
             http.match('/api/recipes/favorites').forEach(r => r.flush({ favorites: [favorite()] }));
-            http.match('/api/recipes/catalog').forEach(r => r.flush({ catalog: [{ groupName: 'Супы', values: [] }] }));
-            http.match('/api/household/members').forEach(r => r.flush({ members: [makeMember(1, 'Anna')] }));
-            http.match(r => r.url.endsWith('/portions')).forEach(r => r.flush({
-                portions: [{
-                    member_id: 1, name: 'Anna', target_kcal: 700, percent: 50, grams: 300,
-                    macros: { calories: 423, protein_g: 41, fat_g: 27, carbs_g: 2 },
-                }],
-                leftover: { percent: 50, calories: 424, grams: 300 },
+            http.match('/api/recipes/generate').forEach(r => r.flush({
+                recipe_data: favorite().recipe_data, nutrition: counted ? favorite().nutrition : null, portions: counted ? portions : null,
             }));
+            http.match('/api/recipes/save').forEach(r => r.flush(favorite()));
+            http.match('/api/household/members').forEach(r => r.flush({ members: [makeMember(1, 'Anna')] }));
+            http.match(r => r.url.endsWith('/portions')).forEach(r => r.flush(portions));
             http.match(r => r.url.endsWith('/adapted')).forEach(r => r.flush({
                 factor: 3, target_kcal: 700, calories: 700, ingredients: [{ name: 'Еда', before: '1 г', after: '3 г' }],
             }));
@@ -73,11 +78,16 @@ describe('Russian interface', () => {
         ['people', '/people', []],
         ['new person', '/people', ['.add-person']],
         ['person with own number', '/people', ['.edit-person']],
-        ['catalog', '/catalog', []],
+        ['new recipe with portions', '/', ['.idea', '.search-box button']],
+        ['new recipe after saving', '/', ['.idea', '.search-box button', '.save-btn']],
     ];
     for (const [name, url, clicks] of screens) {
         it(`translates: ${name}`, async () => {
             expect(await open(url, clicks)).toEqual([]);
         });
     }
+
+    it('translates: new recipe without calories', async () => {
+        expect(await open('/', ['.idea', '.search-box button'], false)).toEqual([]);
+    });
 });

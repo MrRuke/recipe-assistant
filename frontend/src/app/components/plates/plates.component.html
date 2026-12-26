@@ -1,0 +1,18 @@
+@let shared = portions();
+
+<div class="plates">
+@for (portion of shared.portions; track portion.member_id) {
+<div class="portion">
+    <strong>{{ portion.name }}</strong>
+    <span class="share">{{ portion.grams === null ? portion.percent + '%' : portion.grams + ' ' + t('g') + ' (' +
+        portion.percent + '%)' }}</span>
+    <span>{{ portion.macros.calories }} {{ t('kcal') }} <small>({{ t('target {n}', { n: portion.target_kcal }) }})</small></span>
+    <small>{{ t('Protein') }} {{ portion.macros.protein_g }} {{ t('g') }}, {{ t('Fat') }} {{ portion.macros.fat_g }} {{ t('g') }},
+        {{ t('Carbs') }} {{ portion.macros.carbs_g }} {{ t('g') }}</small>
+</div>
+}
+</div>
+@if (shared.leftover; as rest) {
+<p class="leftover">{{ t('Left over:') }} {{ rest.grams === null ? rest.percent + '%' : rest.grams + ' ' + t('g') }},
+    {{ rest.calories }} {{ t('kcal') }}</p>
+}

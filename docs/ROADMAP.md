@@ -1,6 +1,6 @@
 # Roadmap
 
-Phased plan from the current RAG recipe app to a household-aware, per-person portion assistant. See [PRODUCT_VISION.md](PRODUCT_VISION.md) for the north star and [PERSONALIZATION_SPEC.md](PERSONALIZATION_SPEC.md) for P1–P3 technical detail.
+Phased plan to a household-aware, per-person portion assistant. See [PRODUCT_VISION.md](PRODUCT_VISION.md) for the north star and [PERSONALIZATION_SPEC.md](PERSONALIZATION_SPEC.md) for P1–P3 technical detail.
 
 ## Phase overview
 
@@ -11,7 +11,8 @@ Phased plan from the current RAG recipe app to a household-aware, per-person por
 | **P2** | Nutrition engine | Deterministic daily + meal kcal budgets |
 | **P3** | Personalized generate/refine | AI returns per-person grams/kcal |
 | **P3b** | Own recipes | Write a recipe by hand; adapt any saved recipe to people and calories |
-| **P4** | Later enhancements | Meal plans, shopping list, stronger RAG, optional auth |
+| **P3c** | One flow | Ask, count, scale and share in one step; cookbook removed |
+| **P4** | Later enhancements | Better cookbooks, meal plans, shopping list, optional auth |
 
 ```mermaid
 flowchart LR
@@ -19,7 +20,8 @@ flowchart LR
   P1 --> P2[P2 Nutrition]
   P2 --> P3[P3 AI Portions]
   P3 --> P3b[P3b Own recipes]
-  P3b --> P4[P4 Later]
+  P3b --> P3c[P3c One flow]
+  P3c --> P4[P4 Later]
 ```
 
 ## Open decisions
@@ -28,13 +30,14 @@ The owner needs to settle these. Ask before building the phase that depends on t
 
 | # | Question | Needed for | Suggestion |
 |---|----------|-----------|------------|
-| 1 | Should `data/book1.pdf` stay in the public GitHub repo? | Any time | Remove it unless its license allows redistribution; it also stays in git history until that is rewritten |
+| 1 | Should `data/book1.pdf` be erased from the public git history? The file was deleted on 2026-12-26, but old commits still contain it | Any time | Yes, unless its license allows redistribution. It means rewriting history and a force push |
+| 2 | Which cookbooks should replace it? | Bringing books back | The owner is looking for them |
 
 ---
 
 ## P0 — Polish existing app (done 2026-12-26)
 
-Tests, lint, catalog, favorites, error messages and scripts repaired; hidden recipes recovered. What remains is listed under [known defects](ARCHITECTURE.md#known-defects).
+Tests, lint, favorites, error messages and scripts repaired; hidden recipes recovered. What remains is listed under [known defects](ARCHITECTURE.md#known-defects).
 
 ---
 
@@ -50,6 +53,12 @@ Writing and editing ([design](superpowers/specs/2026-12-26-own-recipes-design.md
 
 ---
 
+## P3c — One flow, without a cookbook (done 2026-12-26)
+
+A new recipe is written for the people eating, counted, scaled and shared at once ([design](superpowers/specs/2026-12-26-ask-and-portion-design.md)).
+
+---
+
 ## P4 — Later
 
 After the core personalization loop works:
@@ -59,10 +68,9 @@ After the core personalization loop works:
 | Lighter versions | Change a dish's balance (less oil, more protein) instead of only its size |
 | Multi-day meal plans | Use daily budgets across breakfast/lunch/dinner |
 | Shopping list | Aggregate ingredients from one or more recipes |
-| Stronger RAG | Higher `n_results`, multi-PDF ingest UX, better chunking |
+| Better cookbooks | Load new books and ground recipes in them. The old loader split by PDF page, not by recipe; do that better. It is in git history before this change |
 | Optional auth | Only if multi-device / multi-household hosting is needed |
 | Macro targets beyond kcal | Protein-focused goals, simple macro splits |
-| Validate AI macros | Cross-check with a local nutrition table for staple foods |
 
 ---
 

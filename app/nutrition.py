@@ -20,7 +20,8 @@ LOWEST_WEIGHT_LOSS_KCAL = 1200
 MEAL_FRACTIONS = {"breakfast": 0.25, "lunch": 0.30, "dinner": 0.35, "snack": 0.10}
 
 _GRAMS = re.compile(
-    r"^\s*(\d+(?:[.,]\d+)?)\s*(кг|kg|гр|г|g)(?![^\W\d_])", re.IGNORECASE
+    r"^\s*(\d+(?:[.,]\d+)?)\s*(кг|kg|грамм(?:а|ов)?|гр|г|grams?|g)(?![^\W\d_])",
+    re.IGNORECASE,
 )
 # "2 cloves", "1/2 tsp", and what adapting writes: "2.6 cloves (13 g)".
 _COUNTED = re.compile(

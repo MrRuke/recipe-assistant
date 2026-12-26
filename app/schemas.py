@@ -6,13 +6,22 @@ Text = Annotated[str, StringConstraints(strip_whitespace=True)]
 RequiredText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
+Meal = Literal["breakfast", "lunch", "dinner", "snack"]
+
+
 class GenerateRequest(BaseModel):
-    query: str
+    query: RequiredText
+    member_ids: list[int] = []
+    meal: Meal = "dinner"
 
 
 class RefineRequest(BaseModel):
     current_recipe: dict
-    refinement: str
+    refinement: RequiredText
+    # The request the recipe was written for; it may name calories.
+    query: str = ""
+    member_ids: list[int] = []
+    meal: Meal = "dinner"
 
 
 class SaveRequest(BaseModel):
@@ -85,9 +94,6 @@ class MemberInput(BaseModel):
         if self.goal == "lose" and bmi < 18.5:
             raise ValueError("This weight is already low; losing more is not advised")
         return self
-
-
-Meal = Literal["breakfast", "lunch", "dinner", "snack"]
 
 
 class ParseRequest(BaseModel):

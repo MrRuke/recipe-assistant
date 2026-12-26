@@ -1,4 +1,4 @@
-import { Meal, Nutrition } from './nutrition.i';
+import { Meal, Nutrition, Portions } from './nutrition.i';
 
 export interface Macros {
     calories: number;
@@ -39,9 +39,19 @@ export interface RecipeForm {
     notes: string;
 }
 
-export interface CatalogGroup {
-    groupName: string;
-    values: string[];
+/** A new recipe, counted and shared but not saved. */
+export interface PortionedRecipe {
+    recipe_data: Recipe;
+    /** Null when the calories could not be counted. */
+    nutrition: Nutrition | null;
+    portions: Portions | null;
+}
+
+/** Who a new recipe is for. */
+export interface RecipeChoice {
+    query: string;
+    member_ids: number[];
+    meal: Meal;
 }
 
 export interface SavedRecipe {

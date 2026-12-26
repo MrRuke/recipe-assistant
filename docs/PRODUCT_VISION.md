@@ -2,14 +2,14 @@
 
 ## North star
 
-A **household-aware AI recipe assistant** that turns PDF cookbooks and natural-language requests into practical recipes — then **adapts portions and calories for each person** at the table based on their body metrics and goals.
+A **household-aware AI recipe assistant** that turns natural-language requests into practical recipes — then **adapts portions and calories for each person** at the table based on their body metrics and goals.
 
 Today the product answers: “What should I cook?”  
 The destination answers: “What should **each of us** eat from this dish, and how much?”
 
 ## Who it is for
 
-Local, personal use first: one household cooking together (couple, family, roommates) who want recipes grounded in their own cookbooks and portions that match different calorie needs.
+Local, personal use first: one household cooking together (couple, family, roommates) who want healthy recipes and portions that match different calorie needs.
 
 ## Primary user story
 
@@ -45,8 +45,8 @@ A recipe the household wrote is as important as one from a book. Adapting keeps 
 
 ## Product principles
 
-1. **Cookbooks first** — Prefer RAG retrieval from the user’s PDFs; fall back to model knowledge only when the knowledge base is weak.
-2. **Math owns budgets; AI owns the dish** — Daily/meal calorie targets come from deterministic formulas (height, weight, age, sex, activity, goal). Gemini scales the recipe and portions to those targets.
+1. **Cookbooks later** — For now the AI writes recipes from its own knowledge. Good cookbooks may ground them again once the owner finds suitable ones.
+2. **Math owns budgets; AI owns the dish** — Daily/meal calorie targets come from deterministic formulas (height, weight, age, sex, activity, goal). Gemini writes a dish near the total; code counts it, scales it and works out the portions.
 3. **One dish, many plates** — Personalization means per-person portions of a shared recipe, not separate unrelated menus (v1).
 4. **Local and simple** — Single-user local app; no auth required for v1.
 5. **Language follows the user** — Recipe text stays in the query language.
@@ -77,14 +77,14 @@ A recipe the household wrote is as important as one from a book. Adapting keeps 
 | Item | Why later |
 |------|-----------|
 | Auth / multi-tenant cloud accounts | Local single household is enough |
-| Barcode / branded food databases | Complexity; AI estimates + cookbook context first |
+| Barcode / branded food databases | Complexity; USDA values and corrections by hand first |
 | Full multi-day meal planner | Needs personalization foundation first |
 | Grocery delivery integrations | Not core |
 | Medical nutrition therapy | App is a cooking helper, not clinical advice |
 
 ## Relationship to current product
 
-The core of this vision is built: own recipes, people with daily targets, calculated calories, portions, and adapting a saved recipe. What comes next is in the [roadmap](ROADMAP.md).
+The core of this vision is built: own recipes, people with daily targets, calculated calories, portions, adapting, and new recipes written for the people eating. What comes next is in the [roadmap](ROADMAP.md).
 
 ## Related docs
 

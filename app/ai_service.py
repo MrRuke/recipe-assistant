@@ -5,8 +5,7 @@ from dotenv import load_dotenv
 from fastapi import HTTPException
 from google.genai import Client, types
 
-from .config import EMBEDDING_MODEL, LLM_MODEL
-from .database import knowledge_collection
+from .config import LLM_MODEL
 
 load_dotenv()
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
@@ -64,71 +63,80 @@ generation_config = types.GenerateContentConfig(
 )
 
 
-def generate_recipe_from_ai(query: str) -> dict:
-    """Searches the context in the database and generates a recipe."""
+RECIPE_RULES = """
+RULES:
+1. Write one complete, healthy, practical home meal. If the main dish is light, include a fitting side (grain, bread, potatoes, salad) rather than an unusually large amount of one ingredient.
+2. Give the weight of every ingredient in grams, raw or dry, as it goes into the pot. Weigh oil too. Only salt, spices and herbs may be "to taste".
+3. Never mention amounts of ingredients in the steps: they may be adjusted later.
+4. macros are for the whole dish, all portions together.
+5. Write everything, including the units and "to taste", in the language of the request.
+"""
+
+
+def _size(people: int | None, total_kcal: int | None) -> str:
+    """How much to cook. This is all Gemini learns about the household."""
+    if people is None:
+        return "Cook for 2 people, unless the request says otherwise."
+    count = "1 person" if people == 1 else f"{people} people"
+    if total_kcal is None:
+        return f"Cook for {count}. A calorie number in the request is per person, unless it says otherwise."
+    return f"Cook for {count}. The whole dish, all portions together, must have about {total_kcal} kcal."
+
+
+def _write_recipe(prompt: str) -> dict:
     try:
-        embed_response = client.models.embed_content(
-            model=EMBEDDING_MODEL, contents=query
-        )
-        query_vector = embed_response.embeddings[0].values  # type: ignore
-
-        results = knowledge_collection.query(
-            query_embeddings=[query_vector],  # type: ignore
-            n_results=2,
-        )
-
-        retrieved_context = ""
-        if results["documents"] and results["documents"][0]:
-            retrieved_context = "\n\n".join(results["documents"][0])
-
-        rag_prompt = f"""
-        You are a professional culinary assistant. Your goal is to provide high-quality recipes based on the provided Knowledge Base context.
-        
-        Knowledge Base:
-        {retrieved_context}
-        
-        User Query: {query}
-        
-        ABSOLUTE RULES:
-        1. PRIORITIZE KNOWLEDGE BASE: Always use the data from the Knowledge Base as your primary source.
-        2. FALLBACK TO INTERNAL KNOWLEDGE: If the Knowledge Base contains no information relevant to the user's query, use your own internal training data to provide a high-quality, relevant recipe.
-        3. SUPPLEMENT MISSING DETAILS: If a recipe is found in the Knowledge Base but is missing required details (such as macronutrients, prep time, or specific steps) needed to complete the JSON schema, supplement the missing information using your internal knowledge.
-        4. LANGUAGE: Always respond in user query language. If user request in English, then response should be in English too.
-        """
-
         response = client.models.generate_content(
-            model=LLM_MODEL,
-            contents=rag_prompt,
-            config=generation_config,
-        )
-
-        return json.loads(response.text)  # type: ignore
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Update error: {str(e)}")
-
-
-def refine_recipe_with_ai(current_recipe: dict, refinement: str) -> dict:
-    """Makes changes to an existing recipe."""
-    try:
-        refine_prompt = f"""
-        Current Recipe (JSON format):
-        {json.dumps(current_recipe, ensure_ascii=False)}
-
-        User's requested modification: "{refinement}"
-
-        Instructions:
-        1. Update the recipe according to the user's request while maintaining the original JSON structure.
-        2. If ingredients are added, removed, or their amounts are changed, you MUST recalculate the macronutrients (calories, protein, fats, and carbohydrates) to ensure accuracy.
-        3. Ensure that all text content (title, description, steps, etc.) remains in user query language.
-        4. Return the result strictly as a valid JSON object. Do not include any conversational text or markdown formatting.
-        """
-
-        response = client.models.generate_content(
-            model=LLM_MODEL, contents=refine_prompt, config=generation_config
+            model=LLM_MODEL, contents=prompt, config=generation_config
         )
         return json.loads(response.text)  # type: ignore
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Update error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Could not write the recipe: {e}")
+
+
+def generate_recipe_from_ai(
+    query: str, people: int | None = None, total_kcal: int | None = None
+) -> dict:
+    return _write_recipe(f"""
+You are a professional cook. Write a recipe.
+
+REQUEST: {query}
+
+{_size(people, total_kcal)}
+{RECIPE_RULES}""")
+
+
+def refine_recipe_with_ai(
+    recipe: dict,
+    refinement: str,
+    people: int | None = None,
+    total_kcal: int | None = None,
+) -> dict:
+    """Changes an existing recipe. Only the recipe text is sent, not our calculations."""
+    text = {
+        name: recipe.get(name)
+        for name in (
+            "title",
+            "description",
+            "prep_time_minutes",
+            "steps",
+            "substitutions",
+        )
+    }
+    text["ingredients"] = [
+        {"name": row["name"], "amount": row["amount"]} for row in recipe["ingredients"]
+    ]
+    return _write_recipe(f"""
+You are a professional cook. Change this recipe as requested and keep the rest as it is.
+
+RECIPE:
+{json.dumps(text, ensure_ascii=False)}
+
+REQUEST: {refinement}
+
+{_size(people, total_kcal)}
+{RECIPE_RULES}
+Keep the language of the recipe, unless the request asks for another one.
+""")
 
 
 parse_config = types.GenerateContentConfig(

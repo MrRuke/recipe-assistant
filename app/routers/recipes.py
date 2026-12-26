@@ -1,5 +1,6 @@
 import json
-import os
+import logging
+import re
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query
@@ -9,7 +10,6 @@ from ..ai_service import (
     parse_recipe_text,
     refine_recipe_with_ai,
 )
-from ..config import CATALOG_PATH
 from ..database import sqlite_conn
 from ..food_ai import fill_grams, find_grams_and_foods
 from ..food_db import load_foods
@@ -35,28 +35,70 @@ from .household import find_member
 router = APIRouter(prefix="/api/recipes", tags=["Recipes"])
 
 
+logger = logging.getLogger(__name__)
+
+_NAMED_CALORIES = re.compile(r"\d\s*(ккал|калор|k?cal)", re.IGNORECASE)
+
+
+def recipe_total(request: str, members: list[dict], meal: str) -> int | None:
+    """The calories to aim for; None when the request names its own or nobody is chosen."""
+    if not members or _NAMED_CALORIES.search(request):
+        return None
+    return sum(meal_target(member["daily_kcal"], meal) for member in members)
+
+
+def portion_recipe(
+    recipe: dict, members: list[dict], meal: str, total_kcal: int | None
+) -> dict:
+    """Counts a new recipe, scales it to the total and shares it. Does not save it."""
+    if members:
+        recipe = {**recipe, "servings": len(members)}
+    try:
+        recipe = fill_grams(recipe, find_grams_and_foods(recipe))
+    except Exception:
+        # The recipe is still useful; its calories stay marked as an AI estimate.
+        logger.exception("Could not count the calories of a new recipe")
+        return {"recipe_data": recipe, "nutrition": None, "portions": None}
+
+    foods = load_foods()
+    nutrition = recipe_nutrition(recipe, foods)
+    if not nutrition or not nutrition["macros"]["calories"]:
+        return {"recipe_data": recipe, "nutrition": nutrition, "portions": None}
+    if total_kcal:
+        factor = total_kcal / nutrition["macros"]["calories"]
+        recipe = {**adapt_recipe(recipe, factor), "adapted": meal}
+        nutrition = recipe_nutrition(recipe, foods)
+    return {
+        "recipe_data": recipe,
+        "nutrition": nutrition,
+        "portions": share_dish(nutrition["macros"], members, meal)  # type: ignore
+        if members
+        else None,
+    }
+
+
+# Plain functions, so FastAPI runs the slow Gemini calls off the event loop.
 @router.post("/generate")
-async def generate_recipe(req: GenerateRequest):
-    return generate_recipe_from_ai(req.query)
+def generate_recipe(req: GenerateRequest):
+    members = find_eaters(req.member_ids)
+    total = recipe_total(req.query, members, req.meal)
+    recipe = generate_recipe_from_ai(req.query, len(members) or None, total)
+    return portion_recipe(recipe, members, req.meal, total)
 
 
 @router.post("/refine")
-async def refine_recipe(req: RefineRequest):
-    return refine_recipe_with_ai(req.current_recipe, req.refinement)
+def refine_recipe(req: RefineRequest):
+    members = find_eaters(req.member_ids)
+    total = recipe_total(f"{req.query}\n{req.refinement}", members, req.meal)
+    recipe = refine_recipe_with_ai(
+        req.current_recipe, req.refinement, len(members) or None, total
+    )
+    return portion_recipe(recipe, members, req.meal, total)
 
 
 @router.post("/save")
 async def save_recipe(req: SaveRequest):
-    try:
-        cursor = sqlite_conn.cursor()
-        cursor.execute(
-            "INSERT INTO saved_recipes (original_query, recipe_json) VALUES (?, ?)",
-            (req.original_query, json.dumps(req.recipe_data, ensure_ascii=False)),
-        )
-        sqlite_conn.commit()
-        return {"status": "success", "message": "Рецепт сохранен"}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Ошибка БД: {str(e)}")
+    return add_recipe(req.original_query, req.recipe_data)
 
 
 # A plain function, so FastAPI runs the slow Gemini call off the event loop.
@@ -153,6 +195,37 @@ def find_eaters(member_ids: list[int]) -> list[dict]:
     return [find_member(member_id) for member_id in dict.fromkeys(member_ids)]
 
 
+def share_dish(
+    macros: dict, members: list[dict], meal: str, cooked_weight_g: float | None = None
+) -> dict:
+    targets = [meal_target(member["daily_kcal"], meal) for member in members]
+    shares, leftover = split_dish(macros["calories"], targets)
+
+    def grams(share: float) -> int | None:
+        return round(cooked_weight_g * share) if cooked_weight_g else None
+
+    return {
+        "portions": [
+            {
+                "member_id": member["id"],
+                "name": member["name"],
+                "target_kcal": target,
+                "percent": round(share * 100),
+                "macros": scale_macros(macros, share),
+                "grams": grams(share),
+            }
+            for member, target, share in zip(members, targets, shares)
+        ],
+        "leftover": {
+            "percent": round(leftover * 100),
+            "calories": round(macros["calories"] * leftover),
+            "grams": grams(leftover),
+        }
+        if round(leftover * 100)  # rounded grams can leave a few kcal
+        else None,
+    }
+
+
 def adapt_favorite(favorite: dict, member_ids: list[int], meal: str) -> dict:
     """The adapted recipe with the numbers behind it; nothing is stored."""
     calories = counted_macros(favorite)["calories"]
@@ -199,33 +272,7 @@ async def get_portions(
     cooked_weight_g: Annotated[float | None, Query(gt=0, le=50_000)] = None,
 ):
     macros = counted_macros(find_favorite(recipe_id))
-    members = find_eaters(member_ids)
-    targets = [meal_target(member["daily_kcal"], meal) for member in members]
-    shares, leftover = split_dish(macros["calories"], targets)
-
-    def grams(share: float) -> int | None:
-        return round(cooked_weight_g * share) if cooked_weight_g else None
-
-    return {
-        "portions": [
-            {
-                "member_id": member["id"],
-                "name": member["name"],
-                "target_kcal": target,
-                "percent": round(share * 100),
-                "macros": scale_macros(macros, share),
-                "grams": grams(share),
-            }
-            for member, target, share in zip(members, targets, shares)
-        ],
-        "leftover": {
-            "percent": round(leftover * 100),
-            "calories": round(macros["calories"] * leftover),
-            "grams": grams(leftover),
-        }
-        if round(leftover * 100)  # rounded grams can leave a few kcal
-        else None,
-    }
+    return share_dish(macros, find_eaters(member_ids), meal, cooked_weight_g)
 
 
 @router.get("/favorites")
@@ -252,15 +299,3 @@ async def delete_favorite(recipe_id: int):
         return {"status": "success", "message": "Рецепт удален из избранного"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Ошибка БД: {str(e)}")
-
-
-@router.get("/catalog")
-async def get_catalog():
-    if not os.path.exists(CATALOG_PATH):
-        return {"catalog": []}
-    try:
-        with open(CATALOG_PATH, "r", encoding="utf-8") as f:
-            catalog = json.load(f)
-        return {"catalog": catalog}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Ошибка каталога: {str(e)}")

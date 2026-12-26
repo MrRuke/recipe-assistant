@@ -1,0 +1,17 @@
+@if (members().length === 0) {
+<p>{{ t('Add the people you cook for, and the app will share the dish between them.') }} <a routerLink="/people">{{ t('Add people') }}</a></p>
+} @else {
+<div class="choices">
+    @for (member of members(); track member.id) {
+    <label class="person">
+        <input type="checkbox" [checked]="eating().includes(member.id)" (change)="toggle(member.id)">
+        {{ member.name }}
+    </label>
+    }
+    <select class="meal" #mealField [attr.aria-label]="t('Meal')" (change)="setMeal(mealField.value)">
+        @for (option of meals; track option) {
+        <option [value]="option" [selected]="option === meal()">{{ t(option) }}</option>
+        }
+    </select>
+</div>
+}

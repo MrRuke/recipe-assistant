@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { SavedRecipe } from '../../api/models/all.i';
 import { AdaptedPreview, Member, Portion, Portions } from '../../api/models/nutrition.i';
-import { makeFavorite, makeMember } from '../../testing';
+import { makeFavorite, makeMember, makeRecipe } from '../../testing';
 import { PortionsComponent } from './portions.component';
 
 describe('PortionsComponent', () => {
@@ -20,13 +20,14 @@ describe('PortionsComponent', () => {
         };
     }
 
-    async function show(members: Member[]): Promise<void> {
+    async function show(members: Member[], inputs: Record<string, unknown> = {}): Promise<void> {
         TestBed.configureTestingModule({
             providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
         });
         http = TestBed.inject(HttpTestingController);
         fixture = TestBed.createComponent(PortionsComponent);
         fixture.componentRef.setInput('favorite', makeFavorite());
+        Object.entries(inputs).forEach(([name, value]) => fixture.componentRef.setInput(name, value));
         page = fixture.nativeElement;
         fixture.detectChanges();
         http.expectOne('/api/household/members').flush({ members });
@@ -42,6 +43,17 @@ describe('PortionsComponent', () => {
         asked().flush(portions);
         await fixture.whenStable();
     }
+
+    it('starts with the people and meal it is given', async () => {
+        await show(people, { eaters: [2], startMeal: 'lunch' });
+        expect(asked().request.params.toString()).toBe('member_ids=2&meal=lunch');
+    });
+
+    it('starts with the meal the recipe was adapted to', async () => {
+        const recipe = { ...makeRecipe(), adapted: 'breakfast' as const };
+        await show(people, { favorite: makeFavorite({ recipe_data: recipe }) });
+        expect(asked().request.params.toString()).toBe('member_ids=1&member_ids=2&meal=breakfast');
+    });
 
     it('invites to add people when there are none', async () => {
         await show([]);

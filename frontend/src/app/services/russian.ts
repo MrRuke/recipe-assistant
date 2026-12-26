@@ -4,7 +4,6 @@ export const RUSSIAN = {
     'Create recipe': 'Создать рецепт',
     'My recipes': 'Мои рецепты',
     'People': 'Люди',
-    'Catalog': 'Каталог',
     'Language': 'Язык',
     'Toggle theme': 'Сменить тему',
 
@@ -33,29 +32,26 @@ export const RUSSIAN = {
 
     // Create recipe
     'What shall we cook today?': 'Что приготовим сегодня?',
-    'Say what you feel like eating. The recipe comes from your own cookbook, with its calories.':
-        'Напишите, чего хочется. Рецепт составим по вашей кулинарной книге, с калориями.',
-    'For example: a chicken dinner under 400 kcal': 'Например: ужин с курицей до 400 ккал',
+    'Say what you feel like eating. You get a recipe with the right amount for each of you.':
+        'Напишите, чего хочется. Вы получите рецепт и порцию для каждого.',
+    'For example: chicken with vegetables': 'Например: курица с овощами',
     'Or start from an idea': 'Или начните с идеи',
-    'A chicken dinner under 400 kcal': 'Ужин с курицей до 400 ккал',
+    'Chicken with vegetables': 'Курица с овощами',
     'A warm vegetable soup': 'Тёплый овощной суп',
-    'A quick breakfast with eggs': 'Быстрый завтрак с яйцами',
-    'Baked fish for two': 'Запечённая рыба на двоих',
+    'Something quick with eggs': 'Что-нибудь быстрое с яйцами',
+    'Baked fish': 'Запечённая рыба',
     'Generating...': 'Создание...',
     'Generating recipe...': 'Создание рецепта...',
     'Recipe generated!': 'Рецепт создан!',
     'Error generating recipe': 'Не удалось создать рецепт',
+    'The calories could not be counted this time. Save the recipe, and you can try again here.':
+        'В этот раз не удалось посчитать калории. Сохраните рецепт, и здесь можно будет попробовать ещё раз.',
     'Edits remaining:': 'Осталось изменений:',
     'What would you change? (For example: replace chicken with turkey)':
         'Что бы вы изменили? (Например: заменить курицу на индейку)',
     'Update recipe': 'Обновить рецепт',
     'Recipe updated!': 'Рецепт обновлён!',
     'Could not update the recipe': 'Не удалось обновить рецепт',
-
-    // Catalog
-    'Ideas from your cookbook': 'Идеи из вашей книги',
-    'Choose a dish to get its recipe.': 'Выберите блюдо, чтобы получить рецепт.',
-    'Could not load the catalog': 'Не удалось загрузить каталог',
 
     // Recipe card and list
     'Ours': 'Наш',
@@ -162,8 +158,8 @@ export const RUSSIAN = {
         'Берите количество из списка ингредиентов: в шагах указано исходное.',
 
     // People
-    'The app uses this to share a dish between you. It stays on this computer and is never sent to AI.':
-        'По этим данным приложение делит блюдо между вами. Они остаются на этом компьютере и никогда не отправляются ИИ.',
+    'The app uses this to share a dish between you. These details stay on this computer: AI only learns how many people eat and the calories of the whole meal.':
+        'По этим данным приложение делит блюдо между вами. Они остаются на этом компьютере: ИИ узнаёт только число едоков и калории всего блюда.',
     '{n} kcal a day': '{n} ккал в день',
     'New person': 'Новый человек',
     'Edit person': 'Изменить данные',

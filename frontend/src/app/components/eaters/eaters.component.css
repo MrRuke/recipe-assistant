@@ -1,0 +1,27 @@
+.choices {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.person {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+    margin: 0;
+    padding: 8px 18px 8px 14px;
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--ink);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.meal {
+    width: auto;
+    border-radius: 999px;
+    background: var(--panel);
+    font-weight: 700;
+}

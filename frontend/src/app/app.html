@@ -7,14 +7,12 @@
             </svg>Culina</a></h1>
 
         <nav class="nav-tabs">
-            <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="createTabMatch" class="nav-btn">
+            <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="nav-btn">
                 <app-icon name="pot" />{{ t('Create recipe') }}</a>
             <a routerLink="/favorites" routerLinkActive="active" class="nav-btn">
                 <app-icon name="book" />{{ t('My recipes') }}</a>
             <a routerLink="/people" routerLinkActive="active" class="nav-btn">
                 <app-icon name="people" />{{ t('People') }}</a>
-            <a routerLink="/catalog" routerLinkActive="active" class="nav-btn">
-                <app-icon name="list" />{{ t('Catalog') }}</a>
         </nav>
 
         <div class="header-controls">
