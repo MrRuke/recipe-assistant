@@ -340,7 +340,12 @@ def test_leftovers_are_shown_and_grams_need_a_weight(api, dinner):
     result = api.get(dinner.url, params=params).json()
     [portion] = result["portions"]
     assert (portion["percent"], portion["grams"]) == (70, None)
-    assert result["leftover"] == {"percent": 30, "calories": 300, "grams": None}
+    assert result["leftover"] == {
+        "percent": 30,
+        "calories": 300,
+        "grams": None,
+        "portions": None,
+    }
 
 
 def test_people_are_never_sent_to_ai(api, dinner):

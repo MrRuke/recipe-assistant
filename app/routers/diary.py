@@ -16,7 +16,7 @@ from ..nutrition import (
 )
 from ..schemas import DiaryMealInput, DiaryPortionInput, MealToRead
 from .household import find_member
-from .recipes import counted_macros, find_favorite
+from .recipes import counted_macros, counted_shares, find_favorite
 
 router = APIRouter(prefix="/api/diary", tags=["Diary"])
 
@@ -131,10 +131,13 @@ async def add_portion(member_id: int, day: date, form: DiaryPortionInput):
         raise HTTPException(status_code=422, detail="This person is not eating")
     favorite = find_favorite(form.recipe_id)
     members = find_eaters(form.member_ids, form.meal, day if form.fit else None)
-    targets = [member["target_kcal"] for member in members]
-    shares, _ = split_dish(counted_macros(favorite)["calories"], targets)
-    share = next(s for m, s in zip(members, shares) if m["id"] == member_id)
-    recipe = favorite["recipe_data"]
+    recipe, calories = favorite["recipe_data"], counted_macros(favorite)["calories"]
+    if form.count is not None:
+        share = counted_shares(recipe, [form.count])[0][0]
+    else:
+        targets = [member["target_kcal"] for member in members]
+        shares, _ = split_dish(calories, targets)
+        share = next(s for m, s in zip(members, shares) if m["id"] == member_id)
     rows = [
         {
             "name": row["name"],

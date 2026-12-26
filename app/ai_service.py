@@ -172,7 +172,7 @@ def parse_recipe_text(text: str) -> dict:
 
         RULES:
         1. ONLY SORT WHAT IS WRITTEN. Never add ingredients, amounts, steps, times or advice that the notes do not contain.
-        2. LEAVE GAPS. If an ingredient has no amount, use an empty string. If the number of people or the total time is not stated, use null.
+        2. LEAVE GAPS. If an ingredient has no amount, use an empty string. If the number of portions (or people it feeds) or the total time is not stated, use null.
         3. Copy amounts as written, including the unit.
         4. title: the name of the dish if given, otherwise a short plain name based on the ingredients.
         5. steps: the cooking actions in order, one per item, lightly cleaned up.

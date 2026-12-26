@@ -109,7 +109,8 @@ Prefix: `/api/recipes`
 | `PUT` | `/favorites/{id}` | Edit a saved recipe |
 | `POST` | `/favorites/{id}/nutrition` | Work out grams and foods, asking Gemini only about unknown ones |
 | `PUT` | `/favorites/{id}/grams` | Correct one ingredient's grams |
-| `GET` | `/favorites/{id}/portions` | Share the dish between people for a meal |
+| `GET` | `/favorites/{id}/portions` | Share the dish between people for a meal, by their targets or by `counts` of portions |
+| `PUT` | `/favorites/{id}/eaten-portions` | Remember how many portions each person eats |
 | `GET` `POST` | `/favorites/{id}/adapted` | Preview new amounts for people and a meal; save them as a new recipe |
 | `DELETE` | `/favorites/{id}` | Delete favorite |
 
@@ -175,7 +176,7 @@ Notes:
 
 - `macros` from Gemini are **AI estimates** for the whole dish (older recipes: unknown). They can contradict the ingredients: a live test returned 360 g of chicken breast labelled 400 kcal and 45 g protein, although that much raw chicken alone has roughly 80 g protein.
 - Ingredient `amount` is free text; new recipes are asked for grams.
-- Saved recipes may also have `source` (`"own"` when hand-written, absent for AI), `servings` and `notes`. Older rows lack them.
+- Saved recipes may also have `source` (`"own"` when hand-written, absent for AI), `servings` (how many portions it makes), `eaten_portions` (person id to portions eaten last time) and `notes`. Older rows lack them. See the [count portions design](superpowers/specs/2026-12-26-count-portions-design.md).
 - `macros` is null for hand-written recipes and for AI recipes whose ingredients were edited, because the old numbers no longer apply. `prep_time_minutes` can be null too.
 - `macros` stays an AI estimate and the UI labels it so. Calculated values are returned next to the recipe as `nutrition`.
 - `adapted` (`breakfast`, `lunch`, `dinner` or `snack`) marks a recipe whose amounts were scaled to people's targets. See the [design](superpowers/specs/2026-12-26-adapting-design.md).

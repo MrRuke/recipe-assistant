@@ -88,6 +88,7 @@ describe('Russian interface', () => {
         ['my recipes', '/favorites', []],
         ['delete question', '/favorites', ['.delete-btn']],
         ['recipe with portions', '/favorites', ['.view-btn', '.change-food', '.adapt-btn']],
+        ['recipe with counted portions', '/favorites', ['.view-btn', '.sharing input']],
         ['new recipe', '/recipes/new', []],
         ['edit recipe', '/recipes/7/edit', []],
         ['people', '/people', []],

@@ -164,6 +164,8 @@ class DiaryPortionInput(BaseModel):
     meal: Meal
     # Whether the portions were fitted to the day.
     fit: bool = False
+    # How many of the recipe's portions this person ate; replaces the target.
+    count: float | None = Field(None, gt=0, le=100)
 
 
 class ParseRequest(BaseModel):
@@ -183,4 +185,6 @@ class RecipeSchema(BaseModel):
     substitutions: List[str]
     source: str | None = None
     servings: int | None = None
+    # How many portions each person last ate, by person id.
+    eaten_portions: dict[int, float] | None = None
     notes: str = ""

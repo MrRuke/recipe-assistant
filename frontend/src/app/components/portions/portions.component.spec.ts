@@ -132,7 +132,7 @@ describe('PortionsComponent', () => {
         await show(people);
         await answer({
             portions: [portion('Anna', 40, 400, 640)],
-            leftover: { percent: 60, calories: 600, grams: 960 },
+            leftover: { percent: 60, calories: 600, grams: 960, portions: null },
         });
         expect(page.querySelector('.portion')?.textContent).toContain('640 g');
         expect(page.querySelector('.leftover')?.textContent).toContain('960 g');
@@ -208,7 +208,7 @@ describe('PortionsComponent', () => {
 
     it('offers adapting when food is left over', async () => {
         await show(people);
-        await answer({ portions: [portion('Anna', 50, 700)], leftover: { percent: 50, calories: 700, grams: null } });
+        await answer({ portions: [portion('Anna', 50, 700)], leftover: { percent: 50, calories: 700, grams: null, portions: null } });
         expect(page.querySelector('.adapt-btn')).not.toBeNull();
     });
 
@@ -231,5 +231,91 @@ describe('PortionsComponent', () => {
         const button = page.querySelector<HTMLButtonElement>('.ate-btn')!;
         expect(button.disabled).toBe(true);
         expect(button.textContent).toContain('In the diary');
+    });
+
+    describe('counting portions', () => {
+        const batch = (changes = {}) => makeFavorite({ recipe_data: { ...makeRecipe(), servings: 10, ...changes } });
+        const shared: Portions = {
+            portions: [portion('Anna', 10, 85), { ...portion('Boris', 10, 85), member_id: 2 }],
+            leftover: { percent: 80, calories: 678, grams: null, portions: 8 },
+        };
+        const counts = () => [...page.querySelectorAll('.count')].map(count => count.textContent?.trim());
+
+        async function press(selector: string, index: number): Promise<void> {
+            page.querySelectorAll<HTMLElement>(selector)[index].click();
+            await fixture.whenStable();
+        }
+
+        it('is the default for a dish that feeds more than the household', async () => {
+            await show(people, { favorite: batch() });
+            expect(asked().request.params.toString())
+                .toBe('member_ids=1&member_ids=2&meal=dinner&day=2026-12-26&counts=1&counts=1');
+        });
+
+        it('is not the default for a dinner made for the household', async () => {
+            await show(people, { favorite: batch({ servings: 2 }) });
+            expect(asked().request.params.has('counts')).toBe(false);
+            expect(page.querySelectorAll('.sharing input').length).toBe(2);
+        });
+
+        it('is not possible when the recipe does not say how many it makes', async () => {
+            await show(people);
+            expect(page.querySelector('.sharing')).toBeNull();
+        });
+
+        it('shows one portion, each number and what is left', async () => {
+            await show(people, { favorite: batch() });
+            await answer(shared);
+            expect(page.querySelector('.makes')?.textContent).toContain('10');
+            expect(page.querySelector('.makes')?.textContent).toContain('85 kcal');
+            expect(counts()).toEqual(['1', '1']);
+            expect(page.querySelector('.leftover')?.textContent).toContain('8');
+            expect(page.querySelector('.adapt-btn')).toBeNull();
+            expect(page.querySelector('.fit')).toBeNull();
+        });
+
+        it('changes a number, counts again and remembers it', async () => {
+            const favorite = batch();
+            await show(people, { favorite });
+            await answer(shared);
+            // Two quick taps, before the page is drawn again.
+            page.querySelectorAll<HTMLElement>('.more')[0].click();
+            await press('.more', 0);
+            expect(asked().request.params.getAll('counts')).toEqual(['2', '1']);
+            const url = '/api/recipes/favorites/7/eaten-portions';
+            http.expectOne({ method: 'PUT', url }).flush(favorite);
+            // The second change waits for the first, so the last number wins.
+            expect(http.expectOne({ method: 'PUT', url }).request.body).toEqual({ 1: 2, 2: 1 });
+            expect(favorite.recipe_data.eaten_portions).toEqual({ 1: 2, 2: 1 });
+        });
+
+        it('starts with the numbers from last time', async () => {
+            await show(people, { favorite: batch({ servings: 2, eaten_portions: { 1: 1.5, 2: 0.5 } }) });
+            const request = asked();
+            expect(request.request.params.getAll('counts')).toEqual(['1.5', '0.5']);
+            request.flush(shared);
+            await fixture.whenStable();
+            // Nothing is left, so nobody can take more.
+            expect(page.querySelector<HTMLButtonElement>('.more')!.disabled).toBe(true);
+            expect(page.querySelectorAll<HTMLButtonElement>('.less')[1].disabled).toBe(true);
+        });
+
+        it('adds the counted portions to the diary', async () => {
+            await show(people, { favorite: batch({ eaten_portions: { 1: 2, 2: 1 } }) });
+            await answer(shared);
+            await press('.ate-btn', 0);
+            const request = http.expectOne('/api/diary/1/2026-12-26/portion');
+            expect(request.request.body).toEqual({
+                recipe_id: 7, member_ids: [1, 2], meal: 'dinner', fit: true, count: 2,
+            });
+        });
+
+        it('can fit the dish to the calories instead', async () => {
+            await show(people, { favorite: batch() });
+            await answer(shared);
+            await press('.sharing input', 1);
+            expect(asked().request.params.has('counts')).toBe(false);
+            expect(page.querySelector('.fit')).not.toBeNull();
+        });
     });
 });

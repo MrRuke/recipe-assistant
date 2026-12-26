@@ -19,8 +19,17 @@ export class NutritionService {
     }
 
     getPortions(recipeId: number, eating: Eating, cookedWeight: number | null): Observable<Portions> {
-        const params = { ...this.params(eating), ...(cookedWeight ? { cooked_weight_g: cookedWeight } : {}) };
+        const params = {
+            ...this.params(eating),
+            ...(cookedWeight ? { cooked_weight_g: cookedWeight } : {}),
+            ...(eating.counts ? { counts: eating.counts } : {}),
+        };
         return this.http.get<Portions>(`${this.recipes}/${recipeId}/portions`, { params });
+    }
+
+    /** Keeps how many portions each person eats, for the next time. */
+    rememberPortions(recipeId: number, counts: Record<number, number>): Observable<SavedRecipe> {
+        return this.http.put<SavedRecipe>(`${this.recipes}/${recipeId}/eaten-portions`, counts);
     }
 
     previewAdapted(recipeId: number, eating: Eating): Observable<AdaptedPreview> {

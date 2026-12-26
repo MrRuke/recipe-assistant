@@ -9,10 +9,20 @@ import { LanguageService } from '../../services/language.service';
     styleUrl: './plates.component.css',
 })
 export class PlatesComponent {
-    protected t = inject(LanguageService).t;
+    private language = inject(LanguageService);
+    protected t = this.language.t;
     protected readonly Math = Math;
     portions = input.required<Portions>();
     /** People whose portion is already in the diary; null hides the buttons. */
     logged = input<number[] | null>(null);
     ate = output<number>();
+    /** Portions by person id when people count them; null when the dish is shared by targets. */
+    counts = input<Record<number, number> | null>(null);
+    /** Whether the dish has another half portion to give. */
+    canAddMore = input(false);
+    countChanged = output<{ person: number; by: number }>();
+
+    protected number(value: number): string {
+        return value.toLocaleString(this.language.language());
+    }
 }

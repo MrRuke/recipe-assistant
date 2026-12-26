@@ -40,7 +40,7 @@ No database schema change. `saved_recipes.recipe_json` gains optional fields, ab
 | Field | Meaning |
 |---|---|
 | `source` | `"own"` for hand-written recipes; absent means AI |
-| `servings` | How many people it feeds, or null |
+| `servings` | How many portions it makes, or null |
 | `notes` | Free text |
 
 `macros` and `prep_time_minutes` may now be null. The server sets `source` and decides about `macros`; the browser cannot.

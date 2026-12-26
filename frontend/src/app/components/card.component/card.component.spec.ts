@@ -52,7 +52,7 @@ describe('CardComponent', () => {
 
         const text = fixture.nativeElement.textContent;
         expect(text).toContain('Ours');
-        expect(text).toContain('Feeds 2');
+        expect(text).toContain('Portions: 2');
         expect(text).toContain('Less salt');
         expect(text).toContain('Calories not calculated yet');
         for (const absent of ['min', 'kcal', 'Protein', 'Substitutions', 'How to cook', '—']) {

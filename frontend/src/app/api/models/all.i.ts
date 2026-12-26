@@ -23,7 +23,10 @@ export interface Recipe {
     substitutions: string[];
     /** 'own' for recipes the household wrote; absent for AI recipes. */
     source?: 'own';
+    /** How many portions it makes; for an adapted recipe, how many people it is for. */
     servings?: number | null;
+    /** How many portions each person ate last time, by person id. */
+    eaten_portions?: Record<number, number>;
     /** The meal whose targets set the amounts; absent when the recipe was not adapted. */
     adapted?: Meal;
     notes?: string;

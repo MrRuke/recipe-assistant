@@ -254,3 +254,70 @@ def test_only_an_eater_gets_a_portion(api, anna):
     boris, recipe = add_person(api, "Boris"), save_dish(api)
     body = {"recipe_id": recipe, "member_ids": [boris], "meal": "dinner"}
     assert api.post(f"{DIARY}/{anna}/{DAY}/portion", json=body).status_code == 422
+
+
+def save_batch(api, servings=10):
+    """2100 kcal, so 210 in each of ten portions."""
+    recipe = save_dish(api)
+    row = api.get("/api/recipes/favorites").json()["favorites"][0]
+    data = row["recipe_data"]
+    form = {
+        "title": data["title"],
+        "servings": servings,
+        "ingredients": [
+            {"name": i["name"], "amount": i["amount"]} for i in data["ingredients"]
+        ],
+    }
+    url = f"/api/recipes/favorites/{recipe}"
+    assert api.put(url, json=form).json()["nutrition"]["macros"]["calories"] == 2100
+    return recipe
+
+
+def test_counted_portions_go_to_the_diary(api, anna, gemini):
+    recipe = save_batch(api)
+    body = {"recipe_id": recipe, "member_ids": [anna], "meal": "dinner", "count": 1.5}
+    entry = api.post(f"{DIARY}/{anna}/{DAY}/portion", json=body).json()
+    assert entry["macros"]["calories"] == pytest.approx(315, abs=1)
+
+
+@pytest.mark.parametrize("servings, count, status", [(10, 11, 422), (None, 1, 409)])
+def test_impossible_counts_are_refused(api, anna, gemini, servings, count, status):
+    recipe = save_batch(api, servings)
+    body = {"recipe_id": recipe, "member_ids": [anna], "meal": "dinner", "count": count}
+    response = api.post(f"{DIARY}/{anna}/{DAY}/portion", json=body)
+    assert response.status_code == status
+
+
+def test_sharing_by_counted_portions(api, anna, gemini):
+    boris, recipe = add_person(api, "Boris", 4000), save_batch(api)
+    url = f"/api/recipes/favorites/{recipe}/portions"
+    params = {"member_ids": [anna, boris], "meal": "dinner", "counts": [1, 2]}
+    shared = api.get(url, params={**params, "cooked_weight_g": 1500}).json()
+    assert [p["macros"]["calories"] for p in shared["portions"]] == [210, 420]
+    assert [p["grams"] for p in shared["portions"]] == [150, 300]
+    assert [p["target_kcal"] for p in shared["portions"]] == [700, 1400]
+    assert shared["leftover"] == {
+        "percent": 70,
+        "calories": 1470,
+        "grams": 1050,
+        "portions": 7,
+    }
+    assert api.get(url, params={**params, "counts": [1]}).status_code == 422
+    assert api.get(url, params={**params, "counts": [5, 6]}).status_code == 422
+    fitted = api.get(url, params={"member_ids": [anna], "meal": "dinner"}).json()
+    assert fitted["portions"][0]["macros"]["calories"] == 700
+    assert fitted["leftover"]["portions"] is None
+
+
+def test_the_numbers_are_remembered_with_the_recipe(api, anna, gemini):
+    recipe = save_batch(api)
+    url = f"/api/recipes/favorites/{recipe}"
+    for body in ({"5": 0}, {"5": 1000}, {"x": 1}):
+        assert api.put(f"{url}/eaten-portions", json=body).status_code == 422
+    stored = api.put(f"{url}/eaten-portions", json={str(anna): 2, "5": 0.5}).json()
+    assert stored["recipe_data"]["eaten_portions"] == {str(anna): 2, "5": 0.5}
+    # Editing keeps them; adapting makes another dish.
+    form = {"title": "Другое", "servings": 8, "ingredients": [{"name": "Рис"}]}
+    api_url = f"{url}/adapted?member_ids={anna}&meal=dinner"
+    assert "eaten_portions" not in api.post(api_url).json()["recipe_data"]
+    assert api.put(url, json=form).json()["recipe_data"]["eaten_portions"]

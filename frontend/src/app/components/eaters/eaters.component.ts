@@ -18,6 +18,9 @@ export class EatersComponent {
     /** Whether portions follow what each person has eaten today. */
     fit = model.required<boolean>();
 
+    /** Whether to offer that choice. */
+    showFit = input(true);
+
     protected readonly meals: Meal[] = ['breakfast', 'lunch', 'dinner', 'snack'];
 
     protected toggle(id: number): void {

@@ -9,7 +9,7 @@
         <span class="badge own">{{ t('Adapted: {meal}', { meal: t(meal) }) }}</span>
         }
         @if (current.servings) {
-        <span class="badge"><app-icon name="people" /> {{ t('Feeds {n}', { n: current.servings }) }}</span>
+        <span class="badge"><app-icon name="people" /> {{ t(current.adapted ? 'Feeds {n}' : 'Portions: {n}', { n: current.servings }) }}</span>
         }
         @if (current.prep_time_minutes) {
         <span class="badge time"><app-icon name="clock" /> {{ current.prep_time_minutes }} {{ t('min') }}</span>

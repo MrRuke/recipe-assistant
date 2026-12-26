@@ -5,6 +5,8 @@
 }
 
 .portion {
+    /* A white card, so quiet buttons need their tint back on a phone. */
+    --field: var(--tint);
     display: grid;
     gap: 2px;
     padding: 20px 22px;
@@ -16,6 +18,25 @@
     font-size: 1.7rem;
     font-weight: 900;
     line-height: 1.25;
+}
+
+.stepper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 6px 0;
+}
+
+.stepper button {
+    font-size: 1.4rem;
+}
+
+.count {
+    min-width: 2.4ch;
+    font-size: 1.7rem;
+    font-weight: 900;
+    line-height: 1.25;
+    text-align: center;
 }
 
 small {

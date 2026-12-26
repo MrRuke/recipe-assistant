@@ -9,7 +9,8 @@
 
     --ground: #fdf7f6;
     --panel: #ffffff;
-    --field: #faf1f0;
+    --tint: #faf1f0;
+    --field: var(--tint);
     --line: #f0e2e0;
 
     --ink: #3a2430;
@@ -50,7 +51,8 @@ body.dark-theme {
 
     --ground: #241820;
     --panel: #33232d;
-    --field: #40303a;
+    --tint: #40303a;
+    --field: var(--tint);
     --line: #4a3742;
 
     --ink: #f9ecee;

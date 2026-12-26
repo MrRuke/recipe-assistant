@@ -51,7 +51,7 @@ Tests, lint, favorites, error messages and scripts repaired; hidden recipes reco
 
 ## P1–P3 — People, calories and portions (done 2026-12-26)
 
-Built as described in the [portions design](superpowers/specs/2026-12-26-portions-design.md): people with daily targets, calories calculated from ingredients, and each person's share of a saved recipe.
+Built as described in the [portions design](superpowers/specs/2026-12-26-portions-design.md): people with daily targets, calories calculated from ingredients, and each person's share of a saved recipe. A dish cooked for several meals is shared by [counted portions](superpowers/specs/2026-12-26-count-portions-design.md).
 
 ---
 

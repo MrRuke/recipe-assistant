@@ -61,11 +61,13 @@ export interface Eating {
     people: number[];
     meal: Meal;
     day: string | null;
+    /** How many portions each of the people eats, when they count instead of following targets. */
+    counts?: number[];
 }
 
 export interface Portions {
     portions: Portion[];
-    leftover: { percent: number; calories: number; grams: number | null } | null;
+    leftover: { percent: number; calories: number; grams: number | null; portions?: number | null } | null;
 }
 
 /** What a recipe would become for the chosen people and meal. */

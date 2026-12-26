@@ -132,6 +132,11 @@ def split_dish(dish_kcal: float, targets: list[int]) -> tuple[list[float], float
     return [target / whole for target in targets], (whole - sum(targets)) / whole
 
 
+def count_shares(counts: list[float], servings: int) -> tuple[list[float], float]:
+    """Like split_dish, for people who say how many portions they eat."""
+    return [count / servings for count in counts], (servings - sum(counts)) / servings
+
+
 def adapt_recipe(recipe: dict, factor: float) -> dict:
     """The recipe with every calculated ingredient multiplied by the factor."""
     unit = "г" if _CYRILLIC.search(recipe["title"]) else "g"

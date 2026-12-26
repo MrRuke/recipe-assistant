@@ -5,6 +5,7 @@ from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query
+from pydantic import Field
 
 from ..ai_service import (
     generate_recipe_from_ai,
@@ -17,6 +18,7 @@ from ..food_ai import fill_grams, find_grams_and_foods
 from ..food_db import load_foods
 from ..nutrition import (
     adapt_recipe,
+    count_shares,
     recipe_nutrition,
     scale_macros,
     split_dish,
@@ -191,11 +193,25 @@ def counted_macros(favorite: dict) -> dict:
     return nutrition["macros"]
 
 
+def counted_shares(recipe: dict, counts: list[float]) -> tuple[list[float], float]:
+    servings = recipe.get("servings")
+    if not servings:
+        raise HTTPException(status_code=409, detail="Say how many portions it makes")
+    if sum(counts) > servings:
+        raise HTTPException(status_code=422, detail="The dish makes fewer portions")
+    return count_shares(counts, servings)
+
+
 def share_dish(
-    macros: dict, members: list[dict], cooked_weight_g: float | None = None
+    macros: dict,
+    members: list[dict],
+    cooked_weight_g: float | None = None,
+    counted: tuple[list[float], float] | None = None,
+    servings: int | None = None,
 ) -> dict:
+    """Shares by the people's targets, or by portions they counted themselves."""
     targets = [member["target_kcal"] for member in members]
-    shares, leftover = split_dish(macros["calories"], targets)
+    shares, leftover = counted or split_dish(macros["calories"], targets)
 
     def grams(share: float) -> int | None:
         return round(cooked_weight_g * share) if cooked_weight_g else None
@@ -217,6 +233,7 @@ def share_dish(
             "percent": round(leftover * 100),
             "calories": round(macros["calories"] * leftover),
             "grams": grams(leftover),
+            "portions": round(leftover * servings, 1) if counted and servings else None,
         }
         if round(leftover * 100)  # rounded grams can leave a few kcal
         else None,
@@ -231,6 +248,7 @@ def adapt_favorite(
     members = find_eaters(member_ids, meal, day)
     target = sum(member["target_kcal"] for member in members)
     recipe = adapt_recipe(favorite["recipe_data"], target / calories)
+    recipe.pop("eaten_portions", None)  # they counted portions of the old size
     return {
         "factor": target / calories,
         "target_kcal": target,
@@ -274,9 +292,26 @@ async def get_portions(
     meal: Meal,
     day: date | None = None,
     cooked_weight_g: Annotated[float | None, Query(gt=0, le=50_000)] = None,
+    counts: Annotated[list[Annotated[float, Field(ge=0)]] | None, Query()] = None,
 ):
-    macros = counted_macros(find_favorite(recipe_id))
-    return share_dish(macros, find_eaters(member_ids, meal, day), cooked_weight_g)
+    """`counts` holds the portions each of `member_ids` eats, in the same order."""
+    favorite = find_favorite(recipe_id)
+    macros, recipe = counted_macros(favorite), favorite["recipe_data"]
+    members = find_eaters(member_ids, meal, day)
+    if counts is None:
+        return share_dish(macros, members, cooked_weight_g)
+    if len(counts) != len(members):
+        raise HTTPException(status_code=422, detail="Give one number per person")
+    counted = counted_shares(recipe, counts)
+    return share_dish(macros, members, cooked_weight_g, counted, recipe["servings"])
+
+
+@router.put("/favorites/{recipe_id}/eaten-portions")
+async def remember_eaten_portions(
+    recipe_id: int, counts: dict[int, Annotated[float, Field(gt=0, le=100)]]
+):
+    recipe = find_favorite(recipe_id)["recipe_data"]
+    return store_recipe(recipe_id, {**recipe, "eaten_portions": counts})
 
 
 @router.get("/favorites")

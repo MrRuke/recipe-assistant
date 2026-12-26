@@ -1,11 +1,23 @@
 <h3><app-icon name="cutlery" /> {{ t('Who eats how much') }}</h3>
 
 @if (members(); as people) {
-<app-eaters [members]="people" [(eating)]="eating" [(meal)]="meal" [(fit)]="fit" />
+@if (people.length && favorite().recipe_data.servings) {
+<div class="sharing">
+    <label><input type="radio" name="sharing" [checked]="counting()" (change)="countMode.set(true)"> {{ t('Count portions') }}</label>
+    <label><input type="radio" name="sharing" [checked]="!counting()" (change)="countMode.set(false)"> {{ t('Fit to our calories') }}</label>
+</div>
+}
+<app-eaters [members]="people" [(eating)]="eating" [(meal)]="meal" [(fit)]="fit" [showFit]="!counting()" />
 
 @if (people.length) {
+@if (favorite().recipe_data.servings; as servings) {
+@if (counting()) {
+<p class="makes">{{ t('Makes {n} portions, {kcal} kcal each', { n: servings, kcal: perPortion() }) }}</p>
+}
+}
 @if (result(); as shared) {
-<app-plates [portions]="shared" [logged]="logged()" (ate)="addToDiary($event)" />
+<app-plates [portions]="shared" [logged]="logged()" (ate)="addToDiary($event)"
+    [counts]="counting() ? counts() : null" [canAddMore]="canAddMore()" (countChanged)="changeCount($event.person, $event.by)" />
 }
 
 @if (preview(); as next) {

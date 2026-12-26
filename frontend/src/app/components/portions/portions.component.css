@@ -23,6 +23,25 @@ app-eaters {
     margin-bottom: 16px;
 }
 
+.sharing {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    margin-bottom: 14px;
+}
+
+.sharing label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+}
+
+.makes {
+    margin-bottom: 14px;
+    font-weight: 700;
+}
+
 .adapt-btn {
     margin-top: 16px;
 }
@@ -42,6 +61,8 @@ app-eaters {
 }
 
 .adapted {
+    /* A white card, so quiet buttons need their tint back on a phone. */
+    --field: var(--tint);
     margin-top: 16px;
     padding: 22px;
     border-radius: var(--radius-m);

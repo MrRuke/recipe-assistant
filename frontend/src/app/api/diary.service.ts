@@ -23,9 +23,10 @@ export class DiaryService {
     }
 
     /** Adds this person's share of a saved recipe. */
-    addPortion(memberId: number, day: string, recipeId: number, { people, meal, day: fitted }: Eating): Observable<DiaryEntry> {
+    addPortion(memberId: number, day: string, recipeId: number, { people, meal, day: fitted, counts }: Eating): Observable<DiaryEntry> {
         return this.http.post<DiaryEntry>(`${this.url}/${memberId}/${day}/portion`, {
             recipe_id: recipeId, member_ids: people, meal, fit: fitted !== null,
+            ...(counts ? { count: counts[people.indexOf(memberId)] } : {}),
         });
     }
 
