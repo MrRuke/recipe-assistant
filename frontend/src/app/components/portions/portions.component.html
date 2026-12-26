@@ -1,4 +1,4 @@
-<h3>🍽 {{ t('Who eats how much') }}</h3>
+<h3><app-icon name="cutlery" /> {{ t('Who eats how much') }}</h3>
 
 @if (members(); as people) {
 @if (people.length === 0) {
@@ -19,6 +19,7 @@
 </div>
 
 @if (result(); as shared) {
+<div class="plates">
 @for (portion of shared.portions; track portion.member_id) {
 <div class="portion">
     <strong>{{ portion.name }}</strong>
@@ -29,6 +30,7 @@
         {{ t('Carbs') }} {{ portion.macros.carbs_g }} {{ t('g') }}</small>
 </div>
 }
+</div>
 @if (shared.leftover; as rest) {
 <p class="leftover">{{ t('Left over:') }} {{ rest.grams === null ? rest.percent + '%' : rest.grams + ' ' + t('g') }},
     {{ rest.calories }} {{ t('kcal') }}</p>
@@ -61,7 +63,7 @@
     </div>
 </div>
 } @else if (canAdapt()) {
-<button type="button" class="plain-btn adapt-btn" [disabled]="busy()" (click)="showAdapted()">{{ t('Adapt the amounts to these people') }}</button>
+<button type="button" class="adapt-btn" [disabled]="busy()" (click)="showAdapted()">{{ t('Adapt the amounts to these people') }}</button>
 }
 
 <label class="weight">

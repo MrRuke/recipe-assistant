@@ -1,76 +1,74 @@
 @if(selectedFavorite) {
-<div class="recipe-card">
-    <div class="page-actions">
-        <button class="back-btn" (click)="closeFavoriteDetails()">{{ t('Go back') }}</button>
-        <a class="link-btn" [routerLink]="['/recipes', selectedFavorite.id, 'edit']">{{ t('Edit') }}</a>
-    </div>
-
-    <app-card [recipe]="selectedFavorite.recipe_data" [nutrition]="selectedFavorite.nutrition">
-        <div class="portions">
-            @if (selectedFavorite.nutrition) {
-            <app-portions [favorite]="selectedFavorite" (adapted)="openAdapted($event)"></app-portions>
-            }
-            <app-nutrition-details [favorite]="selectedFavorite"
-                (changed)="updateFavorite($event)"></app-nutrition-details>
-        </div>
-    </app-card>
+<div class="page-actions">
+    <button class="plain-btn back-btn" (click)="closeFavoriteDetails()"><app-icon name="back" /> {{ t('Go back') }}</button>
+    <a class="link-btn" [routerLink]="['/recipes', selectedFavorite.id, 'edit']">{{ t('Edit') }}</a>
 </div>
-} @else {
-<div>
-    <div class="page-actions">
-        <h2>{{ t('My recipes') }}</h2>
-        <a class="link-btn" routerLink="/recipes/new">{{ t('Write a recipe') }}</a>
+
+<app-card [recipe]="selectedFavorite.recipe_data" [nutrition]="selectedFavorite.nutrition">
+    <div class="portions">
+        @if (selectedFavorite.nutrition) {
+        <app-portions [favorite]="selectedFavorite" (adapted)="openAdapted($event)"></app-portions>
+        }
+        <app-nutrition-details [favorite]="selectedFavorite"
+            (changed)="updateFavorite($event)"></app-nutrition-details>
     </div>
+</app-card>
+} @else {
+<div class="page-actions">
+    <h2>{{ t('My recipes') }}</h2>
+    <a class="link-btn write-btn" routerLink="/recipes/new">{{ t('Write a recipe') }}</a>
+</div>
 
-    @if(favorites.length === 0) {
-    <p style="text-align: center; color: #7f8c8d;">
-        {{ t('You do not have any recipes yet') }}
-    </p>
-    }
+@if(favorites.length === 0) {
+<p class="empty">{{ t('You do not have any recipes yet') }}</p>
+}
 
-    <div class="favorites-grid">
-        @for (fav of favorites; track $index) {
-        <div class="fav-card">
-            <h3>{{ fav.recipe_data.title }}</h3>
-            <p class="description">{{ fav.recipe_data.description }}</p>
-            <div class="macros-mini">
-                @if (fav.recipe_data.source === 'own') {
-                <span class="badge own">{{ t('Ours') }}</span>
-                }
-                @if (fav.recipe_data.adapted; as meal) {
-                <span class="badge own">{{ t('Adapted: {meal}', { meal: t(meal) }) }}</span>
-                }
-                @if (fav.nutrition?.macros ?? fav.recipe_data.macros; as macros) {
-                <span class="badge calories">{{ t(fav.nutrition ? '{n} kcal in the whole dish' :
-                    '{n} kcal (AI estimate)', { n: macros.calories }) }}</span>
-                <span class="badge mini-macro">{{ t('Protein') }}: {{ macros.protein_g }} {{ t('g') }}</span>
-                <span class="badge mini-macro">{{ t('Fat') }}: {{ macros.fat_g }} {{ t('g') }}</span>
-                <span class="badge mini-macro">{{ t('Carbs') }}: {{ macros.carbs_g }} {{ t('g') }}</span>
-                } @else {
-                <span class="badge mini-macro">{{ t('Calories not calculated yet') }}</span>
-                }
-            </div>
-            <div class="card-actions">
-                <button class="view-btn" (click)="viewFavoriteDetails(fav)">{{ t('Open details') }}</button>
-                <a class="link-btn" [routerLink]="['/recipes', fav.id, 'edit']">{{ t('Edit') }}</a>
-                <button class="delete-btn" (click)="confirmDelete(fav)" [attr.aria-label]="t('Delete recipe')">
-                    <i class="fa-solid fa-trash"></i>
-                </button>
-            </div>
+<div class="favorites-grid">
+    @for (fav of favorites; track $index) {
+    <article class="fav-card">
+        @if (fav.recipe_data.source === 'own' || fav.recipe_data.adapted) {
+        <div class="marks">
+            @if (fav.recipe_data.source === 'own') {
+            <span class="badge">{{ t('Ours') }}</span>
+            }
+            @if (fav.recipe_data.adapted; as meal) {
+            <span class="badge">{{ t('Adapted: {meal}', { meal: t(meal) }) }}</span>
+            }
         </div>
         }
-    </div>
+        <h3>{{ fav.recipe_data.title }}</h3>
+        <p class="description">{{ fav.recipe_data.description }}</p>
+
+        <div class="numbers">
+            @if (fav.nutrition?.macros ?? fav.recipe_data.macros; as macros) {
+            <p class="calories">{{ t(fav.nutrition ? '{n} kcal in the whole dish' :
+                '{n} kcal (AI estimate)', { n: macros.calories }) }}</p>
+            <app-macros [macros]="macros" />
+            } @else {
+            <p class="calories">{{ t('Calories not calculated yet') }}</p>
+            }
+        </div>
+
+        <div class="card-actions">
+            <button class="view-btn" (click)="viewFavoriteDetails(fav)">{{ t('Open details') }}</button>
+            <a class="link-btn" [routerLink]="['/recipes', fav.id, 'edit']">{{ t('Edit') }}</a>
+            <button class="plain-btn icon-btn delete-btn" (click)="confirmDelete(fav)" [attr.aria-label]="t('Delete recipe')">
+                <app-icon name="trash" />
+            </button>
+        </div>
+    </article>
+    }
 </div>
 }
 
 @if(showDeleteModal && recipeToDelete) {
 <div class="modal-overlay" (click)="closeDeleteModal()">
-    <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-content" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
         <h3>{{ t('Remove this recipe?') }}</h3>
         <p>{{ t('Are you sure you want to remove') }} <strong>{{ recipeToDelete.recipe_data.title }}</strong>?</p>
         <div class="modal-buttons">
-            <button class="cancel-btn" (click)="closeDeleteModal()">{{ t('Cancel') }}</button>
-            <button class="confirm-btn" (click)="deleteRecipe()">{{ t('Delete') }}</button>
+            <button class="plain-btn" (click)="closeDeleteModal()">{{ t('Cancel') }}</button>
+            <button class="danger-btn confirm-btn" (click)="deleteRecipe()">{{ t('Delete') }}</button>
         </div>
     </div>
 </div>

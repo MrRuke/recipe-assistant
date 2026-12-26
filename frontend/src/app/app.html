@@ -1,28 +1,37 @@
 <div class="container">
-    <div class="header-row">
-        <h1>AI Recipe Assistant</h1>
+    <header>
+        <h1><a routerLink="/">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path class="steam" d="M12.5 9c-1.5-1.8 1.5-3 0-5M19.5 9c-1.5-1.8 1.5-3 0-5" />
+                <path class="bowl" d="M3 13h26a13 13 0 0 1-8 13.5h-10a13 13 0 0 1-8-13.5z" />
+            </svg>Culina</a></h1>
+
+        <nav class="nav-tabs">
+            <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="createTabMatch" class="nav-btn">
+                <app-icon name="pot" />{{ t('Create recipe') }}</a>
+            <a routerLink="/favorites" routerLinkActive="active" class="nav-btn">
+                <app-icon name="book" />{{ t('My recipes') }}</a>
+            <a routerLink="/people" routerLinkActive="active" class="nav-btn">
+                <app-icon name="people" />{{ t('People') }}</a>
+            <a routerLink="/catalog" routerLinkActive="active" class="nav-btn">
+                <app-icon name="list" />{{ t('Catalog') }}</a>
+        </nav>
+
         <div class="header-controls">
             <select class="lang-selector" #language [attr.aria-label]="t('Language')"
                 (change)="setLanguage(language.value)">
                 <option value="en" [selected]="lang() === 'en'">EN</option>
                 <option value="ru" [selected]="lang() === 'ru'">RU</option>
             </select>
-            <button class="theme-toggle" (click)="toggleTheme()" [attr.aria-label]="t('Toggle theme')">
-                {{ isDark() ? '☀️' : '🌙' }}
+            <button class="plain-btn icon-btn" (click)="toggleTheme()" [attr.aria-label]="t('Toggle theme')">
+                <app-icon [name]="isDark() ? 'sun' : 'moon'" />
             </button>
         </div>
-    </div>
+    </header>
 
-    <div class="nav-tabs">
-        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="createTabMatch" class="nav-btn">
-            {{ t('Create recipe') }}
-        </a>
-        <a routerLink="/favorites" routerLinkActive="active" class="nav-btn">{{ t('My recipes') }}</a>
-        <a routerLink="/people" routerLinkActive="active" class="nav-btn">{{ t('People') }}</a>
-        <a routerLink="/catalog" routerLinkActive="active" class="nav-btn">{{ t('Catalog') }}</a>
-    </div>
-
-    <router-outlet></router-outlet>
+    <main>
+        <router-outlet></router-outlet>
+    </main>
 </div>
 
 <app-toast></app-toast>

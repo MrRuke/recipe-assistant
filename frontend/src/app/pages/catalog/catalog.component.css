@@ -1,85 +1,45 @@
-.catalog-section {
-  margin-top: 30px;
-}
-
-.catalog-section h3 {
-  font-family: var(--font-header);
-  color: var(--text-secondary);
-  font-size: 1.2rem;
-  margin-bottom: 30px;
-  text-align: center;
-  font-weight: 500;
+.groups {
+    margin-top: 24px;
+    columns: 2 380px;
+    column-gap: 20px;
 }
 
 .catalog-group {
-  background: var(--panel-bg);
-  border: 1px solid var(--panel-border);
-  border-radius: 18px;
-  padding: 24px;
-  margin-bottom: 25px;
-  box-shadow: var(--panel-shadow);
-  backdrop-filter: blur(12px);
-  text-align: left;
-  animation: slideUp 0.4s ease-out;
-  width: 100%;
+    margin-bottom: 20px;
+    padding: 26px 14px 16px;
+    border-radius: var(--radius-l);
+    background: var(--peach);
+    break-inside: avoid;
 }
 
-.group-title {
-  font-family: var(--font-header);
-  color: var(--accent-blue);
-  font-size: 1.15rem;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  display: block;
-  padding-bottom: 12px;
-  margin-bottom: 20px;
-  text-transform: uppercase;
+.catalog-group:nth-child(4n + 2) {
+    background: var(--pistachio);
 }
 
-.catalog-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: flex-start;
+.catalog-group:nth-child(4n + 3) {
+    background: var(--butter);
+}
+
+.catalog-group:nth-child(4n + 4) {
+    background: var(--rose);
+}
+
+h3 {
+    margin: 0 14px 10px;
+    font-size: 1.35rem;
 }
 
 .catalog-tag {
-  background: rgba(255, 255, 255, 0.02);
-  color: var(--text-primary);
-  border: 1px solid var(--panel-border);
-  padding: 10px 18px;
-  border-radius: 10px;
-  font-size: 0.9rem;
-  font-family: var(--font-body);
-  cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  font-weight: 500;
+    justify-content: flex-start;
+    width: 100%;
+    padding: 8px 14px;
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: var(--ink);
+    font-weight: 600;
+    text-align: left;
 }
 
 .catalog-tag:hover {
-  background: var(--accent-emerald-glow);
-  border-color: var(--accent-emerald);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px var(--accent-emerald-glow);
-}
-
-/* Catalog loading details animation */
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(15px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-
-@media (max-width: 768px) {
-  .catalog-tag {
-    width: 100%;
-  }
+    background: var(--panel);
 }

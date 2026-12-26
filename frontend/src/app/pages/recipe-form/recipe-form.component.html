@@ -1,4 +1,4 @@
-<div class="form-card">
+<div class="panel">
     <h2>{{ t(recipeId ? 'Edit recipe' : 'Write a recipe') }}</h2>
 
     @if (!recipeId) {
@@ -37,8 +37,8 @@
                         [attr.aria-label]="t('Ingredient')">
                     <input data-field="ingredient-amount" class="amount" formControlName="amount"
                         [placeholder]="t('Amount')" [attr.aria-label]="t('Amount')">
-                    <button type="button" class="plain-btn remove-ingredient" [attr.aria-label]="t('Remove ingredient')"
-                        (click)="form.controls.ingredients.removeAt($index)">✕</button>
+                    <button type="button" class="plain-btn icon-btn remove-ingredient" [attr.aria-label]="t('Remove ingredient')"
+                        (click)="form.controls.ingredients.removeAt($index)"><app-icon name="close" /></button>
                 </div>
                 }
             </div>
@@ -50,8 +50,8 @@
                 <div class="row">
                     <textarea data-field="step" rows="2" [formControlName]="$index"
                         [attr.aria-label]="t('Step {n}', { n: $index + 1 })"></textarea>
-                    <button type="button" class="plain-btn remove-step" [attr.aria-label]="t('Remove step')"
-                        (click)="form.controls.steps.removeAt($index)">✕</button>
+                    <button type="button" class="plain-btn icon-btn remove-step" [attr.aria-label]="t('Remove step')"
+                        (click)="form.controls.steps.removeAt($index)"><app-icon name="close" /></button>
                 </div>
                 }
             </div>

@@ -19,7 +19,7 @@ describe('App', () => {
 
     it('shows the title and navigation', async () => {
         const page = await openAt('/');
-        expect(page.querySelector('h1')?.textContent).toContain('AI Recipe Assistant');
+        expect(page.querySelector('h1')?.textContent).toContain('Culina');
         const tabs = [...page.querySelectorAll('.nav-btn')].map(tab => tab.textContent?.trim());
         expect(tabs).toEqual(['Create recipe', 'My recipes', 'People', 'Catalog']);
     });

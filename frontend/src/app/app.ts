@@ -1,11 +1,12 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { IsActiveMatchOptions, RouterModule } from '@angular/router';
+import { IconComponent } from './components/icon/icon.component';
 import { ToastComponent } from './components/toast.component/toast.component';
 import { LanguageService } from './services/language.service';
 
 @Component({
     selector: 'app-root',
-    imports: [RouterModule, ToastComponent],
+    imports: [RouterModule, IconComponent, ToastComponent],
     templateUrl: './app.html',
     styleUrl: './app.css'
 })

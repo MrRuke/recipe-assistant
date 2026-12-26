@@ -32,8 +32,15 @@ export const RUSSIAN = {
     'Could not save the recipe': 'Не удалось сохранить рецепт',
 
     // Create recipe
-    'What recipe do you need? (for example: a chicken dinner under 400 kcal)':
-        'Какой рецепт вам нужен? (например: ужин с курицей до 400 ккал)',
+    'What shall we cook today?': 'Что приготовим сегодня?',
+    'Say what you feel like eating. The recipe comes from your own cookbook, with its calories.':
+        'Напишите, чего хочется. Рецепт составим по вашей кулинарной книге, с калориями.',
+    'For example: a chicken dinner under 400 kcal': 'Например: ужин с курицей до 400 ккал',
+    'Or start from an idea': 'Или начните с идеи',
+    'A chicken dinner under 400 kcal': 'Ужин с курицей до 400 ккал',
+    'A warm vegetable soup': 'Тёплый овощной суп',
+    'A quick breakfast with eggs': 'Быстрый завтрак с яйцами',
+    'Baked fish for two': 'Запечённая рыба на двоих',
     'Generating...': 'Создание...',
     'Generating recipe...': 'Создание рецепта...',
     'Recipe generated!': 'Рецепт создан!',
@@ -46,7 +53,8 @@ export const RUSSIAN = {
     'Could not update the recipe': 'Не удалось обновить рецепт',
 
     // Catalog
-    'Recipes from database:': 'Рецепты из базы данных:',
+    'Ideas from your cookbook': 'Идеи из вашей книги',
+    'Choose a dish to get its recipe.': 'Выберите блюдо, чтобы получить рецепт.',
     'Could not load the catalog': 'Не удалось загрузить каталог',
 
     // Recipe card and list

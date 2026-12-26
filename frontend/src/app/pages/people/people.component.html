@@ -1,11 +1,13 @@
-<div class="form-card">
+<div class="panel">
     <h2>{{ t('People') }}</h2>
     <p class="hint">{{ t('The app uses this to share a dish between you. It stays on this computer and is never sent to AI.') }}</p>
 
     @for (member of members(); track member.id) {
     <div class="person">
-        <strong>{{ member.name }}</strong>
-        <span>{{ t('{n} kcal a day', { n: member.daily_kcal }) }}</span>
+        <div class="who">
+            <strong>{{ member.name }}</strong>
+            {{ t('{n} kcal a day', { n: member.daily_kcal }) }}
+        </div>
         <button type="button" class="plain-btn edit-person" (click)="edit(member)">{{ t('Edit') }}</button>
         <button type="button" class="plain-btn delete-person" (click)="remove(member)">{{ t('Remove') }}</button>
     </div>

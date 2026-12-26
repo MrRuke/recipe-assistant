@@ -1,12 +1,6 @@
 @let current = recipe();
 
-<div class="recipe-card">
-    <h2>{{ current.title }}</h2>
-
-    @if (current.description) {
-    <p class="description">{{ current.description }}</p>
-    }
-
+<div class="recipe-card panel">
     <div class="meta-info">
         @if (current.source === 'own') {
         <span class="badge own">{{ t('Ours') }}</span>
@@ -15,45 +9,46 @@
         <span class="badge own">{{ t('Adapted: {meal}', { meal: t(meal) }) }}</span>
         }
         @if (current.servings) {
-        <span class="badge">👥 {{ t('Feeds {n}', { n: current.servings }) }}</span>
+        <span class="badge"><app-icon name="people" /> {{ t('Feeds {n}', { n: current.servings }) }}</span>
         }
         @if (current.prep_time_minutes) {
-        <span class="badge time">⏱ {{ current.prep_time_minutes }} {{ t('min') }}</span>
-        }
-        @if (nutrition(); as counted) {
-        <span class="badge calories">🔥 {{ t('{n} kcal in the whole dish', { n: counted.macros.calories }) }}</span>
-        } @else if (current.macros) {
-        <span class="badge calories">🔥 {{ t('{n} kcal (AI estimate)', { n: current.macros.calories }) }}</span>
-        } @else {
-        <span class="badge">{{ t('Calories not calculated yet') }}</span>
+        <span class="badge time"><app-icon name="clock" /> {{ current.prep_time_minutes }} {{ t('min') }}</span>
         }
     </div>
 
-    @if (nutrition()?.macros ?? current.macros; as macros) {
-    <div class="macros-box">
-        <div><strong>{{ t('Protein') }}:</strong> {{ macros.protein_g }} {{ t('g') }}</div>
+    <h2>{{ current.title }}</h2>
 
-        <div><strong>{{ t('Fat') }}:</strong> {{ macros.fat_g }} {{ t('g') }}</div>
-
-        <div><strong>{{ t('Carbs') }}:</strong> {{ macros.carbs_g }} {{ t('g') }}</div>
-    </div>
+    @if (current.description) {
+    <p class="description">{{ current.description }}</p>
     }
 
+    <div class="nutrition">
+        <p class="calories"><app-icon name="flame" />
+            @if (nutrition(); as counted) {
+            {{ t('{n} kcal in the whole dish', { n: counted.macros.calories }) }}
+            } @else if (current.macros) {
+            {{ t('{n} kcal (AI estimate)', { n: current.macros.calories }) }}
+            } @else {
+            {{ t('Calories not calculated yet') }}
+            }
+        </p>
+        @if (nutrition()?.macros ?? current.macros; as macros) {
+        <app-macros [macros]="macros" />
+        }
+    </div>
+
     <div class="recipe-content">
-        <div class="column">
-            <h3>🛒 {{ t('Ingredients') }}</h3>
+        <div class="shopping">
+            <h3><app-icon name="basket" /> {{ t('Ingredients') }}</h3>
             <ul>
                 @for (item of current.ingredients; track $index) {
-                <li>
-                    <strong>{{ item.name }}</strong>@if (item.amount) { — {{ item.amount }}}
-                </li>
+                <li><span>{{ item.name }}</span>@if (item.amount) { <strong>{{ item.amount }}</strong>}</li>
                 }
             </ul>
 
             @if (current.substitutions.length) {
-            <h3>🔄 {{ t('Substitutions') }}</h3>
-            <ul class="substitutions">
-
+            <h3><app-icon name="swap" /> {{ t('Substitutions') }}</h3>
+            <ul>
                 @for (sub of current.substitutions; track $index) {
                 <li>{{ sub }}</li>
                 }
@@ -61,9 +56,9 @@
             }
         </div>
 
-        <div class="column">
+        <div class="cooking">
             @if (current.steps.length) {
-            <h3>👨‍🍳 {{ t('How to cook') }}</h3>
+            <h3><app-icon name="pot" /> {{ t('How to cook') }}</h3>
             @if (hasOldAmounts()) {
             <p class="old-amounts">{{ t('Take the amounts from the ingredient list: the steps still mention the original ones.') }}</p>
             }
@@ -75,7 +70,7 @@
             }
 
             @if (current.notes) {
-            <h3>📝 {{ t('Notes') }}</h3>
+            <h3><app-icon name="note" /> {{ t('Notes') }}</h3>
             <p class="notes">{{ current.notes }}</p>
             }
         </div>

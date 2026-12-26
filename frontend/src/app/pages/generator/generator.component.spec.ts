@@ -65,6 +65,14 @@ describe('GeneratorComponent', () => {
         http.expectNone('/api/recipes/generate');
     });
 
+    it('fills in an idea without generating', async () => {
+        await open('/');
+        await click('.idea');
+        await harness.fixture.whenStable();
+        expect(page.querySelector<HTMLInputElement>('.search-box input')!.value).toBe('A chicken dinner under 400 kcal');
+        http.expectNone('/api/recipes/generate');
+    });
+
     it('shows the generated recipe', async () => {
         await generate();
         expect(page.querySelector('.recipe-card h2')?.textContent).toBe('Salmon soup');

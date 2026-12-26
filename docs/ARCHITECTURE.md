@@ -77,6 +77,9 @@ flowchart LR
 | [`components/portions/`](../frontend/src/app/components/portions/) | Share a dish between people, and adapt its amounts to them |
 | [`pages/catalog/`](../frontend/src/app/pages/catalog/) | Cookbook TOC groups |
 | [`components/card.component/`](../frontend/src/app/components/card.component/) | Recipe display |
+| [`components/macros/`](../frontend/src/app/components/macros/) | Protein, fat and carbs with a bar of their share of calories |
+| [`components/icon/`](../frontend/src/app/components/icon/) | Inline SVG icons |
+| [`styles.css`](../frontend/src/styles.css) | Light and dark colours, buttons, fields. See the [design](superpowers/specs/2026-12-26-soft-design.md) |
 | [`components/toast.component/`](../frontend/src/app/components/toast.component/) + [`services/toast.service.ts`](../frontend/src/app/services/toast.service.ts) | Toast messages |
 
 ### Scripts
@@ -215,7 +218,7 @@ Notes:
 | `pytest` | 108 pass, 20-45 s |
 | `ruff check` | Clean |
 | `ng build` | OK |
-| `ng test` | 79 pass |
+| `ng test` | 81 pass |
 | `ng lint` | Clean |
 | Ingest | Tested with a fake Gemini client; not re-run against the real book |
 | `start_all.py` | OK; the backend listens on this computer only. `launcher.py` reads `APP_HOST`, which the Dockerfile sets to `0.0.0.0` |

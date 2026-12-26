@@ -6,6 +6,7 @@ import { Recipe } from '../../api/models/all.i';
 import { CardComponent } from '../../components/card.component/card.component';
 import { ToastService } from '../../services/toast.service';
 import { LanguageService } from '../../services/language.service';
+import { Text } from '../../services/russian';
 
 @Component({
     selector: 'app-generator',
@@ -21,6 +22,13 @@ export class GeneratorComponent {
     private cdr = inject(ChangeDetectorRef);
 
     protected t = inject(LanguageService).t;
+    /** Fill the search box when clicked; nothing is sent until the person asks for the recipe. */
+    protected readonly ideas: Text[] = [
+        'A chicken dinner under 400 kcal',
+        'A warm vegetable soup',
+        'A quick breakfast with eggs',
+        'Baked fish for two',
+    ];
     protected isLoading = signal(false);
     protected isSaved = signal(false);
 

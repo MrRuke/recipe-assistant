@@ -1,25 +1,34 @@
+details {
+    padding: 0 clamp(18px, 3vw, 28px);
+    border-radius: var(--radius-m);
+    background: var(--field);
+}
+
 summary {
+    padding: 18px 0;
+    font-weight: 700;
     cursor: pointer;
-    color: var(--accent-blue);
 }
 
 ul {
+    padding-bottom: 12px;
     list-style: none;
 }
 
 .item {
-    padding: 12px 0;
-    border-bottom: 1px solid var(--panel-border);
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
 }
 
 .line {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    gap: 6px 12px;
 }
 
 .line strong {
-    flex: 1;
+    flex: 1 1 140px;
 }
 
 .line .amount {
@@ -27,48 +36,63 @@ ul {
 }
 
 .grams {
-    width: 90px;
-    padding: 6px 10px;
+    width: 96px;
+    padding: 6px 12px;
 }
 
 .kcal {
-    width: 80px;
+    width: 84px;
     text-align: right;
+}
+
+details input {
+    background: var(--panel);
 }
 
 .hint {
     margin: 4px 0 10px;
-    font-size: 0.88rem;
-    color: var(--text-secondary);
 }
 
 .warning {
-    font-size: 0.88rem;
-    color: var(--accent-amber);
+    color: var(--warning);
+    font-size: 0.92rem;
+    font-weight: 600;
 }
 
-.change-food {
-    padding: 0 4px;
+.change-food,
+.change-food:hover {
+    min-height: 32px;
+    padding: 0 6px;
     background: none;
-    box-shadow: none;
-    color: var(--accent-blue);
-    font-size: 0.88rem;
+    color: var(--link);
+    font-size: 0.92rem;
+    text-decoration: underline;
 }
 
 .editor {
-    padding: 14px;
-    border: 1px solid var(--panel-border);
-    border-radius: 12px;
+    padding: 18px;
+    border-radius: var(--radius-s);
+    background: var(--peach);
+}
+
+.editor .plain-btn {
+    background: var(--panel);
 }
 
 .found {
-    display: block;
+    justify-content: flex-start;
     width: 100%;
     margin-bottom: 6px;
+    border-radius: var(--radius-s);
+    font-weight: 600;
     text-align: left;
-    font-weight: 400;
 }
 
 .package {
+    flex-wrap: wrap;
     margin-top: 8px;
+}
+
+.package label {
+    flex: 1 1 90px;
 }

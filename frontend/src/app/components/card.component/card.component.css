@@ -1,232 +1,134 @@
-.recipe-card {
-  background: var(--panel-bg);
-  border: 1px solid var(--panel-border);
-  border-radius: 20px;
-  padding: 35px;
-  box-shadow: var(--panel-shadow);
-  backdrop-filter: blur(12px);
-  margin-top: 25px;
-  position: relative;
-  overflow: hidden;
-  animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) ease-out;
+.meta-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
 }
 
-/* Subtle glow background element */
-.recipe-card::before {
-  content: '';
-  position: absolute;
-  top: -150px;
-  right: -150px;
-  width: 300px;
-  height: 300px;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--glow-color) 0%, transparent 70%);
-  z-index: -1;
-  pointer-events: none;
+.meta-info:empty {
+    display: none;
 }
 
-.recipe-card h2 {
-  font-family: var(--font-header);
-  font-size: 1.8rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin-bottom: 12px;
+h2 {
+    max-width: 24ch;
+    font-size: clamp(1.7rem, 4vw, 2.5rem);
+    font-weight: 900;
+    line-height: 1.15;
 }
 
 .description {
-  font-family: var(--font-body);
-  font-style: italic;
-  color: var(--text-secondary);
-  margin-bottom: 24px;
-  font-size: 1.05rem;
+    max-width: 65ch;
+    margin-top: 12px;
+    color: var(--ink-soft);
+    font-size: 1.08rem;
 }
 
-.meta-info {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 24px;
+.nutrition {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    align-items: center;
+    gap: 16px 40px;
+    margin-top: 26px;
+    padding: 22px 26px;
+    border-radius: var(--radius-m);
+    background: var(--field);
 }
 
-.badge.time {
-  background: var(--accent-amber-glow);
-  color: var(--accent-amber);
-  border-color: rgba(245, 158, 11, 0.3);
+.calories {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1.25;
 }
 
-.badge.calories {
-  background: var(--danger-glow);
-  color: var(--danger);
-  border-color: rgba(239, 68, 68, 0.3);
-  margin-right: 0;
-  /* Clear inline margin */
+.calories app-icon {
+    color: var(--protein);
 }
 
-/* Macros Panel */
-.macros-box {
-  display: flex;
-  justify-content: space-around;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  padding: 16px;
-  border-radius: 14px;
-  margin-bottom: 30px;
-  text-align: center;
-}
-
-.macros-box div {
-  font-family: var(--font-body);
-  color: var(--text-secondary);
-  font-size: 0.95rem;
-}
-
-.macros-box strong {
-  display: block;
-  font-family: var(--font-header);
-  color: var(--text-primary);
-  font-size: 1.15rem;
-  margin-bottom: 2px;
-  font-weight: 600;
-}
-
-/* Two-column layout */
 .recipe-content {
-  display: flex;
-  gap: 40px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    align-items: start;
+    gap: 36px;
+    margin-top: 36px;
 }
 
-.column {
-  flex: 1;
+h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
 }
 
-.column h3 {
-  font-family: var(--font-header);
-  font-size: 1.25rem;
-  font-weight: 600;
-  margin-bottom: 16px;
-  letter-spacing: 0.5px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.shopping ul + h3,
+.cooking ol + h3 {
+    margin-top: 30px;
 }
 
-.column:nth-child(1) h3 {
-  color: var(--accent-emerald);
-}
-
-.column:nth-child(2) h3 {
-  color: var(--accent-blue);
-}
-
-/* Ingredients and Substitutions Lists */
-ul {
-  list-style: none;
-  margin-bottom: 24px;
+ul,
+ol {
+    list-style: none;
 }
 
 ul li {
-  position: relative;
-  padding-left: 20px;
-  margin-bottom: 10px;
-  color: var(--text-primary);
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
 }
 
-ul li::before {
-  content: '•';
-  position: absolute;
-  left: 0;
-  color: var(--accent-emerald);
-  font-weight: bold;
-  font-size: 1.2rem;
-  line-height: 1;
-  top: 1px;
+ul li:last-child {
+    border-bottom: none;
 }
 
-.substitutions {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+ul li strong {
+    max-width: 55%;
+    text-align: right;
 }
 
-.substitutions h3 {
-  color: var(--accent-purple) !important;
-}
-
-.substitutions li::before {
-  color: var(--accent-purple);
-}
-
-/* Steps List */
 ol {
-  list-style: none;
+    counter-reset: step;
 }
 
 ol li {
-  position: relative;
-  padding-left: 36px;
-  margin-bottom: 16px;
-  color: var(--text-primary);
+    position: relative;
+    margin-bottom: 18px;
+    padding: 2px 0 0 48px;
 }
 
 ol li::before {
-  content: counter(section);
-  counter-increment: section;
-  position: absolute;
-  left: 0;
-  top: 2px;
-  width: 22px;
-  height: 22px;
-  background: var(--accent-blue-glow);
-  border: 1px solid rgba(59, 130, 246, 0.3);
-  color: var(--accent-blue);
-  font-family: var(--font-header);
-  font-weight: 600;
-  font-size: 0.75rem;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-ol {
-  counter-reset: section;
-}
-
-/* Animations */
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Responsive adjustments */
-@media (max-width: 768px) {
-  .recipe-content {
-    flex-direction: column;
-    gap: 30px;
-  }
-
-  .macros-box {
-    flex-wrap: wrap;
-    gap: 15px;
-  }
-
-  .macros-box div {
-    flex: 1 1 auto;
-  }
+    content: counter(step);
+    counter-increment: step;
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--apricot);
+    font-weight: 800;
 }
 
 .notes {
-  white-space: pre-line;
+    padding: 16px 20px;
+    border-radius: var(--radius-s);
+    background: var(--butter);
+    white-space: pre-line;
 }
 
 .old-amounts {
-  margin-bottom: 12px;
-  color: var(--accent-amber);
+    margin-bottom: 14px;
+    color: var(--warning);
+    font-weight: 600;
+}
+
+@media (max-width: 720px) {
+    .recipe-content {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }

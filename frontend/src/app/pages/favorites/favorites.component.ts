@@ -5,6 +5,8 @@ import { RouterLink } from '@angular/router';
 import { RecipeService } from '../../api/api.service';
 import { SavedRecipe } from '../../api/models/all.i';
 import { CardComponent } from '../../components/card.component/card.component';
+import { IconComponent } from '../../components/icon/icon.component';
+import { MacrosComponent } from '../../components/macros/macros.component';
 import { NutritionDetailsComponent } from '../../components/nutrition-details/nutrition-details.component';
 import { PortionsComponent } from '../../components/portions/portions.component';
 import { ToastService } from '../../services/toast.service';
@@ -18,6 +20,8 @@ import { LanguageService } from '../../services/language.service';
         RouterLink,
 
         CardComponent,
+        IconComponent,
+        MacrosComponent,
         NutritionDetailsComponent,
         PortionsComponent,
     ],

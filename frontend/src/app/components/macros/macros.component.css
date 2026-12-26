@@ -1,0 +1,48 @@
+:host {
+    display: block;
+}
+
+.bar {
+    display: flex;
+    gap: 3px;
+    height: 10px;
+    margin-bottom: 10px;
+}
+
+.bar span {
+    min-width: 4px;
+    border-radius: 5px;
+}
+
+.parts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 26px;
+    line-height: 1.4;
+}
+
+.name {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+}
+
+.name i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+.protein {
+    background: var(--protein);
+}
+
+.fat {
+    background: var(--fat);
+}
+
+.carbs {
+    background: var(--carbs);
+}

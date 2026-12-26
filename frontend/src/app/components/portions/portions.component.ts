@@ -8,11 +8,12 @@ import { AdaptedPreview, Meal, Member, Portions } from '../../api/models/nutriti
 import { ToastService } from '../../services/toast.service';
 import { LanguageService } from '../../services/language.service';
 import { Text } from '../../services/russian';
+import { IconComponent } from '../icon/icon.component';
 
 /** Shares a dish with known calories between the people eating it. */
 @Component({
     selector: 'app-portions',
-    imports: [RouterLink],
+    imports: [RouterLink, IconComponent],
     templateUrl: './portions.component.html',
     styleUrls: ['../../forms.css', './portions.component.css'],
 })

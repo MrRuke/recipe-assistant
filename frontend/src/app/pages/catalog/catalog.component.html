@@ -1,21 +1,16 @@
 @let cat = catalog();
 @if (cat.length > 0) {
-<div class="catalog-section">
-    <h3>{{ t('Recipes from database:') }}</h3>
-    <div class="catalog-tags">
+<h2>{{ t('Ideas from your cookbook') }}</h2>
+<p class="hint">{{ t('Choose a dish to get its recipe.') }}</p>
 
-        @for (group of cat; track $index) {
-        <div class="catalog-group">
-            <h4 class="group-title">{{ group.groupName }}</h4>
-            <div class="catalog-tags">
-                @for (recipeName of group.values; track $index) {
-                <button class="catalog-tag" routerLink="/" [queryParams]="{ q: recipeName }">
-                    {{ recipeName }}
-                </button>
-                }
-            </div>
-        </div>
+<div class="groups">
+    @for (group of cat; track $index) {
+    <section class="catalog-group">
+        <h3>{{ group.groupName }}</h3>
+        @for (recipeName of group.values; track $index) {
+        <button class="catalog-tag" routerLink="/" [queryParams]="{ q: recipeName }">{{ recipeName }}</button>
         }
-    </div>
+    </section>
+    }
 </div>
 }

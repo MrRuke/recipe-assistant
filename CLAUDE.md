@@ -49,5 +49,5 @@ Backend tests use temporary databases and never call Gemini. `tests/conftest.py`
 ## Conventions
 
 - Backend: FastAPI routers in `app/routers/`, plain `sqlite3` without an ORM, paths and model names in `app/config.py`.
-- Frontend: Angular 21 standalone components, signals, `inject()`, `@if`/`@for`, 4-space indent. User-facing results and errors go through `ToastService`.
+- Frontend: Angular 21 standalone components, signals, `inject()`, `@if`/`@for`, 4-space indent. User-facing results and errors go through `ToastService`. Colours, buttons and fields come from `frontend/src/styles.css`; icons from `app-icon`.
 - When a change makes a statement in `docs/` untrue, update that doc in the same change.

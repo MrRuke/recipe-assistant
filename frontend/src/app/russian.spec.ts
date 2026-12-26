@@ -12,7 +12,7 @@ import { makeFavorite, makeMember, makeNutrition } from './testing';
 describe('Russian interface', () => {
     afterEach(() => localStorage.clear());
 
-    const data = /AI Recipe Assistant|USDA|EN|RU|Fish, salmon, Atlantic, farmed, raw|2 cloves|Anna|Salmon soup/g;
+    const data = /Culina|USDA|EN|RU|Fish, salmon, Atlantic, farmed, raw|2 cloves|Anna|Salmon soup/g;
 
     function favorite(): SavedRecipe {
         const nutrition = makeNutrition();

@@ -2,12 +2,14 @@ import { Component, computed, inject, input } from '@angular/core';
 import { Recipe } from '../../api/models/all.i';
 import { Nutrition } from '../../api/models/nutrition.i';
 import { LanguageService } from '../../services/language.service';
+import { IconComponent } from '../icon/icon.component';
+import { MacrosComponent } from '../macros/macros.component';
 
 const AMOUNT = /\d\s*(г|гр|кг|мл|л|шт|зубч\S*|(ст|ч)\.?\s*л|g|kg|ml|l|tbsp|tsp|cups?|cloves?)(?![\p{L}])/iu;
 
 @Component({
     selector: 'app-card',
-    imports: [],
+    imports: [IconComponent, MacrosComponent],
     templateUrl: './card.component.html',
     styleUrl: './card.component.css',
 })

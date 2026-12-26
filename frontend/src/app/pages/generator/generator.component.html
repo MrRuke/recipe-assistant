@@ -1,41 +1,71 @@
-<div class="search-box">
-    <input type="text" [(ngModel)]="searchQuery"
-        [placeholder]="t('What recipe do you need? (for example: a chicken dinner under 400 kcal)')" [disabled]="isLoading()">
+<section class="hero" [class.small]="isLoading() || currentRecipe()">
+    <div class="welcome">
+        <h2>{{ t('What shall we cook today?') }}</h2>
+        <p>{{ t('Say what you feel like eating. The recipe comes from your own cookbook, with its calories.') }}</p>
+    </div>
 
-    <button (click)="generateRecipe()" [disabled]="isLoading() || !searchQuery()">
-        {{ t(isLoading() ? 'Generating...' : 'Create recipe') }}
-    </button>
-</div>
+    <svg class="picture" viewBox="0 0 320 230" aria-hidden="true">
+        <path class="steam" d="M118 62c-14-17 14-27 0-46M160 54c-14-17 14-27 0-46M202 62c-14-17 14-27 0-46" />
+        <ellipse class="plate" cx="160" cy="204" rx="138" ry="18" />
+        <path class="bowl" d="M36 104h248c0 56-38 100-82 100h-84c-44 0-82-44-82-100z" />
+        <path class="bowl-shade" d="M284 104c0 56-38 100-82 100h-44c52-8 86-48 90-100z" />
+        <ellipse class="rim" cx="160" cy="104" rx="124" ry="27" />
+        <ellipse class="soup" cx="160" cy="106" rx="110" ry="20" />
+        <circle class="carrot" cx="112" cy="104" r="12" />
+        <circle class="carrot" cx="206" cy="112" r="10" />
+        <circle class="egg" cx="162" cy="106" r="17" />
+        <circle class="yolk" cx="164" cy="105" r="8" />
+        <path class="leaf" d="M128 116c4-14 16-18 26-14-4 13-15 18-26 14zM184 100c6-13 18-15 27-9-6 12-17 15-27 9z" />
+    </svg>
 
+    <div class="search-box">
+        <input type="text" [(ngModel)]="searchQuery" (keydown.enter)="generateRecipe()"
+            [attr.aria-label]="t('What shall we cook today?')"
+            [placeholder]="t('For example: a chicken dinner under 400 kcal')" [disabled]="isLoading()">
+
+        <button (click)="generateRecipe()" [disabled]="isLoading() || !searchQuery()">
+            {{ t(isLoading() ? 'Generating...' : 'Create recipe') }}
+        </button>
+    </div>
+</section>
 
 @if (isLoading()) {
-<div class="loading">
-    <div class="loader-spinner"></div>
+<div class="loading" role="status">
+    <span class="dots"><i></i><i></i><i></i></span>
     <p>{{ t('Generating recipe...') }}</p>
 </div>
 }
 
 @let current = currentRecipe();
 
+@if (!isLoading() && !current) {
+<section class="ideas">
+    <h3>{{ t('Or start from an idea') }}</h3>
+    <div class="idea-list">
+        @for (idea of ideas; track idea) {
+        <button type="button" class="idea" (click)="searchQuery.set(t(idea))">{{ t(idea) }}</button>
+        }
+    </div>
+</section>
+}
+
 @if (!isLoading() && current) {
 <app-card [recipe]="current">
     @if (revisionsLeft() > 0 && !isSaved()) {
     <div class="refine-box">
-        <p>{{ t('Edits remaining:') }} <strong>{{ revisionsLeft() }}</strong></p>
+        <label for="refine">{{ t('Edits remaining:') }} <strong>{{ revisionsLeft() }}</strong></label>
 
         <div class="refine-input-group">
-            <input type="text" [(ngModel)]="refinementQuery"
+            <input id="refine" type="text" [(ngModel)]="refinementQuery"
                 [placeholder]="t('What would you change? (For example: replace chicken with turkey)')">
 
-            <button (click)="refineRecipe()" [disabled]="!refinementQuery()">{{ t('Update recipe') }}</button>
+            <button class="plain-btn" (click)="refineRecipe()" [disabled]="!refinementQuery()">{{ t('Update recipe') }}</button>
         </div>
     </div>
     }
 
-    <div class="actions">
-        <button class="save-btn" (click)="saveRecipe()" [disabled]="isSaved()">
-            {{ t(isSaved() ? 'Saved' : 'Save') }}
-        </button>
-    </div>
+    <button class="save-btn" (click)="saveRecipe()" [disabled]="isSaved()">
+        {{ t(isSaved() ? 'Saved' : 'Save') }}
+    </button>
 </app-card>
 }

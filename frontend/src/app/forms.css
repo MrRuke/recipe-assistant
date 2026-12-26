@@ -1,22 +1,10 @@
-.form-card {
-    background: var(--panel-bg);
-    border: 1px solid var(--panel-border);
-    border-radius: 20px;
-    padding: 35px;
-    box-shadow: var(--panel-shadow);
-}
-
-h2,
-h3 {
-    font-family: var(--font-header);
-}
-
+/* Layout of the longer forms. Fields and buttons themselves are styled in styles.css. */
 h2 {
     margin-bottom: 20px;
 }
 
 h3 {
-    margin: 24px 0 10px;
+    margin: 32px 0 12px;
 }
 
 fieldset {
@@ -27,40 +15,29 @@ fieldset {
 label {
     display: block;
     margin-bottom: 6px;
-    color: var(--text-secondary);
 }
 
 h3 label {
-    color: inherit;
     margin: 0;
-}
-
-input,
-select,
-textarea {
-    width: 100%;
-    min-width: 0;
-    padding: 12px 16px;
-    background: var(--input-bg);
-    border: 1px solid var(--panel-border);
-    border-radius: 12px;
-    font: inherit;
-    color: var(--text-primary);
-    outline: none;
-    resize: vertical;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-    border-color: var(--accent-blue);
-    box-shadow: 0 0 0 3px var(--accent-blue-glow);
+    color: inherit;
+    font-weight: inherit;
 }
 
 .rough {
-    padding-bottom: 25px;
-    margin-bottom: 25px;
-    border-bottom: 1px solid var(--panel-border);
+    margin-bottom: 28px;
+    padding: 22px;
+    border-radius: var(--radius-m);
+    background: var(--peach);
+}
+
+.rough label {
+    color: var(--ink);
+    font-weight: 700;
+}
+
+.rough textarea,
+.rough button:disabled {
+    background: var(--panel);
 }
 
 .rough button {
@@ -82,16 +59,8 @@ textarea:focus {
     flex: 0 0 30%;
 }
 
-.plain-btn {
-    background: transparent;
-    color: var(--text-primary);
-    border: 1px solid var(--panel-border);
-    box-shadow: none;
-    padding: 10px 16px;
-}
-
 .actions {
-    margin: 28px 0 0;
+    margin: 32px 0 0;
 }
 
 .actions button {

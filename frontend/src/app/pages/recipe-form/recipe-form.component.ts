@@ -4,6 +4,7 @@ import { FormControl, NonNullableFormBuilder, ReactiveFormsModule } from '@angul
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RecipeService } from '../../api/api.service';
 import { Ingredient, Recipe, RecipeForm } from '../../api/models/all.i';
+import { IconComponent } from '../../components/icon/icon.component';
 import { ToastService } from '../../services/toast.service';
 import { LanguageService } from '../../services/language.service';
 import { Text } from '../../services/russian';
@@ -11,7 +12,7 @@ import { Text } from '../../services/russian';
 /** Writes a new recipe, or edits a saved one when the address has an id. */
 @Component({
     selector: 'app-recipe-form',
-    imports: [ReactiveFormsModule, RouterLink],
+    imports: [ReactiveFormsModule, RouterLink, IconComponent],
     templateUrl: './recipe-form.component.html',
     styleUrl: '../../forms.css',
 })
