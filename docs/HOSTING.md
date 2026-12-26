@@ -111,3 +111,10 @@ cp data/pp_recipes.db data/before-restore.db
 cp data/backups/pp_recipes-2026-12-26.db data/pp_recipes.db
 docker compose start backend backup
 ```
+
+## On the home screen of a phone
+
+Open the address on the phone and log in. It opens like an app, without the browser bar, and still needs a connection.
+
+- **Android, Chrome:** menu ⋮, then "Add to home screen" or "Install app".
+- **iPhone, Safari:** Share, then "Add to Home Screen". The app then asks for the login once more, because it does not share it with Safari.

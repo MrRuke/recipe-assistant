@@ -44,6 +44,16 @@ describe('App', () => {
         localStorage.clear();
     });
 
+    it('colours the bar of the phone like the page', async () => {
+        const page = await openAt('/');
+        const colour = () => document.querySelector<HTMLMetaElement>('meta[name=theme-color]')?.content;
+        expect(colour()).toBe('#fdf7f6');
+        page.querySelector<HTMLElement>('.header-controls button')!.click();
+        expect(colour()).toBe('#241820');
+        localStorage.clear();
+        document.body.classList.remove('dark-theme');
+    });
+
     async function logIn(page: HTMLElement, name: string, password: string) {
         page.querySelector<HTMLInputElement>('[autocomplete=username]')!.value = name;
         page.querySelector<HTMLInputElement>('[autocomplete=current-password]')!.value = password;

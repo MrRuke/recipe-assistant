@@ -4,6 +4,12 @@
     padding: 24px 24px 80px;
 }
 
+/* Keeps clear of the camera when a phone lies on its side. */
+:host {
+    display: block;
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+}
+
 header {
     display: flex;
     flex-wrap: wrap;

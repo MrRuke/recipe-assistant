@@ -81,6 +81,7 @@ See the [design](superpowers/specs/2026-12-26-ask-and-portion-design.md).
 | [`components/eaters/`](../frontend/src/app/components/eaters/), [`components/plates/`](../frontend/src/app/components/plates/) | Choose people and meal; show each portion |
 | [`components/portions/`](../frontend/src/app/components/portions/) | Share a saved dish between people, and adapt its amounts to them |
 | [`components/dish-picker/`](../frontend/src/app/components/dish-picker/) | Choose a saved recipe or an earlier meal for the diary |
+| [`frontend/public/`](../frontend/public/) | Icons and `manifest.json`, so that a phone can put the app on its home screen. There is no service worker: the app needs a connection |
 | [`components/card.component/`](../frontend/src/app/components/card.component/) | Recipe display |
 | [`components/macros/`](../frontend/src/app/components/macros/) | Protein, fat and carbs with a bar of their share of calories |
 | [`components/icon/`](../frontend/src/app/components/icon/) | Inline SVG icons |
