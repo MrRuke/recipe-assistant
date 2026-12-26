@@ -1,13 +1,16 @@
 """Uses Gemini to turn ingredient names and amounts into grams and foods."""
 
 import json
+import logging
 
 from google.genai import types
 
 from . import ai_service
 from .config import LLM_MODEL
-from .food_db import VALUES, load_foods, save_food, search_usda, usda_food
-from .nutrition import food_key, parse_grams
+from .food_db import MACROS, VALUES, load_foods, save_food, search_usda, usda_food
+from .nutrition import food_key, parse_grams, with_kcal
+
+logger = logging.getLogger(__name__)
 
 _NUMBER = {"type": "number"}
 _describe_config = types.GenerateContentConfig(
@@ -87,9 +90,27 @@ def _ask(prompt: str, rows: list[dict], config) -> dict[int, dict]:
     return answers
 
 
-def find_grams_and_foods(recipe: dict) -> dict[tuple[str, str], float]:
+def estimate_macros(name: str, kcal: float) -> dict | None:
+    """Protein, fat and carbs in this many calories of a food; None when AI fails."""
+    try:
+        rows = [{"name": name, "amount": "100 g"}]
+        find_grams_and_foods({"ingredients": rows}, with_products=False)
+    except Exception:
+        # Calories matter most, and they are known.
+        logger.exception("Could not estimate the macros of a food")
+        return None
+    food = load_foods(with_products=False).get(food_key(name))
+    if food is None:
+        return None
+    counted = with_kcal(food, kcal)
+    return {macro: counted[macro] for macro in MACROS}
+
+
+def find_grams_and_foods(
+    recipe: dict, with_products: bool = True
+) -> dict[tuple[str, str], float]:
     """Adds unknown foods to the food list and returns AI's grams per (name, amount)."""
-    foods = load_foods()
+    foods = load_foods(with_products)
 
     def is_open(row: dict) -> bool:
         if not row["amount"].strip() and not row.get("grams_source"):

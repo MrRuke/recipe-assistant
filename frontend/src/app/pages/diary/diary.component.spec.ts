@@ -6,7 +6,7 @@ import { DiaryDay } from '../../api/models/diary.i';
 import { Member } from '../../api/models/nutrition.i';
 import { SessionService } from '../../services/session.service';
 import { ToastService } from '../../services/toast.service';
-import { makeChoices, makeDay, makeEntry, makeMember } from '../../testing';
+import { makeChoices, makeDay, makeEntry, makeMember, makeSnacks } from '../../testing';
 import { DiaryComponent } from './diary.component';
 
 describe('DiaryComponent', () => {
@@ -209,6 +209,25 @@ describe('DiaryComponent', () => {
         await click('.close-picker');
         expect(page.querySelector('app-dish-picker')).toBeNull();
         expect(page.querySelector('textarea')!.value).toBe('two eggs');
+    });
+
+    it('lets a snack from the fridge only be removed', async () => {
+        await open();
+        await answer('/api/diary/1/2026-12-26', makeDay({ entries: [makeEntry({ snack_id: 1 })] }));
+        expect(page.querySelector('.repeat-entry')).toBeNull();
+        expect(page.querySelector('.edit-entry')).toBeNull();
+        expect(page.querySelector('.delete-entry')).not.toBeNull();
+    });
+
+    it('counts a snack in the day as soon as it is eaten', async () => {
+        await open();
+        await answer('/api/diary/1/2026-12-26');
+        http.expectOne('/api/snacks').flush({ snacks: makeSnacks() });
+        await fixture.whenStable();
+        await click('.eat-snack');
+        http.expectOne('/api/snacks/2/eat').flush(makeEntry());
+        await answer('/api/diary/1/2026-12-26');
+        http.expectOne('/api/snacks');
     });
 
     it('repeats a portion as the same recipe', async () => {

@@ -1,0 +1,65 @@
+<div class="panel">
+    <h2>{{ t('Our products') }}</h2>
+    <p class="hint">{{ t('Foods you often buy, with the calories from the label. Recipes and the diary use them instead of the USDA database.') }}</p>
+
+    @if (editing() !== null) {
+    <form [formGroup]="form" (ngSubmit)="save()">
+        <h3>{{ t(editing() === 'new' ? 'New product' : 'Edit product') }}</h3>
+        <label for="product-name">{{ t('Product name') }}</label>
+        <input id="product-name" data-field="name" formControlName="name" maxlength="200"
+            [placeholder]="t('For example: light cheese 35%')">
+
+        <div class="row">
+            <div class="short">
+                <label for="product-kcal">{{ t('Calories (kcal)') }}</label>
+                <input id="product-kcal" data-field="kcal" type="number" min="0" step="any" formControlName="kcal">
+            </div>
+            <div class="short">
+                <label for="product-per">{{ t('in how many grams') }}</label>
+                <input id="product-per" data-field="per_g" type="number" min="1" step="any" formControlName="per_g">
+            </div>
+        </div>
+
+        <p class="optional">{{ t('Protein, fat and carbs in the same weight, if you like. Empty ones are estimated.') }}</p>
+        <div class="row macros">
+            <label>{{ t('Protein') }} <input data-field="protein_g" type="number" min="0" step="any" formControlName="protein_g"></label>
+            <label>{{ t('Fat') }} <input data-field="fat_g" type="number" min="0" step="any" formControlName="fat_g"></label>
+            <label>{{ t('Carbs') }} <input data-field="carbs_g" type="number" min="0" step="any" formControlName="carbs_g"></label>
+        </div>
+
+        <label for="product-words">{{ t('Use it when a recipe only says') }}</label>
+        <input id="product-words" data-field="words" formControlName="words" [placeholder]="t('For example: cheese, hard cheese')">
+        <p class="hint">{{ t('Separate them with commas. "Cheese" also covers "grated cheese", but not "parmesan cheese".') }}</p>
+
+        <div class="row actions">
+            <button type="button" class="plain-btn" (click)="editing.set(null)">{{ t('Cancel') }}</button>
+            <button type="submit" class="save-btn" [disabled]="saving()">{{ t(saving() ? 'Saving...' : 'Save') }}</button>
+        </div>
+    </form>
+    } @else {
+    <button type="button" class="add-product" (click)="open(null)">{{ t('Add a product') }}</button>
+
+    @for (product of products(); track product.id) {
+    <div class="product">
+        <div class="about">
+            <strong>{{ product.name }}</strong>
+            <span>{{ t('{n} kcal per 100 g', { n: product.kcal }) }}</span>
+            <small>
+                @if (product.macros_source) {
+                {{ t('Protein') }} {{ product.protein_g }} {{ t('g') }}, {{ t('Fat') }} {{ product.fat_g }} {{ t('g') }}, {{ t('Carbs') }} {{ product.carbs_g }} {{ t('g') }}
+                @if (product.macros_source === 'ai') { ({{ t('estimated') }}) }
+                } @else {
+                {{ t('Protein, fat and carbs are unknown. Save it again to estimate them.') }}
+                }
+            </small>
+            @if (product.words.length) { <small>{{ t('Used for:') }} {{ product.words.join(', ') }}</small> }
+        </div>
+        <button type="button" class="plain-btn edit-product" (click)="open(product)">{{ t('Edit') }}</button>
+        <button type="button" class="plain-btn icon-btn delete-product" [disabled]="saving()" (click)="remove(product)"
+            [attr.aria-label]="t('Remove {name}', { name: product.name })"><app-icon name="trash" /></button>
+    </div>
+    } @empty {
+    @if (products()) { <p class="hint">{{ t('No products yet.') }}</p> }
+    }
+    }
+</div>

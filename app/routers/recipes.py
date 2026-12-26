@@ -15,7 +15,7 @@ from ..ai_service import (
 from ..database import sqlite_conn
 from ..eaters import find_eaters
 from ..food_ai import estimate_cooked_weight, fill_grams, find_grams_and_foods
-from ..food_db import load_foods
+from ..food_db import load_foods, load_products
 from ..nutrition import (
     adapt_recipe,
     count_shares,
@@ -90,7 +90,8 @@ def portion_recipe(
 def generate_recipe(req: GenerateRequest):
     members = find_eaters(req.member_ids, req.meal, req.day)
     total = recipe_total(req.query, members)
-    recipe = generate_recipe_from_ai(req.query, len(members) or None, total)
+    products = [product["name"] for product in load_products()]
+    recipe = generate_recipe_from_ai(req.query, len(members) or None, total, products)
     return portion_recipe(recipe, members, req.meal, total)
 
 
@@ -99,7 +100,11 @@ def refine_recipe(req: RefineRequest):
     members = find_eaters(req.member_ids, req.meal, req.day)
     total = recipe_total(f"{req.query}\n{req.refinement}", members)
     recipe = refine_recipe_with_ai(
-        req.current_recipe, req.refinement, len(members) or None, total
+        req.current_recipe,
+        req.refinement,
+        len(members) or None,
+        total,
+        [product["name"] for product in load_products()],
     )
     return portion_recipe(recipe, members, req.meal, total)
 

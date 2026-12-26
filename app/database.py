@@ -91,6 +91,40 @@ def init_sqlite():
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         )
     """)
+    # Foods the household buys, with values per 100 g and the words that mean them.
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS products (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            kcal REAL NOT NULL,
+            protein_g REAL NOT NULL,
+            fat_g REAL NOT NULL,
+            carbs_g REAL NOT NULL,
+            macros_source TEXT,
+            words_json TEXT NOT NULL,
+            saved_at REAL NOT NULL
+        )
+    """)
+    # The snack fridge. Values are per piece; macros are empty when unknown.
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS snacks (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name_key TEXT NOT NULL UNIQUE,
+            name TEXT NOT NULL,
+            kcal REAL NOT NULL,
+            protein_g REAL,
+            fat_g REAL,
+            carbs_g REAL,
+            count INTEGER NOT NULL
+        )
+    """)
+    # When a food was corrected, to tell whether a product came later.
+    if not any(
+        r[1] == "corrected_at" for r in cursor.execute("PRAGMA table_info(foods)")
+    ):
+        cursor.execute(
+            "ALTER TABLE foods ADD COLUMN corrected_at REAL NOT NULL DEFAULT 0"
+        )
     # What the weight trend added to the formula, and since when the target holds.
     present = {row[1] for row in cursor.execute("PRAGMA table_info(household_members)")}
     for column in ("adjustment_kcal INTEGER NOT NULL DEFAULT 0", "kcal_since TEXT"):

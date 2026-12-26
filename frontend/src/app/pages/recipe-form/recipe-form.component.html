@@ -33,7 +33,7 @@
             <div formArrayName="ingredients">
                 @for (row of form.controls.ingredients.controls; track row) {
                 <div class="row" [formGroupName]="$index">
-                    <input data-field="ingredient-name" formControlName="name" [placeholder]="t('Ingredient')"
+                    <input data-field="ingredient-name" list="our-products" formControlName="name" [placeholder]="t('Ingredient')"
                         [attr.aria-label]="t('Ingredient')">
                     <input data-field="ingredient-amount" class="amount" formControlName="amount"
                         [placeholder]="t('Amount')" [attr.aria-label]="t('Amount')">
@@ -42,6 +42,9 @@
                 </div>
                 }
             </div>
+            <datalist id="our-products">
+                @for (product of products(); track product.id) { <option [value]="product.name"></option> }
+            </datalist>
             <button type="button" class="plain-btn add-ingredient" (click)="addIngredient()">{{ t('+ Add ingredient') }}</button>
 
             <h3>{{ t('Steps') }}</h3>

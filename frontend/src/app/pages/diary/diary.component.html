@@ -39,6 +39,11 @@
         (save)="saveMeal($event)" (cancelled)="resetForm()" (pick)="picking.set(true)" />
     }
 
+    @if (!picking()) {
+    <p class="hint label-tip">{{ t('Calories from a label always count when you write them, such as "40 g cheese, 132 kcal per 50 g". The app then remembers the product.') }}
+        <a routerLink="/products">{{ t('Our products') }}</a></p>
+    }
+
     @if (picking()) {
     <app-dish-picker [memberId]="person()!" [saving]="saving()" (portion)="addPortion($event)" (repeated)="addAgain($event)"
         (closed)="picking.set(false)" />
@@ -54,8 +59,10 @@
         </div>
         <span class="kcal">{{ entry.macros.calories }} {{ t('kcal') }}</span>
         <div class="entry-actions">
+            @if (!entry.snack_id) {
             <button type="button" class="plain-btn repeat-entry" [disabled]="saving()" (click)="repeat(entry)">{{ t('Eat again') }}</button>
             <button type="button" class="plain-btn edit-entry" (click)="edit(entry)">{{ t('Edit') }}</button>
+            }
             <button type="button" class="plain-btn icon-btn delete-entry" (click)="remove(entry)"
                 [attr.aria-label]="t('Remove {name}', { name: entry.title })"><app-icon name="trash" /></button>
         </div>
@@ -63,6 +70,8 @@
     } @empty {
     <p class="hint">{{ t('Nothing written down for this day yet.') }}</p>
     }
+
+    <app-snacks [memberId]="person()!" [shown]="current" (changed)="reload()" />
 
     <h3>{{ t('Seven days') }}</h3>
     <div class="week">

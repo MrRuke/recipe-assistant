@@ -1,0 +1,87 @@
+:host {
+    display: block;
+}
+
+.snack {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 14px 20px;
+    border-radius: var(--radius-m);
+    background: var(--pistachio);
+}
+
+.snack.too-much {
+    background: var(--tint);
+}
+
+.snack .plain-btn {
+    background: var(--panel);
+}
+
+.about {
+    flex: 1 1 150px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.about > * {
+    display: block;
+}
+
+small {
+    color: var(--ink-soft);
+}
+
+form {
+    margin-top: 16px;
+    padding: 20px;
+    border-radius: var(--radius-m);
+    background: var(--peach);
+    --field: var(--panel);
+}
+
+form .plain-btn {
+    background: var(--panel);
+}
+
+.actions {
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.eaten-up {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.eaten-up span {
+    display: inline-flex;
+    max-width: 100%;
+}
+
+.again {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.hint {
+    margin: 14px 0 8px;
+}
+
+@media (max-width: 640px) {
+    .about {
+        flex-basis: 100%;
+    }
+
+    .snack button {
+        flex: 1;
+    }
+
+    .add-snack {
+        width: 100%;
+    }
+}

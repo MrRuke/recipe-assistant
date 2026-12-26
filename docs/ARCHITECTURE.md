@@ -51,6 +51,9 @@ See the [design](superpowers/specs/2026-12-26-ask-and-portion-design.md).
 | [`app/recipe_edits.py`](../app/recipe_edits.py) | What the server sets when a recipe is written or edited by hand |
 | [`app/nutrition.py`](../app/nutrition.py) | All calorie and portion arithmetic; pure functions |
 | [`app/food_db.py`](../app/food_db.py) | USDA list, search, and the household's food list |
+| [`app/food_names.py`](../app/food_names.py) | Which names mean the same food; labels written into a name |
+| [`app/products.py`](../app/products.py), [`app/routers/products.py`](../app/routers/products.py) | The household's own products, and calories written in the diary ([design](superpowers/specs/2026-12-26-products-and-snacks-design.md)) |
+| [`app/routers/snacks.py`](../app/routers/snacks.py) | The snack fridge; eating a snack moves it to the diary |
 | [`app/food_ai.py`](../app/food_ai.py) | Gemini: amounts to grams, ingredient names to USDA entries |
 | [`app/routers/foods.py`](../app/routers/foods.py) | Food search and corrections |
 | [`app/accounts.py`](../app/accounts.py), [`app/routers/auth.py`](../app/routers/auth.py) | Logins and sessions; `main.py` puts `current_user` in front of every other router |
@@ -79,6 +82,8 @@ See the [design](superpowers/specs/2026-12-26-ask-and-portion-design.md).
 | [`components/food-picker/`](../frontend/src/app/components/food-picker/) | Replace a food's values, from USDA or the package |
 | [`services/photo.service.ts`](../frontend/src/app/services/photo.service.ts) | Shrinks a photo and drops its location before it is sent |
 | [`pages/people/`](../frontend/src/app/pages/people/) | Add, edit and remove people |
+| [`pages/products/`](../frontend/src/app/pages/products/) | "Our products": label values and the words they stand for |
+| [`components/snacks/`](../frontend/src/app/components/snacks/) | The snack fridge, on the Diary page |
 | [`components/nutrition-details/`](../frontend/src/app/components/nutrition-details/) | Calculate calories, show where they come from, correct them |
 | [`components/eaters/`](../frontend/src/app/components/eaters/), [`components/plates/`](../frontend/src/app/components/plates/) | Choose people and meal; show each portion |
 | [`components/portions/`](../frontend/src/app/components/portions/) | Share a saved dish between people, and adapt its amounts to them |
@@ -120,7 +125,7 @@ Prefix: `/api/recipes`
 | `GET` `POST` | `/favorites/{id}/adapted` | Preview new amounts for people and a meal; save them as a new recipe |
 | `DELETE` | `/favorites/{id}` | Delete favorite |
 
-Outside that prefix: `GET /api/foods/usda?q=`, `PUT /api/foods`, `GET POST PUT DELETE /api/household/members`, and the diary under `/api/diary` (see its [design](superpowers/specs/2026-12-26-food-diary-design.md), and [picking a dish](superpowers/specs/2026-12-26-pick-in-diary-design.md) for `/{member_id}/choices`).
+Outside that prefix: `GET POST PUT DELETE /api/products` and `/api/snacks` (with `POST /api/snacks/{id}/eat`), `GET /api/foods/usda?q=`, `PUT /api/foods`, `GET POST PUT DELETE /api/household/members`, and the diary under `/api/diary` (see its [design](superpowers/specs/2026-12-26-food-diary-design.md), and [picking a dish](superpowers/specs/2026-12-26-pick-in-diary-design.md) for `/{member_id}/choices`).
 
 Health: `GET /` → `{"message": "API works"}`.
 
@@ -145,6 +150,8 @@ saved_recipes (
 - `users`, `sessions`: logins of the one family. Only hashes of passwords and session tokens. Every login sees and changes everything ([design](superpowers/specs/2026-12-26-family-login-design.md)).
 - `weights`: one per person and day. Saving one writes the smoothed weight to `household_members.weight_kg`. An accepted suggestion is stored there as `adjustment_kcal`; `kcal_since` marks when the target, goal or activity last changed.
 - `shopping_items`: one list for the family. `amounts_json` holds the amounts as written; they are added up on reading
+- `products`: the household's own foods, per 100 g, with the words that mean them in `words_json`. `saved_at` against `foods.corrected_at` decides which choice came later. Always look values up through `load_foods()`, which knows this order
+- `snacks`: values per piece and how many are at home; at zero a row stays, to be bought again
 - `diary_entries`: one row per meal, with `member_id`, `day` (local date), `meal` and `meal_json`. The JSON has the same shape as a recipe (`title`, `ingredients` with grams), so `recipe_nutrition` counts it on every read. Deleted together with the person.
 
 Ingredients in `recipe_json` gain `grams` and `grams_source` once calculated. Totals are not stored: `recipe_nutrition` works them out on every read, so a corrected food updates every recipe. See the [design](superpowers/specs/2026-12-26-portions-design.md).

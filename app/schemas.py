@@ -5,6 +5,8 @@ from typing import Annotated, List, Literal, Self
 
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 
+from .food_names import HIGHEST_KCAL
+
 Text = Annotated[str, StringConstraints(strip_whitespace=True)]
 RequiredText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
@@ -98,6 +100,42 @@ class FoodInput(BaseModel):
         return self
 
 
+class ProductInput(BaseModel):
+    """Values from a label, for any weight."""
+
+    name: RequiredText = Field(max_length=200)
+    kcal: float = Field(ge=0)
+    protein_g: float | None = Field(None, ge=0)
+    fat_g: float | None = Field(None, ge=0)
+    carbs_g: float | None = Field(None, ge=0)
+    per_g: float = Field(100, gt=0, le=5000)
+    words: list[RequiredText] = Field([], max_length=30)
+
+    def per_100_g(self, value: str) -> float | None:
+        number = getattr(self, value)
+        return None if number is None else round(number / self.per_g * 100, 1)
+
+    @model_validator(mode="after")
+    def check_possible(self) -> Self:
+        macros = [self.per_100_g(m) or 0 for m in ("protein_g", "fat_g", "carbs_g")]
+        if self.per_100_g("kcal") > HIGHEST_KCAL or max(macros) > 100:  # type: ignore
+            raise ValueError("No food has that much; check the numbers and the weight")
+        return self
+
+
+class SnackInput(BaseModel):
+    """Calories are for one piece."""
+
+    name: RequiredText = Field(max_length=200)
+    kcal: float = Field(ge=0, le=5000)
+    count: int = Field(1, ge=0, le=999)
+
+
+class EatSnackInput(BaseModel):
+    member_id: int
+    day: date
+
+
 class MemberInput(BaseModel):
     """A person: either their own daily number, or all body data."""
 
@@ -150,10 +188,21 @@ class MealToRead(BaseModel):
             raise ValueError("The photo is damaged")
 
 
+class FoodValues(BaseModel):
+    """Per 100 g."""
+
+    kcal: float = Field(ge=0, le=HIGHEST_KCAL)
+    protein_g: float = Field(ge=0, le=100)
+    fat_g: float = Field(ge=0, le=100)
+    carbs_g: float = Field(ge=0, le=100)
+
+
 class EatenFoodInput(BaseModel):
     name: RequiredText
     grams: float = Field(gt=0, le=5000)
     grams_source: Literal["amount", "ai", "own"] = "own"
+    # Set when the calories were written for this meal; they win over the food list.
+    values: FoodValues | None = None
 
 
 class DiaryMealInput(BaseModel):

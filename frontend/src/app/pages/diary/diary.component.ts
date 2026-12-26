@@ -8,7 +8,8 @@ import { NutritionService } from '../../api/nutrition.service';
 import { DishPickerComponent } from '../../components/dish-picker/dish-picker.component';
 import { IconComponent } from '../../components/icon/icon.component';
 import { MacrosComponent } from '../../components/macros/macros.component';
-import { MealEntryComponent, toEaten } from '../../components/meal-entry/meal-entry.component';
+import { MealEntryComponent, toEaten, toStore } from '../../components/meal-entry/meal-entry.component';
+import { SnacksComponent } from '../../components/snacks/snacks.component';
 import { WeightComponent } from '../../components/weight/weight.component';
 import { fromDay, mealNow, shiftDay, toDay } from '../../services/day';
 import { LanguageService } from '../../services/language.service';
@@ -21,7 +22,7 @@ const LAST_PERSON = 'diary-person';
 /** What each person ate, day by day. */
 @Component({
     selector: 'app-diary',
-    imports: [RouterLink, DishPickerComponent, IconComponent, MacrosComponent, MealEntryComponent, WeightComponent],
+    imports: [RouterLink, DishPickerComponent, IconComponent, MacrosComponent, MealEntryComponent, SnacksComponent, WeightComponent],
     templateUrl: './diary.component.html',
     styleUrl: './diary.component.css',
 })
@@ -139,7 +140,7 @@ export class DiaryComponent implements OnInit {
     }
 
     protected repeat(entry: DiaryEntry): void {
-        const items = toEaten(entry.items).map(({ name, grams, grams_source }) => ({ name, grams, grams_source }));
+        const items = toStore(toEaten(entry.items));
         const today = this.today();
         this.store(
             this.diaryService.add(this.person()!, today, {

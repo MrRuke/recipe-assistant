@@ -1,16 +1,20 @@
-"""Values per 100 g: the USDA list (read-only) and the household's own food list."""
+"""Values per 100 g: the USDA list (read-only), the household's food list and products."""
 
 import csv
+import json
 import math
 import re
+import time
 from collections import Counter
 from functools import lru_cache
 
 from .config import USDA_FOODS_PATH
 from .database import sqlite_conn
-from .nutrition import food_key
+from .food_names import match_key, read_label
+from .nutrition import food_key, with_kcal
 
-VALUES = ("kcal", "protein_g", "fat_g", "carbs_g")
+MACROS = ("protein_g", "fat_g", "carbs_g")
+VALUES = ("kcal", *MACROS)
 
 
 @lru_cache
@@ -62,12 +66,68 @@ def search_usda(query: str, limit: int = 30) -> list[dict]:
     return [food for _, food in scored[:limit]]
 
 
-def load_foods() -> dict[str, dict]:
+class FoodList:
+    """Finds the values for a name, given as `food_key`. The household's latest word
+    wins: a product or a correction. Then a label in the name, then USDA or AI."""
+
+    def __init__(self, listed: dict[str, dict], products: list[dict]):
+        self._listed = listed
+        self._products = {
+            match_key(word): product
+            for product in products
+            for word in product["words"]
+        }
+        self._products |= {match_key(p["name"]): p for p in products}
+
+    def product(self, key: str) -> dict | None:
+        """The product this name counts as."""
+        product = self._products.get(match_key(key)) if self._products else None
+        food = self._listed.get(key)
+        if product and food and food["source"] == "own":
+            if food["corrected_at"] > product["saved_at"]:
+                return None
+        return product
+
+    def get(self, key: str) -> dict | None:
+        if product := self.product(key):
+            values = {name: product[name] for name in ("name", *VALUES)}
+            return {**values, "source": "product", "usda_name": None}
+        food = self._listed.get(key)
+        if food is None:
+            return None
+        food = {name: food[name] for name in food if name != "corrected_at"}
+        label = None if food["source"] == "own" else read_label(key)
+        if label is not None:
+            return {**with_kcal(food, label), "source": "label", "usda_name": None}
+        return food
+
+    def __contains__(self, key: str) -> bool:
+        return self.get(key) is not None
+
+
+def load_foods(with_products: bool = True) -> FoodList:
     rows = sqlite_conn.execute(
-        "SELECT name_key, name, kcal, protein_g, fat_g, carbs_g, source, usda_name FROM foods"
+        "SELECT name_key, name, kcal, protein_g, fat_g, carbs_g, source, usda_name, "
+        "corrected_at FROM foods"
     )
-    columns = ("name", *VALUES, "source", "usda_name")
-    return {row[0]: dict(zip(columns, row[1:])) for row in rows}
+    columns = ("name", *VALUES, "source", "usda_name", "corrected_at")
+    listed = {row[0]: dict(zip(columns, row[1:])) for row in rows}
+    return FoodList(listed, load_products() if with_products else [])
+
+
+def load_products() -> list[dict]:
+    columns = ("id", "name", *VALUES, "macros_source", "words_json", "saved_at")
+    rows = sqlite_conn.execute(
+        f"SELECT {', '.join(columns)} FROM products ORDER BY name"
+    ).fetchall()
+    products = [dict(zip(columns, row)) for row in rows]
+    return [{**p, "words": json.loads(p.pop("words_json"))} for p in products]
+
+
+def find_product(name: str) -> dict | None:
+    """The product with this name; its words do not count."""
+    key = match_key(name)
+    return next((p for p in load_products() if match_key(p["name"]) == key), None)
 
 
 def save_food(
@@ -77,21 +137,23 @@ def save_food(
     conflict = (
         """DO UPDATE SET kcal = excluded.kcal, protein_g = excluded.protein_g,
            fat_g = excluded.fat_g, carbs_g = excluded.carbs_g,
-           source = excluded.source, usda_name = excluded.usda_name"""
+           source = excluded.source, usda_name = excluded.usda_name,
+           corrected_at = excluded.corrected_at"""
         if source == "own"
         else "DO NOTHING"
     )
     with sqlite_conn:
         sqlite_conn.execute(
             f"""INSERT INTO foods
-                (name_key, name, kcal, protein_g, fat_g, carbs_g, source, usda_name)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (name_key) {conflict}""",
+                (name_key, name, kcal, protein_g, fat_g, carbs_g, source, usda_name, corrected_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (name_key) {conflict}""",
             (
                 food_key(name),
                 name.strip(),
                 *(values[value] for value in VALUES),
                 source,
                 usda_name,
+                time.time(),
             ),
         )
-    return load_foods()[food_key(name)]
+    return load_foods().get(food_key(name))  # type: ignore

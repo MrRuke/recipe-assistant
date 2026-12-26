@@ -33,6 +33,8 @@
                 @switch (food.source) {
                 @case ('usda') { USDA: {{ food.usda_name }} }
                 @case ('ai') { <span class="warning">{{ t('Values estimated by AI') }}</span> }
+                @case ('product') { {{ t('Our product') }}: {{ food.name }} }
+                @case ('label') { {{ t('From the label you wrote') }} }
                 @case ('own') { {{ t('Your choice') }}{{ food.usda_name ? ': ' + food.usda_name : '' }} }
                 }
                 ({{ food.kcal }} {{ t('kcal per 100 g') }})

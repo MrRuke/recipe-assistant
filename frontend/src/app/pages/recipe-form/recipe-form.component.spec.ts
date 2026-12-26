@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { ToastService } from '../../services/toast.service';
-import { makeRecipe } from '../../testing';
+import { makeProduct, makeRecipe } from '../../testing';
 import { RecipeFormComponent } from './recipe-form.component';
 
 describe('RecipeFormComponent', () => {
@@ -47,6 +47,14 @@ describe('RecipeFormComponent', () => {
     async function settle(): Promise<void> {
         await harness.fixture.whenStable();
     }
+
+    it('offers our products as ingredients', async () => {
+        await open('/recipes/new');
+        http.expectOne('/api/products').flush({ products: [makeProduct()] });
+        await settle();
+        expect(page.querySelector('datalist option')!.getAttribute('value') ?? '').toBe('Light cheese 35%');
+        expect(field('ingredient-name').getAttribute('list')).toBe('our-products');
+    });
 
     function field(name: string, index = 0): HTMLInputElement {
         return page.querySelectorAll<HTMLInputElement>(`[data-field="${name}"]`)[index];

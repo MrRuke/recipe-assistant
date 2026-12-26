@@ -4,6 +4,8 @@ import { FormControl, NonNullableFormBuilder, ReactiveFormsModule } from '@angul
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RecipeService } from '../../api/api.service';
 import { Ingredient, Recipe, RecipeForm } from '../../api/models/all.i';
+import { Product } from '../../api/models/product.i';
+import { ProductService } from '../../api/product.service';
 import { IconComponent } from '../../components/icon/icon.component';
 import { GrowDirective } from '../../components/grow.directive';
 import { ToastService } from '../../services/toast.service';
@@ -19,6 +21,7 @@ import { Text } from '../../services/russian';
 })
 export class RecipeFormComponent implements OnInit {
     private recipeService = inject(RecipeService);
+    private productService = inject(ProductService);
     private toastService = inject(ToastService);
     private router = inject(Router);
     private fb = inject(NonNullableFormBuilder);
@@ -27,6 +30,8 @@ export class RecipeFormComponent implements OnInit {
     protected readonly recipeId = inject(ActivatedRoute).snapshot.paramMap.get('id');
     protected busy = signal<'loading' | 'sorting' | 'saving' | null>(null);
 
+    /** Offered while typing an ingredient. */
+    protected products = signal<Product[]>([]);
     protected roughText = this.fb.control('');
     protected form = this.fb.group({
         title: '',
@@ -39,6 +44,11 @@ export class RecipeFormComponent implements OnInit {
 
     ngOnInit(): void {
         if (this.recipeId) this.load(Number(this.recipeId));
+        this.productService.getAll().subscribe({
+            next: ({ products }) => this.products.set(products),
+            // The form works without the suggestions.
+            error: (err) => console.error(err),
+        });
     }
 
     protected addIngredient(): void {

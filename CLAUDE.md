@@ -9,8 +9,9 @@ App for a two-person household (the owner and their wife). It should:
 5. Keep a food diary: read a meal from words or a photo, and add up each person's day.
 6. Log weight and suggest small changes to the daily calories. Safety limits are in `app/weight.py`; do not loosen them without asking.
 7. Keep one shared shopping list, filled from recipes or by hand.
+8. Use the label values of products they often buy, and keep a list of snacks at home.
 
-All seven work today. Adapting scales the whole dish; it does not change its balance.
+All eight work today. Adapting scales the whole dish; it does not change its balance.
 
 ## Where to look
 
@@ -45,10 +46,10 @@ Backend tests use temporary databases and never call Gemini. `tests/conftest.py`
 - **Importing `app.database` opens the real database**, so any import of `app.main` or `app.ai_service` does too.
 - **Compute calories and portions in code, not in the prompt.** Gemini's macros are guesses and can contradict its own ingredient list.
 - **Corrections by the household always win.** AI may add foods and grams that are unknown, never replace existing ones.
-- **Never send people's names or body data to Gemini.** It may know the number of people and one calorie total for the meal, and gets the words or photo of a meal for the diary, without saying whose it is.
+- **Never send people's names or body data to Gemini.** It may know the number of people and one calorie total for the meal, gets the words or photo of a meal for the diary, without saying whose it is, and the names of the household's products and snacks.
 - **Every `/api` route needs a login, except logging in.** `app/main.py` adds this to each router. One installation is one family: every login sees everything.
 - **The GitHub repo is public.** Never commit `.env`, databases, body measurements or cookbook PDFs.
-- `/generate`, `/refine`, `/parse`, `/favorites/{id}/nutrition`, `/favorites/{id}/cooked-weight` (POST) and `/api/diary/read` call the paid Gemini API. Use them sparingly in testing.
+- `/generate`, `/refine`, `/parse`, `/favorites/{id}/nutrition`, `/favorites/{id}/cooked-weight` (POST) and `/api/diary/read` call the paid Gemini API, and so do saving a product without macros and saving a snack with a new name. It allows only about 15 requests a minute, shared with the live app. Use them sparingly in testing.
 - Recipes answer in the language of the query. UI text is written in English as `t('...')`, with its Russian in `frontend/src/app/services/russian.ts`; a missing translation does not compile.
 
 ## Conventions

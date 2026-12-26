@@ -15,8 +15,15 @@ type DraftFood = EatenFood & { food: Food };
 
 /** The foods that can be counted; to the diary and back. */
 export function toEaten(items: NutritionItem[]): DraftFood[] {
-    return items.flatMap(({ name, grams, grams_source, food }) =>
-        grams && food && grams_source !== 'missing' ? [{ name, grams, grams_source, food }] : []);
+    return items.flatMap(({ name, grams, grams_source, food, values }) =>
+        grams && food && grams_source !== 'missing'
+            ? [{ name, grams, grams_source, food, ...(values ? { values } : {}) }] : []);
+}
+
+/** Without the food, which the server knows by its name. */
+export function toStore(foods: DraftFood[]): EatenFood[] {
+    return foods.map(({ name, grams, grams_source, values }) =>
+        ({ name, grams, grams_source, ...(values ? { values } : {}) }));
 }
 
 /** Reads a meal from words or a photo and lets the person check it. Emits it; does not store it. */
@@ -111,7 +118,7 @@ export class MealEntryComponent implements OnInit {
     protected setFood(index: number, food: Food): void {
         const name = this.foods()[index].name;
         // The correction is stored by name, so it holds for every row with that name.
-        this.foods.update(foods => foods.map(row => row.name === name ? { ...row, food } : row));
+        this.foods.update(foods => foods.map(row => row.name === name ? { ...row, food, values: undefined } : row));
         this.editing.set(null);
     }
 
@@ -125,7 +132,7 @@ export class MealEntryComponent implements OnInit {
     }
 
     protected confirm(): void {
-        const items = this.foods().map(({ name, grams, grams_source }) => ({ name, grams, grams_source }));
+        const items = toStore(this.foods());
         if (!items.length || this.saving()) return;
         this.save.emit({ meal: this.meal(), title: this.title().trim() || items[0].name, items });
     }

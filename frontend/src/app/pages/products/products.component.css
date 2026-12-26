@@ -1,0 +1,64 @@
+.product {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 18px 22px;
+    border-radius: var(--radius-m);
+    background: var(--peach);
+}
+
+.product button {
+    background: var(--panel);
+}
+
+.about {
+    flex: 1 1 220px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.about > * {
+    display: block;
+}
+
+.about strong {
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+small {
+    color: var(--ink-soft);
+}
+
+.add-product {
+    margin: 20px 0 8px;
+}
+
+.optional {
+    margin: 22px 0 10px;
+}
+
+.macros {
+    margin-bottom: 22px;
+}
+
+.macros label {
+    flex: 1;
+    min-width: 0;
+}
+
+form .hint {
+    margin-top: 8px;
+}
+
+@media (max-width: 640px) {
+    .add-product {
+        width: 100%;
+    }
+
+    .edit-product {
+        flex: 1;
+    }
+}

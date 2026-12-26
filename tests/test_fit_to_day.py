@@ -148,8 +148,8 @@ def test_a_new_recipe_is_written_for_what_is_left(api, dish, monkeypatch):
     assert new["nutrition"]["macros"]["calories"] == 1180
     assert [p["target_kcal"] for p in new["portions"]["portions"]] == [480, 700]
     # AI gets the number of people and one total, nothing from the diary.
-    assert asked == [("рис", 2, 1180)]
+    assert asked == [("рис", 2, 1180, [])]
 
     change = {**choice, "current_recipe": {}, "refinement": "без соли"}
     api.post("/api/recipes/refine", json=change)
-    assert asked[1] == ({}, "без соли", 2, 1180)
+    assert asked[1] == ({}, "без соли", 2, 1180, [])

@@ -45,13 +45,26 @@ def food_key(name: str) -> str:
     return " ".join(name.casefold().split())
 
 
-def recipe_nutrition(recipe: dict, foods: dict[str, dict]) -> dict | None:
+def with_kcal(food: dict, kcal: float) -> dict:
+    """The food with these calories; protein, fat and carbs keep their proportions."""
+    factor = kcal / food["kcal"] if food["kcal"] else 1
+    macros = ("protein_g", "fat_g", "carbs_g")
+    scaled = {macro: round(food[macro] * factor, 1) for macro in macros}
+    return {**food, "kcal": kcal, **scaled}
+
+
+def recipe_nutrition(recipe: dict, foods) -> dict | None:
     """Totals for the whole dish, or None while an ingredient is unresolved."""
     items = []
     totals = dict.fromkeys(NUTRIENTS, 0.0)
     for row in recipe.get("ingredients", []):
         source, grams = row.get("grams_source"), row.get("grams")
-        food = foods.get(food_key(row["name"]))
+        # A diary row may carry its own values, such as those of a snack.
+        food = (
+            {"name": row["name"], **row["values"], "source": "own", "usda_name": None}
+            if row.get("values")
+            else foods.get(food_key(row["name"]))
+        )
         if source is None or (grams and food is None):
             return None
         kcal = None
@@ -71,6 +84,7 @@ def recipe_nutrition(recipe: dict, foods: dict[str, dict]) -> dict | None:
                 "grams_source": source,
                 "kcal": kcal,
                 "food": food,
+                **({"values": row["values"]} if row.get("values") else {}),
             }
         )
     if all(item["grams"] is None for item in items):

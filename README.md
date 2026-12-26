@@ -13,7 +13,8 @@ Ask for a dish and get a recipe already sized for the people eating it, with cal
 
 ## 🚀 Key Features
 - **Ask and portion:** Gemini writes a meal near the total the people need; the app counts it, scales it and shares it.
-- **Private:** Names and body data are never sent to AI, and the app needs a login. Gemini gets the request, the number of people and one calorie total, and the words or photo of a meal you add to the diary.
+- **Private:** Names and body data are never sent to AI, and the app needs a login. Gemini gets the request, the number of people and one calorie total, and the words or photo of a meal you add to the diary, plus the names of your products and snacks.
+- **Our products and snacks:** Label values of foods you often buy are used in recipes and the diary, and a snack fridge shows what still fits into the day.
 - **Food diary:** Write or photograph what you ate, check the foods and weights, and see the day's calories against your target.
 - **Fits your day:** Portions follow what each person has already eaten today.
 - **Weight:** Log your weight, see the trend, and get small suggested changes to your daily calories.

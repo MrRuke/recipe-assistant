@@ -1,7 +1,9 @@
 import { Recipe, SavedRecipe } from './api/models/all.i';
 import { DiaryChoices, DiaryDay, DiaryEntry } from './api/models/diary.i';
 import { Member, Nutrition } from './api/models/nutrition.i';
+import { Product } from './api/models/product.i';
 import { ShoppingItem } from './api/models/shopping.i';
+import { Snack } from './api/models/snack.i';
 import { WeightLog } from './api/models/weight.i';
 
 /** An AI recipe as saved before own recipes existed. */
@@ -120,5 +122,22 @@ export function makeShopping(): ShoppingItem[] {
         { id: 1, name: 'Chicken fillet', amount: '700 g', ticked: false },
         { id: 2, name: 'Milk', amount: '', ticked: false },
         { id: 3, name: 'Bread', amount: '', ticked: true },
+    ];
+}
+
+export function makeProduct(changes: Partial<Product> = {}): Product {
+    return {
+        id: 1, name: 'Light cheese 35%', kcal: 264, protein_g: 30, fat_g: 16, carbs_g: 1,
+        words: ['cheese', 'gouda'], macros_source: 'ai', ...changes,
+    };
+}
+
+/** The last one is eaten up. */
+export function makeSnacks(): Snack[] {
+    return [
+        { id: 1, name: 'Protein bar', kcal: 190, count: 2 },
+        { id: 2, name: 'Chocolate', kcal: 540, count: 1 },
+        { id: 3, name: 'Yoghurt', kcal: 120, count: 1 },
+        { id: 4, name: 'Cookies', kcal: 90, count: 0 },
     ];
 }

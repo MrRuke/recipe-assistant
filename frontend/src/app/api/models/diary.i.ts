@@ -1,10 +1,12 @@
 import { Macros } from './all.i';
-import { Meal, NutritionItem } from './nutrition.i';
+import { FoodValues, Meal, NutritionItem } from './nutrition.i';
 
 export interface EatenFood {
     name: string;
     grams: number;
     grams_source: 'amount' | 'ai' | 'own';
+    /** Calories written for this meal; they win over the food list. */
+    values?: FoodValues;
 }
 
 /** A checked meal, ready for the diary. The server counts its calories. */
@@ -19,6 +21,8 @@ export interface DiaryMeal {
 export interface DiaryEntry {
     id: number;
     recipe_id?: number | null;
+    /** Set when it came from the snack fridge. */
+    snack_id?: number | null;
     day: string;
     meal: Meal;
     title: string;

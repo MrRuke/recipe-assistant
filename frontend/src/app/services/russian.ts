@@ -365,6 +365,59 @@ export const RUSSIAN = {
     'Could not save this person': 'Не удалось сохранить данные',
     'Could not remove this person': 'Не удалось удалить человека',
 
+    // Our products
+    'Our products': 'Наши продукты',
+    'Our product': 'Наш продукт',
+    'From the label you wrote': 'С этикетки, как вы написали',
+    'Foods you often buy, with the calories from the label. Recipes and the diary use them instead of the USDA database.':
+        'Продукты, которые вы часто покупаете, с калориями с этикетки. Рецепты и дневник берут их вместо базы USDA.',
+    'New product': 'Новый продукт',
+    'Edit product': 'Изменить продукт',
+    'Add a product': 'Добавить продукт',
+    'Product name': 'Название продукта',
+    'For example: light cheese 35%': 'Например: лёгкий сыр 35%',
+    'Calories (kcal)': 'Калории (ккал)',
+    'in how many grams': 'на сколько граммов',
+    'Protein, fat and carbs in the same weight, if you like. Empty ones are estimated.':
+        'Белки, жиры и углеводы на тот же вес, если хотите. Пустые поля приложение оценит само.',
+    'Use it when a recipe only says': 'Брать его, когда в рецепте просто написано',
+    'For example: cheese, hard cheese': 'Например: сыр, твёрдый сыр',
+    'Separate them with commas. "Cheese" also covers "grated cheese", but not "parmesan cheese".':
+        'Через запятую. «Сыр» подходит и для «тёртый сыр», но не для «сыр пармезан».',
+    '{n} kcal per 100 g': '{n} ккал на 100 г',
+    'estimated': 'оценка',
+    'Protein, fat and carbs are unknown. Save it again to estimate them.':
+        'Белки, жиры и углеводы неизвестны. Сохраните ещё раз, чтобы их оценить.',
+    'Used for:': 'Подходит для:',
+    'No products yet.': 'Продуктов пока нет.',
+    'Fill in the name and the calories': 'Укажите название и калории',
+    'There is already a product with this name': 'Продукт с таким названием уже есть',
+    'No food has that much. Check the numbers and the weight.': 'Столько не бывает. Проверьте числа и вес.',
+    'Could not save the product': 'Не удалось сохранить продукт',
+    'Could not load the products': 'Не удалось загрузить продукты',
+    'Calories from a label always count when you write them, such as "40 g cheese, 132 kcal per 50 g". The app then remembers the product.':
+        'Калории с этикетки всегда в силе, если их написать, например «40 г сыра, 132 ккал на 50 г». Приложение запомнит этот продукт.',
+
+    // Snack fridge
+    'Snack fridge': 'Холодильник с перекусами',
+    'Snack': 'Перекус',
+    'Eat': 'Съесть',
+    'Eat {name}': 'Съесть: {name}',
+    '{n} pcs': '{n} шт.',
+    'More than is left for the day': 'Больше, чем осталось на день',
+    'Add the snacks you have at home. Later you can pick one that fits what is left of the day.':
+        'Добавьте перекусы, которые есть дома. Потом можно выбрать тот, что помещается в остаток дня.',
+    'For example: protein bar': 'Например: протеиновый батончик',
+    'kcal in one piece': 'ккал в штуке',
+    'How many': 'Сколько штук',
+    '+ Add a snack': '+ Добавить перекус',
+    'Bought it again? Tap to add one.': 'Купили снова? Нажмите, чтобы добавить одну штуку.',
+    'Fill in the name, the calories and how many you have': 'Укажите название, калории и количество',
+    'This snack is already gone': 'Этот перекус уже закончился',
+    'There is already a snack with this name': 'Перекус с таким названием уже есть',
+    'Could not save the snack': 'Не удалось сохранить перекус',
+    'Could not load the snacks': 'Не удалось загрузить перекусы',
+
     // Sent by the server
     'Fill in all body data or your own daily number': 'Заполните все данные или укажите свою дневную норму',
     'This weight is already low; losing more is not advised': 'Этот вес уже низкий, худеть дальше не рекомендуется',

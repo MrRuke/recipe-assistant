@@ -95,7 +95,7 @@ describe('FavoritesComponent', () => {
     it('links to writing and editing', async () => {
         http.expectOne(url).flush({ favorites: [favorite] });
         const links = () => [...page.querySelectorAll('a')].map(a => a.getAttribute('href'));
-        expect(links()).toEqual(['/recipes/new', '/recipes/7/edit']);
+        expect(links()).toEqual(['/products', '/recipes/new', '/recipes/7/edit']);
 
         await click('.view-btn');
         expect(links()).toEqual(['/recipes/7/edit']);

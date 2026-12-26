@@ -169,6 +169,38 @@ describe('MealEntryComponent', () => {
         }]);
     });
 
+    it('keeps calories written for this meal until the food is replaced', async () => {
+        const values = { kcal: 250, protein_g: 11, fat_g: 10, carbs_g: 30 };
+        const [fish] = makeEntry().items;
+        await show();
+        await read([{ ...fish, food: { ...fish.food!, ...values, source: 'own' }, values }]);
+        await click('.save-btn');
+        expect(saved[0].items).toEqual([{ name: 'Salmon', grams: 400, grams_source: 'amount', values }]);
+
+        await click('.change-food');
+        await enter('.food-search', 'salmon');
+        await click('.search-btn');
+        http.expectOne(r => r.url === '/api/foods/usda').flush({ foods: [{ id: 5, name: 'Fish', ...values }] });
+        await fixture.whenStable();
+        await click('.found');
+        http.expectOne({ method: 'PUT', url: '/api/foods' }).flush({ ...fish.food, source: 'own' });
+        await fixture.whenStable();
+        await click('.save-btn');
+        expect(saved[1].items).toEqual([{ name: 'Salmon', grams: 400, grams_source: 'amount' }]);
+    });
+
+    it('names our product and a label as the source', async () => {
+        const [fish, garlic] = makeEntry().items;
+        await show();
+        await read([
+            { ...fish, food: { ...fish.food!, name: 'Lidl salmon', source: 'product' } },
+            { ...garlic, food: { ...garlic.food!, source: 'label' } },
+        ]);
+        const rows = [...page.querySelectorAll('.food')].map(row => row.textContent);
+        expect(rows[0]).toContain('Our product: Lidl salmon');
+        expect(rows[1]).toContain('From the label you wrote');
+    });
+
     it('opens a saved meal for changes', async () => {
         await show(makeEntry({ meal: 'dinner' }));
         expect(page.querySelectorAll('.food').length).toBe(2);

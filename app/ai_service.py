@@ -86,6 +86,16 @@ def _size(people: int | None, total_kcal: int | None) -> str:
     return f"Cook for {count}. The whole dish, all portions together, must have about {total_kcal} kcal."
 
 
+def _ours(products: list[str] | None) -> str:
+    if not products:
+        return ""
+    return (
+        f"PRODUCTS this household buys: {json.dumps(products, ensure_ascii=False)}. "
+        "When the dish needs such a food, use the product and write its name exactly as it is here. "
+        "Never add a product only because it is on this list.\n"
+    )
+
+
 def _write_recipe(prompt: str) -> dict:
     try:
         response = client.models.generate_content(
@@ -97,7 +107,10 @@ def _write_recipe(prompt: str) -> dict:
 
 
 def generate_recipe_from_ai(
-    query: str, people: int | None = None, total_kcal: int | None = None
+    query: str,
+    people: int | None = None,
+    total_kcal: int | None = None,
+    products: list[str] | None = None,
 ) -> dict:
     return _write_recipe(f"""
 You are a professional cook. Write a recipe.
@@ -105,7 +118,7 @@ You are a professional cook. Write a recipe.
 REQUEST: {query}
 
 {_size(people, total_kcal)}
-{RECIPE_RULES}""")
+{_ours(products)}{RECIPE_RULES}""")
 
 
 def refine_recipe_with_ai(
@@ -113,6 +126,7 @@ def refine_recipe_with_ai(
     refinement: str,
     people: int | None = None,
     total_kcal: int | None = None,
+    products: list[str] | None = None,
 ) -> dict:
     """Changes an existing recipe. Only the recipe text is sent, not our calculations."""
     text = {
@@ -137,7 +151,7 @@ RECIPE:
 REQUEST: {refinement}
 
 {_size(people, total_kcal)}
-{RECIPE_RULES}
+{_ours(products)}{RECIPE_RULES}
 Keep the language of the recipe, unless the request asks for another one.
 """)
 

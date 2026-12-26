@@ -7,6 +7,12 @@
     margin-bottom: 22px;
 }
 
+.links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
 .write-btn,
 .write-btn:hover {
     background: var(--apricot);

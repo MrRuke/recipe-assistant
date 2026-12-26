@@ -101,6 +101,10 @@
     background: var(--panel);
 }
 
+.label-tip {
+    margin-bottom: 24px;
+}
+
 h3 {
     margin: 32px 0 12px;
 }

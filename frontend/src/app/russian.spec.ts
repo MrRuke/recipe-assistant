@@ -6,7 +6,7 @@ import { SavedRecipe } from './api/models/all.i';
 import { App } from './app';
 import { routes } from './routes';
 import { LanguageService } from './services/language.service';
-import { makeChoices, makeDay, makeEntry, makeFavorite, makeMember, makeNutrition, makeWeightLog } from './testing';
+import { makeChoices, makeDay, makeEntry, makeFavorite, makeMember, makeNutrition, makeProduct, makeSnacks, makeWeightLog } from './testing';
 
 /** Every screen must be fully Russian; only names from the test data may stay in Latin letters. */
 describe('Russian interface', () => {
@@ -53,6 +53,8 @@ describe('Russian interface', () => {
             }));
             http.match('/api/diary/read').forEach(r => r.flush({ title: 'Обед', items: favorite().nutrition!.items.slice(0, 2) }));
             http.match('/api/shopping').forEach(r => r.flush({ items: [{ id: 1, name: 'Еда', amount: '5 г', ticked: true }] }));
+            http.match('/api/products').forEach(r => r.flush({ products: [makeProduct({ name: 'Сыр', words: ['сыр'] })] }));
+            http.match('/api/snacks').forEach(r => r.flush({ snacks: makeSnacks().map(snack => ({ ...snack, name: 'Еда' })) }));
             const choices = makeChoices();
             [...choices.recipes, ...choices.meals].forEach(choice => choice.title = 'Еда');
             http.match('/api/diary/1/choices').forEach(r => r.flush(choices));
@@ -76,6 +78,7 @@ describe('Russian interface', () => {
         await answer();
         await answer();
         await answer(); // the diary asks for its day only after the people
+        await answer(); // and for the snacks only after the day
         for (const selector of clicks) {
             page.querySelector<HTMLElement>(selector)!.click();
             await answer();
@@ -103,7 +106,10 @@ describe('Russian interface', () => {
         ['new person', '/people', ['.add-person']],
         ['person with own number', '/people', ['.edit-person']],
         ['changing the password', '/people', ['.change-password']],
+        ['products', '/products', []],
+        ['new product', '/products', ['.add-product']],
         ['diary', '/diary', []],
+        ['a snack to change', '/diary', ['.edit-snack']],
         ['a dish for the diary', '/diary', ['.pick-btn', '.choice']],
         ['a dish without portions', '/diary', ['.pick-btn', '.recipes li:nth-child(2) .choice']],
         ['a dish without calories', '/diary', ['.pick-btn', '.recipes li:nth-child(3) .choice']],

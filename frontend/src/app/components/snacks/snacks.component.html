@@ -1,0 +1,55 @@
+<h3>{{ t('Snack fridge') }}</h3>
+
+@for (snack of atHome(); track snack.id) {
+<div class="snack" [class.too-much]="!fits(snack)">
+    <div class="about">
+        <strong class="name">{{ snack.name }}</strong>
+        <span>{{ snack.kcal }} {{ t('kcal') }} · {{ t('{n} pcs', { n: snack.count }) }}</span>
+        @if (!fits(snack)) { <small>{{ t('More than is left for the day') }}</small> }
+    </div>
+    <button type="button" class="plain-btn edit-snack" (click)="open(snack)">{{ t('Edit') }}</button>
+    <button type="button" class="eat-snack" [disabled]="busy()" (click)="eat(snack)"
+        [attr.aria-label]="t('Eat {name}', { name: snack.name })">{{ t('Eat') }}</button>
+</div>
+} @empty {
+@if (loaded()) { <p class="hint">{{ t('Add the snacks you have at home. Later you can pick one that fits what is left of the day.') }}</p> }
+}
+
+@if (editing(); as id) {
+<form [formGroup]="form" (ngSubmit)="save()">
+    <label for="snack-name">{{ t('Snack') }}</label>
+    <input id="snack-name" data-field="name" formControlName="name" maxlength="200" [placeholder]="t('For example: protein bar')">
+    <div class="row">
+        <div class="short">
+            <label for="snack-kcal">{{ t('kcal in one piece') }}</label>
+            <input id="snack-kcal" data-field="kcal" type="number" min="0" step="any" formControlName="kcal">
+        </div>
+        <div class="short">
+            <label for="snack-count">{{ t('How many') }}</label>
+            <input id="snack-count" data-field="count" type="number" min="0" step="1" formControlName="count">
+        </div>
+    </div>
+    <div class="row actions">
+        @if (id !== 'new') {
+        <button type="button" class="plain-btn delete-snack" [disabled]="busy()" (click)="remove(id)">{{ t('Remove') }}</button>
+        }
+        <button type="button" class="plain-btn" (click)="editing.set(null)">{{ t('Cancel') }}</button>
+        <button type="submit" class="save-btn" [disabled]="busy()">{{ t('Save') }}</button>
+    </div>
+</form>
+} @else {
+<button type="button" class="plain-btn add-snack" (click)="open(null)">{{ t('+ Add a snack') }}</button>
+
+@if (eatenUp().length) {
+<p class="hint">{{ t('Bought it again? Tap to add one.') }}</p>
+<div class="eaten-up">
+    @for (snack of eatenUp(); track snack.id) {
+    <span>
+        <button type="button" class="plain-btn again" [disabled]="busy()" (click)="addAgain(snack)">+ {{ snack.name }}</button>
+        <button type="button" class="plain-btn icon-btn forget" [disabled]="busy()" (click)="remove(snack.id)"
+            [attr.aria-label]="t('Remove {name}', { name: snack.name })"><app-icon name="close" /></button>
+    </span>
+    }
+</div>
+}
+}

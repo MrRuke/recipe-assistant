@@ -16,7 +16,8 @@ export interface UsdaFood extends FoodValues {
 export interface Food extends FoodValues {
     name: string;
     /** Where the values come from; 'own' is a correction by the household. */
-    source: 'usda' | 'ai' | 'own';
+    /** 'product' is one of the household's products, 'label' was written into the name. */
+    source: 'usda' | 'ai' | 'own' | 'product' | 'label';
     usda_name: string | null;
 }
 
@@ -30,6 +31,8 @@ export interface NutritionItem {
     grams_source: 'amount' | 'ai' | 'own' | 'missing';
     kcal: number | null;
     food: Food | null;
+    /** Set when the calories hold for this meal only. */
+    values?: FoodValues;
 }
 
 /** Calculated for the whole dish. */

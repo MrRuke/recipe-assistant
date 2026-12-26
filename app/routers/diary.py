@@ -6,7 +6,7 @@ from fastapi import APIRouter, HTTPException
 from ..database import sqlite_conn
 from ..eaters import find_eaters
 from ..food_ai import find_grams_and_foods
-from ..food_db import load_foods
+from ..food_db import load_foods, load_products
 from ..meal_reader import read_meal
 from ..nutrition import (
     MEAL_FRACTIONS,
@@ -15,6 +15,7 @@ from ..nutrition import (
     recipe_nutrition,
     split_dish,
 )
+from ..products import use_written_calories
 from ..schemas import DiaryMealInput, DiaryPortionInput, MealToRead
 from .household import find_member
 from .recipes import (
@@ -45,6 +46,7 @@ def to_entry(row: tuple, foods: dict) -> dict:
         "meal": row[2],
         "title": eaten["title"],
         "recipe_id": eaten.get("recipe_id"),
+        "snack_id": eaten.get("snack_id"),
         **nutrition,
     }
 
@@ -67,7 +69,7 @@ def meal_json(title: str, ingredients: list[dict], **source) -> str:
 
 
 def checked_meal(form: DiaryMealInput) -> str:
-    rows = [{**item.model_dump(), "amount": ""} for item in form.items]
+    rows = [{**item.model_dump(exclude_none=True), "amount": ""} for item in form.items]
     source = {} if form.recipe_id is None else {"recipe_id": form.recipe_id}
     return meal_json(form.title, rows, **source)
 
@@ -86,10 +88,12 @@ def add_entry(member_id: int, day: date, meal: str, eaten: str) -> dict:
 def read_eaten_meal(req: MealToRead):
     """Turns text or a photo into foods to check. Adds nothing to the diary."""
     try:
-        eaten = read_meal(req.text, req.photo_bytes(), req.language)
+        products = [product["name"] for product in load_products()]
+        eaten = read_meal(req.text, req.photo_bytes(), req.language, products)
         if not eaten["ingredients"]:
             return {"title": eaten["title"], "items": []}
         find_grams_and_foods(eaten)
+        use_written_calories(eaten, req.text)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Could not read the meal: {e}")
     nutrition = recipe_nutrition(eaten, load_foods())
@@ -112,6 +116,8 @@ async def get_choices(member_id: int):
     meals: dict[str, dict] = {}
     for order, row in enumerate(rows):
         eaten = json.loads(row[3])
+        if "snack_id" in eaten:
+            continue
         if "recipe_id" in eaten:
             last_eaten[eaten["recipe_id"]] = order
             continue
@@ -151,7 +157,11 @@ def to_meal_choice(row: tuple, foods: dict) -> dict:
         "meal": entry["meal"],
         "calories": entry["macros"]["calories"],
         "items": [
-            {key: item[key] for key in ("name", "grams", "grams_source")}
+            {
+                key: item[key]
+                for key in ("name", "grams", "grams_source", "values")
+                if key in item
+            }
             for item in entry["items"]
         ],
     }
@@ -241,7 +251,11 @@ async def change_meal(entry_id: int, form: DiaryMealInput):
 
 @router.delete("/entries/{entry_id}")
 async def remove_meal(entry_id: int):
-    find_entry(entry_id)
+    entry = find_entry(entry_id)
     with sqlite_conn:
         sqlite_conn.execute("DELETE FROM diary_entries WHERE id = ?", (entry_id,))
+        # A snack that was not eaten after all goes back to the fridge.
+        sqlite_conn.execute(
+            "UPDATE snacks SET count = count + 1 WHERE id = ?", (entry["snack_id"],)
+        )
     return {"status": "success"}
