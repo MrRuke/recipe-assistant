@@ -18,6 +18,12 @@ bash .claude/skills/run-app/scratch_backend.sh          # port 8000, copies app/
 
 The frontend proxy always targets port 8000. For API-only checks pass another port: `scratch_backend.sh 8765`.
 
+The copy has a login of its own: `Test` / `scratch-password`. For curl, log in once and pass the cookie:
+
+```bash
+curl -s -c "$TMPDIR/jar" -H 'Content-Type: application/json' -d '{"name":"Test","password":"scratch-password"}' localhost:8000/api/auth/login
+```
+
 If port 8000 is taken, the user may be running the real app. Ask before stopping it, and do not test writes through it.
 
 `start_all.py` and `launcher.py` use the real data. They are for the user's own use.
@@ -26,14 +32,14 @@ If port 8000 is taken, the user may be running the real app. Ask before stopping
 
 ```bash
 curl -s localhost:8000/                          # {"message":"API works"}
-curl -s localhost:8000/api/recipes/favorites
-curl -s localhost:8000/api/household/members
+curl -s -b "$TMPDIR/jar" localhost:8000/api/recipes/favorites
+curl -s -b "$TMPDIR/jar" localhost:8000/api/household/members
 ```
 
 `/generate` and `/refine` call paid Gemini. One call is enough to prove the path works; for UI work, open a saved favorite instead.
 
 ```bash
-curl -s -H 'Content-Type: application/json' -d '{"query":"chicken dinner","member_ids":[1,2],"meal":"dinner"}' localhost:8000/api/recipes/generate
+curl -s -b "$TMPDIR/jar" -H 'Content-Type: application/json' -d '{"query":"chicken dinner","member_ids":[1,2],"meal":"dinner"}' localhost:8000/api/recipes/generate
 ```
 
 ## When it fails

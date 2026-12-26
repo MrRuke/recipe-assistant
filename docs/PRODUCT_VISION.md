@@ -48,7 +48,7 @@ A recipe the household wrote is as important as one from a book. Adapting keeps 
 1. **Cookbooks later** — For now the AI writes recipes from its own knowledge. Good cookbooks may ground them again once the owner finds suitable ones.
 2. **Math owns budgets; AI owns the dish** — Daily/meal calorie targets come from deterministic formulas (height, weight, age, sex, activity, goal). Gemini writes a dish near the total; code counts it, scales it and works out the portions.
 3. **One dish, many plates** — Personalization means per-person portions of a shared recipe, not separate unrelated menus (v1).
-4. **Local and simple** — Single-user local app; no auth required for v1.
+4. **Local and simple** — One installation is one family. Each person has a login, and everyone sees everything.
 5. **Language follows the user** — Recipe text stays in the query language.
 
 ## Success metrics (v1 personalization)

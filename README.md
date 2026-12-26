@@ -8,11 +8,12 @@ Ask for a dish and get a recipe already sized for the people eating it, with cal
 - [Architecture (as-is)](docs/ARCHITECTURE.md)
 - [Product vision](docs/PRODUCT_VISION.md)
 - [Roadmap](docs/ROADMAP.md)
+- [Hosting](docs/HOSTING.md)
 - [Personalization spec](docs/PERSONALIZATION_SPEC.md)
 
 ## 🚀 Key Features
 - **Ask and portion:** Gemini writes a meal near the total the people need; the app counts it, scales it and shares it.
-- **Private:** Names and body data stay on your computer. Gemini gets the request, the number of people and one calorie total, and the words or photo of a meal you add to the diary.
+- **Private:** Names and body data are never sent to AI, and the app needs a login. Gemini gets the request, the number of people and one calorie total, and the words or photo of a meal you add to the diary.
 - **Food diary:** Write or photograph what you ate, check the foods and weights, and see the day's calories against your target.
 - **Changes:** Ask for a change ("no onion") and the calories and portions are worked out again.
 - **My recipes**: Save generated recipes, write your own, and edit any of them.
@@ -60,7 +61,15 @@ Use the unified launcher to start both the backend and frontend simultaneously:
 python start_all.py
 ```
 
-### 6. Run the Tests
+### 6. Create Your Login
+Everyone who uses the app gets a login; the command asks for a password:
+```
+python scripts/manage_users.py add NAME
+```
+
+To run it on a server, follow [docs/HOSTING.md](docs/HOSTING.md).
+
+### 7. Run the Tests
 ```
 pip install -r requirements-dev.txt
 python -m pytest

@@ -11,6 +11,7 @@ import { MealEntryComponent, toEaten } from '../../components/meal-entry/meal-en
 import { fromDay, mealNow, shiftDay, toDay } from '../../services/day';
 import { LanguageService } from '../../services/language.service';
 import { Text } from '../../services/russian';
+import { SessionService } from '../../services/session.service';
 import { ToastService } from '../../services/toast.service';
 
 const LAST_PERSON = 'diary-person';
@@ -25,6 +26,7 @@ const LAST_PERSON = 'diary-person';
 export class DiaryComponent implements OnInit {
     private diaryService = inject(DiaryService);
     private nutritionService = inject(NutritionService);
+    private session = inject(SessionService);
     private toastService = inject(ToastService);
     private language = inject(LanguageService);
 
@@ -51,8 +53,10 @@ export class DiaryComponent implements OnInit {
         this.nutritionService.getMembers().subscribe({
             next: ({ members }) => {
                 this.members.set(members);
+                const user = this.session.user()?.toLowerCase();
                 const last = Number(localStorage.getItem(LAST_PERSON));
-                const person = members.find(member => member.id === last) ?? members[0];
+                const person = members.find(member => member.id === last)
+                    ?? members.find(member => member.name.toLowerCase() === user) ?? members[0];
                 if (person) this.show(person.id, this.day());
             },
             error: (err) => this.report(err, 'Could not load the people'),

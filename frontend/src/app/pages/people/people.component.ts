@@ -3,6 +3,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NutritionService } from '../../api/nutrition.service';
 import { Member, MemberForm } from '../../api/models/nutrition.i';
+import { AccountComponent } from '../../components/account/account.component';
 import { ToastService } from '../../services/toast.service';
 import { LanguageService } from '../../services/language.service';
 import { Text } from '../../services/russian';
@@ -12,7 +13,7 @@ type BodyControls = { [K in keyof Omit<MemberForm, 'name' | 'own_daily_kcal'>]: 
 /** The people who share meals, and how much each should eat in a day. */
 @Component({
     selector: 'app-people',
-    imports: [ReactiveFormsModule],
+    imports: [AccountComponent, ReactiveFormsModule],
     templateUrl: './people.component.html',
     styleUrls: ['../../forms.css', './people.component.css'],
 })

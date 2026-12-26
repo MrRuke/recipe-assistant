@@ -11,6 +11,16 @@ RequiredText = Annotated[str, StringConstraints(strip_whitespace=True, min_lengt
 Meal = Literal["breakfast", "lunch", "dinner", "snack"]
 
 
+class LoginInput(BaseModel):
+    name: str = Field(max_length=100)
+    password: str = Field(max_length=1000)
+
+
+class PasswordInput(BaseModel):
+    current: str = Field(max_length=1000)
+    new: str = Field(min_length=10, max_length=1000)
+
+
 class GenerateRequest(BaseModel):
     query: RequiredText
     member_ids: list[int] = []

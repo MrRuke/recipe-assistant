@@ -55,6 +55,22 @@ def init_sqlite():
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         )
     """)
+    # Logins of the family. Only hashes of passwords and session tokens are kept.
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name_key TEXT NOT NULL UNIQUE,
+            name TEXT NOT NULL,
+            password_hash TEXT NOT NULL
+        )
+    """)
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS sessions (
+            token_hash TEXT PRIMARY KEY,
+            user_id INTEGER NOT NULL,
+            expires_at REAL NOT NULL
+        )
+    """)
     conn.commit()
     return conn
 

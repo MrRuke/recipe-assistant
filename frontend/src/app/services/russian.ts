@@ -8,6 +8,33 @@ export const RUSSIAN = {
     'Language': 'Язык',
     'Toggle theme': 'Сменить тему',
 
+    // Login
+    'Log in': 'Войти',
+    'Log out': 'Выйти',
+    'Password': 'Пароль',
+    'Wrong name or password': 'Неверное имя или пароль',
+    'Too many tries. Wait a minute.': 'Слишком много попыток. Подождите минуту.',
+    'Could not log in. Try again in a moment.': 'Не удалось войти. Попробуйте ещё раз чуть позже.',
+    'Could not reach the app': 'Приложение не отвечает',
+    'It may still be starting. Try again in a few seconds.': 'Возможно, оно ещё запускается. Попробуйте через несколько секунд.',
+    'Try again': 'Попробовать снова',
+    'No accounts yet': 'Учётных записей пока нет',
+    'Create one on the computer that runs the app, then try again:':
+        'Создайте первую на компьютере, где работает приложение, и попробуйте снова:',
+    'Your login': 'Ваш вход',
+    'Logged in as': 'Вы вошли как',
+    'Change the password': 'Сменить пароль',
+    'Current password': 'Текущий пароль',
+    'New password, at least 10 characters': 'Новый пароль, не короче 10 символов',
+    'New password once more': 'Новый пароль ещё раз',
+    'Use at least 10 characters': 'Нужно не меньше 10 символов',
+    'The two new passwords differ': 'Новые пароли не совпадают',
+    'The current password is wrong': 'Текущий пароль неверный',
+    'Password changed. Your other devices have to log in again.':
+        'Пароль изменён. На других устройствах нужно войти заново.',
+    'Could not change the password': 'Не удалось сменить пароль',
+    'Could not log out': 'Не удалось выйти',
+
     // Shared
     'Save': 'Сохранить',
     'Saved': 'Сохранено',
@@ -200,8 +227,8 @@ export const RUSSIAN = {
     'Could not remove the meal': 'Не удалось удалить еду',
 
     // People
-    'The app uses this to share a dish between you. These details stay on this computer: AI only learns how many people eat and the calories of the whole meal.':
-        'По этим данным приложение делит блюдо между вами. Они остаются на этом компьютере: ИИ узнаёт только число едоков и калории всего блюда.',
+    'The app uses this to share a dish between you. AI never sees these details: it only learns how many people eat and the calories of the whole meal.':
+        'Приложение использует это, чтобы разделить блюдо между вами. ИИ не видит эти данные: он знает только, сколько человек едят и калорийность всей еды.',
     '{n} kcal a day': '{n} ккал в день',
     'New person': 'Новый человек',
     'Edit person': 'Изменить данные',

@@ -210,6 +210,6 @@ pp_recipes.db
 chroma_db
 recipe_book.txt
 catalog.json
-# Local database backups (household data)
-data/*.db
-data/*.bak/
+# Everything the household enters, and its backups
+/data/*
+!/data/usda_foods.csv

@@ -1,0 +1,22 @@
+<h3>{{ t('Your login') }}</h3>
+<div class="login">
+    <p>{{ t('Logged in as') }} <strong>{{ session.user() }}</strong></p>
+    <button type="button" class="plain-btn change-password" (click)="changing.set(!changing())">{{ t('Change the password') }}</button>
+    <button type="button" class="plain-btn log-out" (click)="logOut()">{{ t('Log out') }}</button>
+</div>
+
+@if (changing()) {
+<form (submit)="$event.preventDefault(); changePassword(current.value, next.value, again.value)">
+    <input class="username" autocomplete="username" [value]="session.user()" readonly tabindex="-1" aria-hidden="true" hidden>
+    <label for="current">{{ t('Current password') }}</label>
+    <input id="current" type="password" autocomplete="current-password" #current>
+    <label for="next">{{ t('New password, at least 10 characters') }}</label>
+    <input id="next" type="password" autocomplete="new-password" #next>
+    <label for="again">{{ t('New password once more') }}</label>
+    <input id="again" type="password" autocomplete="new-password" #again>
+    <div class="row actions">
+        <button type="button" class="plain-btn" (click)="changing.set(false)">{{ t('Cancel') }}</button>
+        <button type="submit" class="save-btn" [disabled]="busy()">{{ t('Save') }}</button>
+    </div>
+</form>
+}

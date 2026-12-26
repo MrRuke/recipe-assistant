@@ -1,0 +1,23 @@
+.panel {
+    max-width: 440px;
+    margin: 0 auto;
+}
+
+button {
+    width: 100%;
+    margin-top: 16px;
+}
+
+input {
+    margin-bottom: 16px;
+}
+
+code {
+    display: block;
+    margin-top: 12px;
+}
+
+.problem {
+    color: var(--warning);
+    font-weight: 600;
+}

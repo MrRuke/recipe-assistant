@@ -1,0 +1,17 @@
+# Adds Caddy, which gets and renews the certificate for DOMAIN by itself.
+# Only for a server where nothing else uses ports 80 and 443.
+services:
+  caddy:
+    image: caddy:2-alpine
+    command: ["caddy", "reverse-proxy", "--from", "${DOMAIN:?Set DOMAIN in .env}", "--to", "frontend:80"]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+    depends_on:
+      - frontend
+    restart: always
+
+volumes:
+  caddy_data:

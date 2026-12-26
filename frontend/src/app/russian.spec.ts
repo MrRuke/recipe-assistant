@@ -12,7 +12,7 @@ import { makeDay, makeEntry, makeFavorite, makeMember, makeNutrition } from './t
 describe('Russian interface', () => {
     afterEach(() => localStorage.clear());
 
-    const data = /Culina|USDA|EN|RU|Fish, salmon, Atlantic, farmed, raw|2 cloves|Anna|Salmon soup/g;
+    const data = /Culina|USDA|EN|RU|Fish, salmon, Atlantic, farmed, raw|2 cloves|Anna|Salmon soup|manage_users\.py add/g;
 
     const portions = {
         portions: [{
@@ -32,7 +32,7 @@ describe('Russian interface', () => {
         return makeFavorite({ recipe_data: recipe, nutrition });
     }
 
-    async function open(url: string, clicks: string[] = [], counted = true): Promise<string[]> {
+    async function open(url: string, clicks: string[] = [], counted = true, refused = ''): Promise<string[]> {
         TestBed.configureTestingModule({
             providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
         });
@@ -42,6 +42,9 @@ describe('Russian interface', () => {
         const page: HTMLElement = fixture.nativeElement;
         const answer = async () => {
             await new Promise(done => setTimeout(done));
+            http.match('/api/auth/me').forEach(r => refused
+                ? r.flush({ detail: refused }, { status: 401, statusText: 'Unauthorized' })
+                : r.flush({ name: 'Anna' }));
             http.match('/api/recipes/favorites').forEach(r => r.flush({ favorites: [favorite()] }));
             http.match('/api/recipes/generate').forEach(r => r.flush({
                 recipe_data: favorite().recipe_data, nutrition: counted ? favorite().nutrition : null, portions: counted ? portions : null,
@@ -59,6 +62,7 @@ describe('Russian interface', () => {
             await fixture.whenStable();
         };
         await TestBed.inject(Router).navigateByUrl(url);
+        await answer();
         await answer();
         await answer(); // the diary asks for its day only after the people
         for (const selector of clicks) {
@@ -83,6 +87,7 @@ describe('Russian interface', () => {
         ['people', '/people', []],
         ['new person', '/people', ['.add-person']],
         ['person with own number', '/people', ['.edit-person']],
+        ['changing the password', '/people', ['.change-password']],
         ['diary', '/diary', []],
         ['diary entry', '/diary', ['.edit-entry', '.change-food']],
         ['new recipe with portions', '/', ['.idea', '.search-box button']],
@@ -91,6 +96,12 @@ describe('Russian interface', () => {
     for (const [name, url, clicks] of screens) {
         it(`translates: ${name}`, async () => {
             expect(await open(url, clicks)).toEqual([]);
+        });
+    }
+
+    for (const reason of ['Log in first', 'No accounts yet']) {
+        it(`translates: ${reason}`, async () => {
+            expect(await open('/', [], true, reason)).toEqual([]);
         });
     }
 

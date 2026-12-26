@@ -1,6 +1,6 @@
 <div class="panel">
     <h2>{{ t('People') }}</h2>
-    <p class="hint">{{ t('The app uses this to share a dish between you. These details stay on this computer: AI only learns how many people eat and the calories of the whole meal.') }}</p>
+    <p class="hint">{{ t('The app uses this to share a dish between you. AI never sees these details: it only learns how many people eat and the calories of the whole meal.') }}</p>
 
     @for (member of members(); track member.id) {
     <div class="person">
@@ -69,4 +69,6 @@
     } @else {
     <button type="button" class="add-person" (click)="edit(null)">{{ t('Add a person') }}</button>
     }
+
+    <app-account />
 </div>

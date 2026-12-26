@@ -1,4 +1,3 @@
-import os
 import threading
 import time
 
@@ -6,9 +5,8 @@ import uvicorn
 
 
 def run_server():
-    # The app has no login, so only this computer may reach it. Docker sets APP_HOST.
-    host = os.environ.get("APP_HOST", "127.0.0.1")
-    uvicorn.run("app.main:app", host=host, port=8000, log_level="error")
+    # For one's own computer only. A server runs the app through Docker, see docs/HOSTING.md.
+    uvicorn.run("app.main:app", host="127.0.0.1", port=8000, log_level="error")
 
 
 if __name__ == "__main__":

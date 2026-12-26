@@ -23,9 +23,13 @@ config.SQLITE_DB_PATH = os.path.join(_tmp.name, "pp_recipes.db")
 def api():
     from fastapi.testclient import TestClient
 
+    from app.accounts import current_user
     from app.database import sqlite_conn
     from app.main import app
 
     sqlite_conn.execute("DELETE FROM saved_recipes")
     sqlite_conn.commit()
-    return TestClient(app)
+    # Logging in has its own tests in test_auth.py.
+    app.dependency_overrides[current_user] = lambda: "Tester"
+    yield TestClient(app)
+    app.dependency_overrides.clear()

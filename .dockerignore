@@ -1,5 +1,6 @@
-.venv/
-frontend/
-.git/
-.ruff_cache/
-__pycache__/
+# Only code goes into the image. Never data/ (recipes, body data) or .env (the Gemini key).
+*
+!app/
+!scripts/
+!requirements.txt
+**/__pycache__/

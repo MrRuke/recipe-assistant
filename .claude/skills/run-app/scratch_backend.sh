@@ -17,5 +17,7 @@ DIR="$(mktemp -d)"
 trap 'rm -rf "$DIR"' EXIT
 cp -r "$ROOT/app" "$ROOT/data" "$DIR/"
 cd "$DIR"
+# The copy gets a login of its own: Test / scratch-password
+"$PY" -c "from app import accounts as a; 'Test' in a.list_users() or a.add_user('Test', 'scratch-password')"
 echo "Scratch copy: $DIR (port $PORT). Code edits need a restart."
 "$PY" -m uvicorn app.main:app --port "$PORT" --env-file "$ROOT/.env"

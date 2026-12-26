@@ -1,0 +1,19 @@
+.login {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.login p {
+    flex: 1 1 200px;
+}
+
+form {
+    max-width: 440px;
+    margin-top: 20px;
+}
+
+form input {
+    margin-bottom: 14px;
+}

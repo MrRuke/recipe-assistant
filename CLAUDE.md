@@ -1,6 +1,6 @@
 # AI Recipe Assistant
 
-Local app for a two-person household (the owner and their wife). It should:
+App for a two-person household (the owner and their wife). It should:
 
 1. Write a healthy recipe on request, sized for the people eating. (Cookbooks were removed on 2026-12-26; the owner is looking for better ones.)
 2. Say how much of a shared dish **each person** eats, and the calories in that portion.
@@ -17,6 +17,7 @@ All five work today. Adapting scales the whole dish; it does not change its bala
 | How the code works now, known defects | `docs/ARCHITECTURE.md` |
 | What the product should become | `docs/PRODUCT_VISION.md` |
 | What to build next, open decisions | `docs/ROADMAP.md` |
+| How it runs on the owner's server | `docs/HOSTING.md` |
 | Agreed designs, with the reasons | `docs/superpowers/specs/` |
 
 Project skills: `run-app`, `change-recipe-schema`.
@@ -43,6 +44,7 @@ Backend tests use temporary databases and never call Gemini. `tests/conftest.py`
 - **Compute calories and portions in code, not in the prompt.** Gemini's macros are guesses and can contradict its own ingredient list.
 - **Corrections by the household always win.** AI may add foods and grams that are unknown, never replace existing ones.
 - **Never send people's names or body data to Gemini.** It may know the number of people and one calorie total for the meal, and gets the words or photo of a meal for the diary, without saying whose it is.
+- **Every `/api` route needs a login, except logging in.** `app/main.py` adds this to each router. One installation is one family: every login sees everything.
 - **The GitHub repo is public.** Never commit `.env`, databases, body measurements or cookbook PDFs.
 - `/generate`, `/refine`, `/parse`, `/favorites/{id}/nutrition` and `/api/diary/read` call the paid Gemini API. Use them sparingly in testing.
 - Recipes answer in the language of the query. UI text is written in English as `t('...')`, with its Russian in `frontend/src/app/services/russian.ts`; a missing translation does not compile.

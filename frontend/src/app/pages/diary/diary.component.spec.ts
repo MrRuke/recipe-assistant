@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { DiaryDay } from '../../api/models/diary.i';
 import { Member } from '../../api/models/nutrition.i';
+import { SessionService } from '../../services/session.service';
 import { ToastService } from '../../services/toast.service';
 import { makeDay, makeEntry, makeMember } from '../../testing';
 import { DiaryComponent } from './diary.component';
@@ -25,11 +26,12 @@ describe('DiaryComponent', () => {
         localStorage.clear();
     });
 
-    async function open(members: Member[] = people): Promise<void> {
+    async function open(members: Member[] = people, user = ''): Promise<void> {
         TestBed.configureTestingModule({
             providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
         });
         http = TestBed.inject(HttpTestingController);
+        TestBed.inject(SessionService).user.set(user || null);
         toasts = [];
         TestBed.inject(ToastService).getToast$().subscribe(toast => toasts.push(toast.msg));
         fixture = TestBed.createComponent(DiaryComponent);
@@ -79,6 +81,11 @@ describe('DiaryComponent', () => {
         fixture.destroy();
         TestBed.resetTestingModule();
         await open();
+        await answer('/api/diary/2/2026-12-26');
+    });
+
+    it('opens on the person who logged in', async () => {
+        await open(people, 'boris');
         await answer('/api/diary/2/2026-12-26');
     });
 

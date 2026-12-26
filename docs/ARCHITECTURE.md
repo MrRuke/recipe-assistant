@@ -10,7 +10,7 @@ Local, single-user **AI Recipe Assistant**: Gemini writes a recipe for the peopl
 | Backend | Python, FastAPI, Uvicorn, Pydantic |
 | LLM | Google Gemini (`gemini-2.5-flash`) via `google-genai` |
 | Relational DB | SQLite (`data/pp_recipes.db`) |
-| Ops | `docker-compose.yml`, `start_all.py`, `launcher.py` |
+| Ops | `docker-compose.yml`, `docker-compose.https.yml`, `start_all.py`, `launcher.py`; see [HOSTING.md](HOSTING.md) |
 
 There is no auth, ORM, or multi-tenant isolation. Behaviour below was last checked by running the app on 2026-12-26 (Python 3.14, Node 24).
 
@@ -53,6 +53,7 @@ See the [design](superpowers/specs/2026-12-26-ask-and-portion-design.md).
 | [`app/food_db.py`](../app/food_db.py) | USDA list, search, and the household's food list |
 | [`app/food_ai.py`](../app/food_ai.py) | Gemini: amounts to grams, ingredient names to USDA entries |
 | [`app/routers/foods.py`](../app/routers/foods.py) | Food search and corrections |
+| [`app/accounts.py`](../app/accounts.py), [`app/routers/auth.py`](../app/routers/auth.py) | Logins and sessions; `main.py` puts `current_user` in front of every other router |
 | [`app/meal_reader.py`](../app/meal_reader.py) | Gemini: a described or photographed meal to foods and grams |
 | [`app/routers/diary.py`](../app/routers/diary.py) | What each person ate, per day |
 | [`app/routers/household.py`](../app/routers/household.py) | People and their daily targets |
@@ -68,6 +69,7 @@ See the [design](superpowers/specs/2026-12-26-ask-and-portion-design.md).
 | [`pages/generator/`](../frontend/src/app/pages/generator/) | Ask, change and save a recipe, with portions |
 | [`pages/favorites/`](../frontend/src/app/pages/favorites/) | "My recipes": list / detail / delete, links to the form |
 | [`pages/recipe-form/`](../frontend/src/app/pages/recipe-form/) | Write a recipe, or edit any saved one |
+| [`services/session.service.ts`](../frontend/src/app/services/session.service.ts), [`components/login/`](../frontend/src/app/components/login/), [`components/account/`](../frontend/src/app/components/account/) | Logging in and out. A request refused with 401 waits for the login and is then sent again |
 | [`pages/diary/`](../frontend/src/app/pages/diary/), [`components/meal-entry/`](../frontend/src/app/components/meal-entry/) | A person's day and week; read a meal from words or a photo and check it |
 | [`components/food-picker/`](../frontend/src/app/components/food-picker/) | Replace a food's values, from USDA or the package |
 | [`services/photo.service.ts`](../frontend/src/app/services/photo.service.ts) | Shrinks a photo and drops its location before it is sent |
@@ -85,6 +87,8 @@ See the [design](superpowers/specs/2026-12-26-ask-and-portion-design.md).
 
 | Path | Responsibility |
 |------|----------------|
+| [`scripts/manage_users.py`](../scripts/manage_users.py) | Create logins, reset passwords |
+| [`scripts/backup.py`](../scripts/backup.py) | Copy the database to `data/backups/`, keep 14 |
 | [`scripts/build_usda_foods.py`](../scripts/build_usda_foods.py) | USDA download → `data/usda_foods.csv`; only needed to renew it |
 
 ## API surface (mounted)
@@ -128,6 +132,7 @@ saved_recipes (
 - `foods`: values per 100 g, one row per ingredient name (lower-cased). `source` is `usda` (matched by AI), `ai` (AI estimate, no match found) or `own` (corrected by the household). Only a correction may replace an existing row.
 - `household_members`: people, with either body data or `own_daily_kcal`. Never sent to Gemini.
 
+- `users`, `sessions`: logins of the one family. Only hashes of passwords and session tokens. Every login sees and changes everything ([design](superpowers/specs/2026-12-26-family-login-design.md)).
 - `diary_entries`: one row per meal, with `member_id`, `day` (local date), `meal` and `meal_json`. The JSON has the same shape as a recipe (`title`, `ingredients` with grams), so `recipe_nutrition` counts it on every read. Deleted together with the person.
 
 Ingredients in `recipe_json` gain `grams` and `grams_source` once calculated. Totals are not stored: `recipe_nutrition` works them out on every read, so a corrected food updates every recipe. See the [design](superpowers/specs/2026-12-26-portions-design.md).
@@ -180,13 +185,13 @@ Notes:
 | `/save`, `DELETE /favorites/{id}` | OK |
 | Calorie calculation with live Gemini, all 8 saved recipes | OK, about 2-10 s each; 36 of 39 foods matched to USDA |
 | `/api/diary/read` with live Gemini | OK, 3-7 s for typed meals. For photos only a drawn picture was tried, no real food photo |
-| `pytest` | 135 pass, about 20 s |
+| `pytest` | 162 pass, about 20 s |
 | `ruff check` | Clean |
 | `ng build` | OK |
-| `ng test` | 111 pass |
+| `ng test` | 128 pass |
 | `ng lint` | Clean |
-| `start_all.py` | OK; the backend listens on this computer only. `launcher.py` reads `APP_HOST`, which the Dockerfile sets to `0.0.0.0` |
-| Docker | Not checked (the daemon was not running). It publishes ports 80 and 8000 to the network, and the app has no login |
+| `start_all.py` | OK; the backend listens on this computer only |
+| Docker | The compose files are valid, but the images were never built or run here (the daemon was not running) |
 
 ## Known defects
 
@@ -203,7 +208,7 @@ Notes:
 
 **Fragile**
 
-8. There is no login. Anyone who can open the app can read and change every diary, so add login and HTTPS before hosting it.
+8. Five wrong passwords block that name for a minute, also for its owner. Someone who knows the name can keep it blocked; devices that are already logged in are not affected.
 9. One SQLite connection is shared by all threads and opened at import time. It has no statement cache, because threads sharing a cached query mixed up each other's rows. `tests/conftest.py` redirects the path first.
 
 ## Related docs

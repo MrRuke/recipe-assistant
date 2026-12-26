@@ -1,0 +1,26 @@
+<div class="panel">
+    @switch (session.state()) {
+    @case ('unreachable') {
+    <h2>{{ t('Could not reach the app') }}</h2>
+    <p>{{ t('It may still be starting. Try again in a few seconds.') }}</p>
+    <button type="button" (click)="session.check()">{{ t('Try again') }}</button>
+    }
+    @case ('no-accounts') {
+    <h2>{{ t('No accounts yet') }}</h2>
+    <p>{{ t('Create one on the computer that runs the app, then try again:') }}</p>
+    <code>manage_users.py add</code>
+    <button type="button" (click)="session.check()">{{ t('Try again') }}</button>
+    }
+    @case ('out') {
+    <h2>{{ t('Log in') }}</h2>
+    <form (submit)="$event.preventDefault(); logIn(name.value, password.value)">
+        <label for="login-name">{{ t('Name') }}</label>
+        <input id="login-name" autocomplete="username" autocapitalize="none" #name [value]="session.user() ?? ''">
+        <label for="login-password">{{ t('Password') }}</label>
+        <input id="login-password" type="password" autocomplete="current-password" #password>
+        <p class="problem" role="alert">{{ problem() ? t(problem()!) : '' }}</p>
+        <button type="submit" [disabled]="busy()">{{ t('Log in') }}</button>
+    </form>
+    }
+    }
+</div>

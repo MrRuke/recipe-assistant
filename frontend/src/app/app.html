@@ -6,6 +6,7 @@
                 <path class="bowl" d="M3 13h26a13 13 0 0 1-8 13.5h-10a13 13 0 0 1-8-13.5z" />
             </svg>Culina</a></h1>
 
+        @if (session.state() === 'in') {
         <nav class="nav-tabs">
             <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="nav-btn">
                 <app-icon name="pot" />{{ t('Create recipe') }}</a>
@@ -16,6 +17,7 @@
             <a routerLink="/people" routerLinkActive="active" class="nav-btn">
                 <app-icon name="people" />{{ t('People') }}</a>
         </nav>
+        }
 
         <div class="header-controls">
             <select class="lang-selector" #language [attr.aria-label]="t('Language')"
@@ -29,9 +31,14 @@
         </div>
     </header>
 
-    <main>
+    @if (session.state() !== 'in') {
+    <app-login />
+    }
+    @if (session.user()) {
+    <main [hidden]="session.state() !== 'in'">
         <router-outlet></router-outlet>
     </main>
+    }
 </div>
 
 <app-toast></app-toast>

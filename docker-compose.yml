@@ -1,22 +1,29 @@
-version: '3.8'
-
+# How to put this on a server: docs/HOSTING.md
 services:
   backend:
-    build: ./ 
-    ports:
-      - "8000:8000"
+    build: .
+    # No ports: only the frontend container may talk to it.
     volumes:
       - ./data:/app/data
     env_file:
       - .env
     environment:
-      - PYTHONPATH=/app
+      COOKIE_SECURE: "1"
     restart: always
 
   frontend:
     build: ./frontend
+    # Reachable from the server itself only. HTTPS goes in front of it.
     ports:
-      - "80:80"
+      - "127.0.0.1:${APP_PORT:-8080}:80"
     depends_on:
       - backend
+    restart: always
+
+  backup:
+    build: .
+    command: ["python", "scripts/backup.py", "--daily"]
+    init: true
+    volumes:
+      - ./data:/app/data
     restart: always

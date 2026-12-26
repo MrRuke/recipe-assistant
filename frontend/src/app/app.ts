@@ -1,12 +1,14 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { IconComponent } from './components/icon/icon.component';
+import { LoginComponent } from './components/login/login.component';
 import { ToastComponent } from './components/toast.component/toast.component';
 import { LanguageService } from './services/language.service';
+import { SessionService } from './services/session.service';
 
 @Component({
     selector: 'app-root',
-    imports: [RouterModule, IconComponent, ToastComponent],
+    imports: [RouterModule, IconComponent, LoginComponent, ToastComponent],
     templateUrl: './app.html',
     styleUrl: './app.css'
 })
@@ -14,9 +16,11 @@ export class App implements OnInit {
     private language = inject(LanguageService);
     protected t = this.language.t;
     protected lang = this.language.language;
+    protected session = inject(SessionService);
     protected isDark = signal(false);
 
     ngOnInit() {
+        this.session.check();
         const savedTheme = localStorage.getItem('theme');
         if (savedTheme === 'dark') {
             this.setTheme(true);
