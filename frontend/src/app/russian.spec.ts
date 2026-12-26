@@ -18,8 +18,8 @@ describe('Russian interface', () => {
         const nutrition = makeNutrition();
         nutrition.items.forEach(item => item.name = 'Еда');
         const recipe = {
-            ...makeFavorite().recipe_data, title: 'Суп', description: 'Суп', source: 'own' as const, servings: 2,
-            ingredients: [{ name: 'Еда', amount: '1' }], steps: ['Шаг'], substitutions: ['Нет'], notes: 'Нет',
+            ...makeFavorite().recipe_data, title: 'Суп', description: 'Суп', source: 'own' as const, adapted: 'dinner' as const, servings: 2,
+            ingredients: [{ name: 'Еда', amount: '1' }], steps: ['Добавить 5 г'], substitutions: ['Нет'], notes: 'Нет',
         };
         return makeFavorite({ recipe_data: recipe, nutrition });
     }
@@ -44,6 +44,9 @@ describe('Russian interface', () => {
                 }],
                 leftover: { percent: 50, calories: 424, grams: 300 },
             }));
+            http.match(r => r.url.endsWith('/adapted')).forEach(r => r.flush({
+                factor: 3, target_kcal: 700, calories: 700, ingredients: [{ name: 'Еда', before: '1 г', after: '3 г' }],
+            }));
             await fixture.whenStable();
         };
         await TestBed.inject(Router).navigateByUrl(url);
@@ -64,7 +67,7 @@ describe('Russian interface', () => {
         ['create', '/', []],
         ['my recipes', '/favorites', []],
         ['delete question', '/favorites', ['.delete-btn']],
-        ['recipe with portions', '/favorites', ['.view-btn', '.change-food']],
+        ['recipe with portions', '/favorites', ['.view-btn', '.change-food', '.adapt-btn']],
         ['new recipe', '/recipes/new', []],
         ['edit recipe', '/recipes/7/edit', []],
         ['people', '/people', []],

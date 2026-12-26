@@ -84,13 +84,7 @@ A recipe the household wrote is as important as one from a book. Adapting keeps 
 
 ## Relationship to current product
 
-| Exists today | Vision adds |
-|--------------|-------------|
-| Free-text recipe generate/refine | Member selection + meal type |
-| Whole-recipe macros | Per-person portions + macros |
-| Favorites of full recipes | Favorites that can include portion snapshots |
-| Catalog of cookbook titles | Still useful as query shortcuts |
-| Hand-written recipes, and editing any saved one | Adapting any saved recipe |
+The core of this vision is built: own recipes, people with daily targets, calculated calories, portions, and adapting a saved recipe. What comes next is in the [roadmap](ROADMAP.md).
 
 ## Related docs
 

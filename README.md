@@ -2,7 +2,7 @@
 
 An intelligent culinary assistant that learns from your personal PDF cookbooks using Retrieval-Augmented Generation (RAG). Instead of relying on generic AI knowledge, this system provides accurate recipes directly from your own sources.
 
-**Next direction:** adapting saved recipes to different people and calories — see [docs/](docs/).
+**Next direction:** shopping lists and meal plans — see [docs/](docs/).
 
 ## Documentation
 - [Architecture (as-is)](docs/ARCHITECTURE.md)
@@ -17,6 +17,7 @@ An intelligent culinary assistant that learns from your personal PDF cookbooks u
 - **Interactive UI:** Allows users to ask for modifications (e.g., "make it vegan" or "double the protein") while keeping the original context.
 - **Digital Cookbook Catalog:** Automatically extracts a clickable catalog of recipes from the books' tables of contents.
 - **My recipes**: Save generated recipes, write your own, and edit any of them.
+- **Adapting**: A saved recipe's amounts can be scaled to the people eating; the original is kept.
 - **Portions**: Calories are calculated from the ingredients using USDA data, and the dish is shared between the people eating.
 
 ## 🛠 Tech Stack

@@ -225,3 +225,8 @@ ol {
 .notes {
   white-space: pre-line;
 }
+
+.old-amounts {
+  margin-bottom: 12px;
+  color: var(--accent-amber);
+}

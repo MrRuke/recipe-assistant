@@ -13,7 +13,13 @@ from ..config import CATALOG_PATH
 from ..database import sqlite_conn
 from ..food_ai import fill_grams, find_grams_and_foods
 from ..food_db import load_foods
-from ..nutrition import meal_target, recipe_nutrition, scale_macros, split_dish
+from ..nutrition import (
+    adapt_recipe,
+    meal_target,
+    recipe_nutrition,
+    scale_macros,
+    split_dish,
+)
 from ..recipe_edits import apply_edit, new_own_recipe
 from ..schemas import (
     GenerateRequest,
@@ -89,14 +95,18 @@ def store_recipe(recipe_id: int, recipe: dict) -> dict:
     return find_favorite(recipe_id)
 
 
-@router.post("/own")
-async def create_own_recipe(form: RecipeInput):
+def add_recipe(original_query: str, recipe: dict) -> dict:
     with sqlite_conn:
         cursor = sqlite_conn.execute(
             "INSERT INTO saved_recipes (original_query, recipe_json) VALUES (?, ?)",
-            ("", json.dumps(new_own_recipe(form), ensure_ascii=False)),
+            (original_query, json.dumps(recipe, ensure_ascii=False)),
         )
     return find_favorite(cursor.lastrowid)  # type: ignore
+
+
+@router.post("/own")
+async def create_own_recipe(form: RecipeInput):
+    return add_recipe("", new_own_recipe(form))
 
 
 @router.put("/favorites/{recipe_id}")
@@ -129,18 +139,67 @@ async def correct_grams(recipe_id: int, correction: GramsInput):
     return store_recipe(recipe_id, recipe)
 
 
+MemberIds = Annotated[list[int], Query(min_length=1)]
+
+
+def counted_macros(favorite: dict) -> dict:
+    nutrition = favorite["nutrition"]
+    if not nutrition or not nutrition["macros"]["calories"]:
+        raise HTTPException(status_code=409, detail="Calculate the calories first")
+    return nutrition["macros"]
+
+
+def find_eaters(member_ids: list[int]) -> list[dict]:
+    return [find_member(member_id) for member_id in dict.fromkeys(member_ids)]
+
+
+def adapt_favorite(favorite: dict, member_ids: list[int], meal: str) -> dict:
+    """The adapted recipe with the numbers behind it; nothing is stored."""
+    calories = counted_macros(favorite)["calories"]
+    members = find_eaters(member_ids)
+    target = sum(meal_target(member["daily_kcal"], meal) for member in members)
+    recipe = adapt_recipe(favorite["recipe_data"], target / calories)
+    return {
+        "factor": target / calories,
+        "target_kcal": target,
+        "recipe": {**recipe, "adapted": meal, "servings": len(members)},
+    }
+
+
+@router.get("/favorites/{recipe_id}/adapted")
+async def preview_adapted(recipe_id: int, member_ids: MemberIds, meal: Meal):
+    favorite = find_favorite(recipe_id)
+    adapted = adapt_favorite(favorite, member_ids, meal)
+    nutrition = recipe_nutrition(adapted["recipe"], load_foods())
+    return {
+        "factor": round(adapted["factor"], 2),
+        "target_kcal": adapted["target_kcal"],
+        "calories": nutrition["macros"]["calories"],  # type: ignore
+        "ingredients": [
+            {"name": old["name"], "before": old["amount"], "after": new["amount"]}
+            for old, new in zip(
+                favorite["recipe_data"]["ingredients"], adapted["recipe"]["ingredients"]
+            )
+        ],
+    }
+
+
+@router.post("/favorites/{recipe_id}/adapted")
+async def save_adapted(recipe_id: int, member_ids: MemberIds, meal: Meal):
+    favorite = find_favorite(recipe_id)
+    adapted = adapt_favorite(favorite, member_ids, meal)
+    return add_recipe(favorite["original_query"], adapted["recipe"])
+
+
 @router.get("/favorites/{recipe_id}/portions")
 async def get_portions(
     recipe_id: int,
-    member_ids: Annotated[list[int], Query(min_length=1)],
+    member_ids: MemberIds,
     meal: Meal,
     cooked_weight_g: Annotated[float | None, Query(gt=0, le=50_000)] = None,
 ):
-    nutrition = find_favorite(recipe_id)["nutrition"]
-    if not nutrition or not nutrition["macros"]["calories"]:
-        raise HTTPException(status_code=409, detail="Calculate the calories first")
-    macros = nutrition["macros"]
-    members = [find_member(member_id) for member_id in dict.fromkeys(member_ids)]
+    macros = counted_macros(find_favorite(recipe_id))
+    members = find_eaters(member_ids)
     targets = [meal_target(member["daily_kcal"], meal) for member in members]
     shares, leftover = split_dish(macros["calories"], targets)
 
@@ -164,7 +223,7 @@ async def get_portions(
             "calories": round(macros["calories"] * leftover),
             "grams": grams(leftover),
         }
-        if leftover
+        if round(leftover * 100)  # rounded grams can leave a few kcal
         else None,
     }
 

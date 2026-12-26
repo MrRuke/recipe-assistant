@@ -2,7 +2,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Member, Portion, Portions } from '../../api/models/nutrition.i';
+import { SavedRecipe } from '../../api/models/all.i';
+import { AdaptedPreview, Member, Portion, Portions } from '../../api/models/nutrition.i';
 import { makeFavorite, makeMember } from '../../testing';
 import { PortionsComponent } from './portions.component';
 
@@ -96,6 +97,70 @@ describe('PortionsComponent', () => {
         await fixture.whenStable();
         expect(page.querySelector('.portion')).toBeNull();
         expect(asked()).toBeUndefined();
+    });
+
+    const small: Portions = { portions: [portion('Anna', 40, 340), portion('Boris', 60, 507)], leftover: null };
+    const preview: AdaptedPreview = {
+        factor: 1.65, target_kcal: 1400, calories: 1398,
+        ingredients: [
+            { name: 'Salmon', before: '400 g', after: '660 g' },
+            { name: 'Salt', before: 'to taste', after: 'to taste' },
+        ],
+    };
+    const adaptedUrl = '/api/recipes/favorites/7/adapted?member_ids=1&member_ids=2&meal=dinner';
+
+    async function openPreview(changes: Partial<AdaptedPreview> = {}): Promise<void> {
+        await show(people);
+        await answer(small);
+        page.querySelector<HTMLElement>('.adapt-btn')!.click();
+        http.expectOne({ method: 'GET', url: adaptedUrl }).flush({ ...preview, ...changes });
+        await fixture.whenStable();
+    }
+
+    it('previews the new amounts', async () => {
+        await openPreview();
+        const text = page.querySelector('.adapted')?.textContent;
+        expect(text).toContain('847 kcal');
+        expect(text).toContain('1398 kcal');
+        expect(page.querySelector('.new-amount')?.textContent).toContain('660 g');
+        expect(page.querySelector('.new-amount')?.textContent).toContain('400 g');
+        expect(page.querySelector('.time-warning')).toBeNull();
+    });
+
+    it('warns when the dish changes a lot', async () => {
+        await openPreview({ factor: 2.4 });
+        expect(page.querySelector('.time-warning')).not.toBeNull();
+    });
+
+    it('saves the adapted recipe once', async () => {
+        await openPreview();
+        const saved: SavedRecipe[] = [];
+        fixture.componentInstance.adapted.subscribe(recipe => saved.push(recipe));
+        page.querySelector<HTMLElement>('.save-btn')!.click();
+        page.querySelector<HTMLElement>('.save-btn')!.click();
+        http.expectOne({ method: 'POST', url: adaptedUrl }).flush(makeFavorite({ id: 8 }));
+        expect(saved.map(recipe => recipe.id)).toEqual([8]);
+    });
+
+    it('drops the preview when the meal changes', async () => {
+        await openPreview();
+        const meal = page.querySelector<HTMLSelectElement>('.meal')!;
+        meal.value = 'lunch';
+        meal.dispatchEvent(new Event('change'));
+        await fixture.whenStable();
+        expect(page.querySelector('.adapted')).toBeNull();
+    });
+
+    it('does not offer adapting when the dish already fits', async () => {
+        await show(people);
+        await answer({ portions: [portion('Anna', 50, 699), portion('Boris', 50, 699)], leftover: null });
+        expect(page.querySelector('.adapt-btn')).toBeNull();
+    });
+
+    it('offers adapting when food is left over', async () => {
+        await show(people);
+        await answer({ portions: [portion('Anna', 50, 700)], leftover: { percent: 50, calories: 700, grams: null } });
+        expect(page.querySelector('.adapt-btn')).not.toBeNull();
     });
 
     it('recalculates when the recipe\'s calories change', async () => {

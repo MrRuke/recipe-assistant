@@ -1,4 +1,4 @@
-import { Nutrition } from './nutrition.i';
+import { Meal, Nutrition } from './nutrition.i';
 
 export interface Macros {
     calories: number;
@@ -24,6 +24,8 @@ export interface Recipe {
     /** 'own' for recipes the household wrote; absent for AI recipes. */
     source?: 'own';
     servings?: number | null;
+    /** The meal whose targets set the amounts; absent when the recipe was not adapted. */
+    adapted?: Meal;
     notes?: string;
 }
 

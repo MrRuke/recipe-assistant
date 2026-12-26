@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { SavedRecipe } from './models/all.i';
-import { Food, FoodCorrection, Meal, Member, MemberForm, Portions, UsdaFood } from './models/nutrition.i';
+import { AdaptedPreview, Food, FoodCorrection, Meal, Member, MemberForm, Portions, UsdaFood } from './models/nutrition.i';
 
 @Injectable({ providedIn: 'root' })
 export class NutritionService {
@@ -21,6 +21,16 @@ export class NutritionService {
     getPortions(recipeId: number, memberIds: number[], meal: Meal, cookedWeight: number | null): Observable<Portions> {
         const params = { member_ids: memberIds, meal, ...(cookedWeight ? { cooked_weight_g: cookedWeight } : {}) };
         return this.http.get<Portions>(`${this.recipes}/${recipeId}/portions`, { params });
+    }
+
+    previewAdapted(recipeId: number, memberIds: number[], meal: Meal): Observable<AdaptedPreview> {
+        const params = { member_ids: memberIds, meal };
+        return this.http.get<AdaptedPreview>(`${this.recipes}/${recipeId}/adapted`, { params });
+    }
+
+    saveAdapted(recipeId: number, memberIds: number[], meal: Meal): Observable<SavedRecipe> {
+        const params = { member_ids: memberIds, meal };
+        return this.http.post<SavedRecipe>(`${this.recipes}/${recipeId}/adapted`, {}, { params });
     }
 
     searchFoods(q: string): Observable<{ foods: UsdaFood[] }> {

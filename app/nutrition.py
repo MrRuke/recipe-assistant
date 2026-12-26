@@ -22,6 +22,11 @@ MEAL_FRACTIONS = {"breakfast": 0.25, "lunch": 0.30, "dinner": 0.35, "snack": 0.1
 _GRAMS = re.compile(
     r"^\s*(\d+(?:[.,]\d+)?)\s*(кг|kg|гр|г|g)(?![^\W\d_])", re.IGNORECASE
 )
+# "2 cloves", "1/2 tsp", and what adapting writes: "2.6 cloves (13 g)".
+_COUNTED = re.compile(
+    r"^\s*(\d+/[1-9]\d*|\d+(?:[.,]\d+)?)\s*([^\d\s(][^\d(]*?)\s*(?:\([\d.]+ [гg]\))?\s*$"
+)
+_CYRILLIC = re.compile(r"[а-яё]", re.IGNORECASE)
 
 
 def parse_grams(amount: str) -> float | None:
@@ -100,3 +105,33 @@ def split_dish(dish_kcal: float, targets: list[int]) -> tuple[list[float], float
     # When the dish is smaller than the targets, the targets only set the proportions.
     whole = max(dish_kcal, sum(targets))
     return [target / whole for target in targets], (whole - sum(targets)) / whole
+
+
+def adapt_recipe(recipe: dict, factor: float) -> dict:
+    """The recipe with every calculated ingredient multiplied by the factor."""
+    unit = "г" if _CYRILLIC.search(recipe["title"]) else "g"
+    rows = [_adapt_row(row, factor, unit) for row in recipe["ingredients"]]
+    # The recipe's own macros were an estimate for the old amounts.
+    return {**recipe, "ingredients": rows, "macros": None}
+
+
+def _adapt_row(row: dict, factor: float, unit: str) -> dict:
+    if not row.get("grams"):
+        return row  # to taste, or no amount given
+    grams = _round_grams(row["grams"] * factor)
+    weight = f"{grams:g} {unit}"
+    counted = None if parse_grams(row["amount"]) else _COUNTED.match(row["amount"])
+    if counted:
+        top, _, bottom = counted[1].replace(",", ".").partition("/")
+        number = round(float(top) / float(bottom or 1) * factor, 1)
+        if number:
+            return {
+                **row,
+                "amount": f"{number:g} {counted[2]} ({weight})",
+                "grams": grams,
+            }
+    return {**row, "amount": weight, "grams": grams, "grams_source": "amount"}
+
+
+def _round_grams(grams: float) -> float:
+    return float(round(grams)) if grams >= 10 else max(round(grams * 2) / 2, 0.5)

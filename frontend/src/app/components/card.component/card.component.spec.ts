@@ -32,6 +32,19 @@ describe('CardComponent', () => {
         expect(text).not.toContain('AI estimate');
     });
 
+    it('marks an adapted recipe and warns about amounts in its steps', async () => {
+        const fixture = TestBed.createComponent(CardComponent);
+        const adapted = { ...makeRecipe(), adapted: 'dinner' as const, steps: ['Add 400 g salmon'] };
+        fixture.componentRef.setInput('recipe', adapted);
+        await fixture.whenStable();
+        expect(fixture.nativeElement.textContent).toContain('Adapted: dinner');
+        expect(fixture.nativeElement.querySelector('.old-amounts')).not.toBeNull();
+
+        fixture.componentRef.setInput('recipe', { ...adapted, steps: ['Boil for 5 minutes'] });
+        await fixture.whenStable();
+        expect(fixture.nativeElement.querySelector('.old-amounts')).toBeNull();
+    });
+
     it('shows an own recipe without inventing what is unknown', async () => {
         const fixture = TestBed.createComponent(CardComponent);
         fixture.componentRef.setInput('recipe', makeOwnRecipe());

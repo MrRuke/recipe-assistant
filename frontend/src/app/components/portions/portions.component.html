@@ -35,6 +35,35 @@
 }
 }
 
+@if (preview(); as next) {
+<div class="adapted">
+    <h4>{{ t('New amounts') }}</h4>
+    <p>{{ favorite().nutrition?.macros?.calories }} {{ t('kcal') }} → <strong>{{ next.calories }} {{ t('kcal') }}</strong>
+        <small> ({{ t('target {n}', { n: next.target_kcal }) }})</small></p>
+    <ul>
+        @for (item of next.ingredients; track $index) {
+        <li class="new-amount">
+            <span>{{ item.name }}</span>
+            <span>
+                @if (item.before === item.after) { {{ item.after || '—' }} } @else {
+                <small>{{ item.before }} → </small><strong>{{ item.after }}</strong>
+                }
+            </span>
+        </li>
+        }
+    </ul>
+    @if (next.factor > 2 || next.factor < 0.5) {
+    <p class="time-warning">{{ t('The size changes a lot, so the cooking time and the pan may need to change too.') }}</p>
+    }
+    <div class="row">
+        <button type="button" class="plain-btn" (click)="preview.set(null)">{{ t('Cancel') }}</button>
+        <button type="button" class="save-btn" [disabled]="busy()" (click)="saveAdapted()">{{ t('Save as new recipe') }}</button>
+    </div>
+</div>
+} @else if (canAdapt()) {
+<button type="button" class="plain-btn adapt-btn" [disabled]="busy()" (click)="showAdapted()">{{ t('Adapt the amounts to these people') }}</button>
+}
+
 <label class="weight">
     {{ t('Cooked dish weighs') }}
     <input class="cooked-weight" type="number" min="1" #weight (input)="setWeight(weight.valueAsNumber)"> {{ t('g') }}

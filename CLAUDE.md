@@ -7,7 +7,7 @@ Local app for a two-person household (the owner and their wife). It should:
 3. Keep their recipes in one place, including ones they write themselves.
 4. Adapt a recipe they already have to different people or calorie targets.
 
-(1), (2) and (3) work today, (2) for saved recipes only. (4) is not built.
+All four work today; (2) and (4) for saved recipes only. Adapting scales the whole dish; it does not change its balance.
 
 ## Where to look
 

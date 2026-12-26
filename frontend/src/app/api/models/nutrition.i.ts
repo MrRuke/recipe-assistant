@@ -54,6 +54,14 @@ export interface Portions {
     leftover: { percent: number; calories: number; grams: number | null } | null;
 }
 
+/** What a recipe would become for the chosen people and meal. */
+export interface AdaptedPreview {
+    factor: number;
+    target_kcal: number;
+    calories: number;
+    ingredients: { name: string; before: string; after: string }[];
+}
+
 export interface MemberForm {
     name: string;
     height_cm: number | null;

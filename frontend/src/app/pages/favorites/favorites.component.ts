@@ -61,6 +61,12 @@ export class FavoritesComponent implements OnInit {
         this.favorites = this.favorites.map(favorite => favorite.id === changed.id ? changed : favorite);
     }
 
+    protected openAdapted(saved: SavedRecipe): void {
+        this.favorites = [saved, ...this.favorites];
+        this.selectedFavorite = saved;
+        window.scrollTo({ top: 0 });
+    }
+
     protected closeFavoriteDetails(): void {
         this.selectedFavorite = null;
         // A corrected food changes the calories of other recipes too.

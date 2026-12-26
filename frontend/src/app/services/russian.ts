@@ -141,6 +141,18 @@ export const RUSSIAN = {
     'Could not work out the portions': 'Не удалось рассчитать порции',
     'Could not load the people': 'Не удалось загрузить список людей',
 
+    // Adapting
+    'Adapt the amounts to these people': 'Подогнать количество под этих людей',
+    'New amounts': 'Новое количество',
+    'Save as new recipe': 'Сохранить как новый рецепт',
+    'Saved as a new recipe. The original is unchanged.': 'Сохранено как новый рецепт. Исходный не изменился.',
+    'The size changes a lot, so the cooking time and the pan may need to change too.':
+        'Объём сильно меняется, поэтому может понадобиться другая посуда и другое время готовки.',
+    'Could not work out the new amounts': 'Не удалось рассчитать новое количество',
+    'Adapted: {meal}': 'Адаптирован: {meal}',
+    'Take the amounts from the ingredient list: the steps still mention the original ones.':
+        'Берите количество из списка ингредиентов: в шагах указано исходное.',
+
     // People
     'The app uses this to share a dish between you. It stays on this computer and is never sent to AI.':
         'По этим данным приложение делит блюдо между вами. Они остаются на этом компьютере и никогда не отправляются ИИ.',

@@ -11,6 +11,9 @@
         @if (current.source === 'own') {
         <span class="badge own">{{ t('Ours') }}</span>
         }
+        @if (current.adapted; as meal) {
+        <span class="badge own">{{ t('Adapted: {meal}', { meal: t(meal) }) }}</span>
+        }
         @if (current.servings) {
         <span class="badge">👥 {{ t('Feeds {n}', { n: current.servings }) }}</span>
         }
@@ -61,6 +64,9 @@
         <div class="column">
             @if (current.steps.length) {
             <h3>👨‍🍳 {{ t('How to cook') }}</h3>
+            @if (hasOldAmounts()) {
+            <p class="old-amounts">{{ t('Take the amounts from the ingredient list: the steps still mention the original ones.') }}</p>
+            }
             <ol>
                 @for (step of current.steps; track $index) {
                 <li>{{ step }}</li>

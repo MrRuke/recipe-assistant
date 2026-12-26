@@ -8,7 +8,7 @@
     <app-card [recipe]="selectedFavorite.recipe_data" [nutrition]="selectedFavorite.nutrition">
         <div class="portions">
             @if (selectedFavorite.nutrition) {
-            <app-portions [favorite]="selectedFavorite"></app-portions>
+            <app-portions [favorite]="selectedFavorite" (adapted)="openAdapted($event)"></app-portions>
             }
             <app-nutrition-details [favorite]="selectedFavorite"
                 (changed)="updateFavorite($event)"></app-nutrition-details>
@@ -36,6 +36,9 @@
             <div class="macros-mini">
                 @if (fav.recipe_data.source === 'own') {
                 <span class="badge own">{{ t('Ours') }}</span>
+                }
+                @if (fav.recipe_data.adapted; as meal) {
+                <span class="badge own">{{ t('Adapted: {meal}', { meal: t(meal) }) }}</span>
                 }
                 @if (fav.nutrition?.macros ?? fav.recipe_data.macros; as macros) {
                 <span class="badge calories">{{ t(fav.nutrition ? '{n} kcal in the whole dish' :

@@ -74,7 +74,7 @@ flowchart LR
 | [`pages/recipe-form/`](../frontend/src/app/pages/recipe-form/) | Write a recipe, or edit any saved one |
 | [`pages/people/`](../frontend/src/app/pages/people/) | Add, edit and remove people |
 | [`components/nutrition-details/`](../frontend/src/app/components/nutrition-details/) | Calculate calories, show where they come from, correct them |
-| [`components/portions/`](../frontend/src/app/components/portions/) | Share a dish between people |
+| [`components/portions/`](../frontend/src/app/components/portions/) | Share a dish between people, and adapt its amounts to them |
 | [`pages/catalog/`](../frontend/src/app/pages/catalog/) | Cookbook TOC groups |
 | [`components/card.component/`](../frontend/src/app/components/card.component/) | Recipe display |
 | [`components/toast.component/`](../frontend/src/app/components/toast.component/) + [`services/toast.service.ts`](../frontend/src/app/services/toast.service.ts) | Toast messages |
@@ -104,6 +104,7 @@ Prefix: `/api/recipes`
 | `POST` | `/favorites/{id}/nutrition` | Work out grams and foods, asking Gemini only about unknown ones |
 | `PUT` | `/favorites/{id}/grams` | Correct one ingredient's grams |
 | `GET` | `/favorites/{id}/portions` | Share the dish between people for a meal |
+| `GET` `POST` | `/favorites/{id}/adapted` | Preview new amounts for people and a meal; save them as a new recipe |
 | `DELETE` | `/favorites/{id}` | Delete favorite |
 | `GET` | `/catalog` | Cookbook TOC catalog |
 
@@ -184,6 +185,7 @@ Notes:
 - Saved recipes may also have `source` (`"own"` when hand-written, absent for AI), `servings` and `notes`. Older rows lack them.
 - `macros` is null for hand-written recipes and for AI recipes whose ingredients were edited, because the old numbers no longer apply. `prep_time_minutes` can be null too.
 - `macros` stays an AI estimate and the UI labels it so. Calculated values are returned next to the recipe as `nutrition`, for saved recipes only.
+- `adapted` (`breakfast`, `lunch`, `dinner` or `snack`) marks a recipe whose amounts were scaled to people's targets. See the [design](superpowers/specs/2026-12-26-adapting-design.md).
 - Asking in plain text for one 400 kcal and one 600 kcal portion returned a single 400 kcal recipe with no split.
 
 ## AI / RAG behavior
@@ -210,10 +212,10 @@ Notes:
 | `/save`, `DELETE /favorites/{id}` | OK |
 | Catalog extraction with live Gemini | OK, 60 recipes in 8 groups |
 | Calorie calculation with live Gemini, all 8 saved recipes | OK, about 2-10 s each; 36 of 39 foods matched to USDA |
-| `pytest` | 86 pass, 20-45 s |
+| `pytest` | 108 pass, 20-45 s |
 | `ruff check` | Clean |
 | `ng build` | OK |
-| `ng test` | 71 pass |
+| `ng test` | 79 pass |
 | `ng lint` | Clean |
 | Ingest | Tested with a fake Gemini client; not re-run against the real book |
 | `start_all.py` | OK; the backend listens on this computer only. `launcher.py` reads `APP_HOST`, which the Dockerfile sets to `0.0.0.0` |
@@ -223,10 +225,10 @@ Notes:
 
 **Incomplete or misleading**
 
-1. Refine is limited to 2 edits and is hidden after saving. Saved recipes can be edited by hand but not refined or adapted by AI.
+1. Refine is limited to 2 edits and is hidden after saving. Saved recipes can be edited by hand but not refined by AI.
 2. Editing does not show an AI recipe's description or substitutions, so they can become outdated.
 3. Older API messages are in Russian, although the UI is English.
-4. Portions work only for saved recipes, and do not change the recipe's amounts.
+4. Portions and adapting work only for saved recipes. Adapting scales all ingredients equally and does not rewrite the steps; the card warns when they mention amounts.
 5. AI can match a food to a similar one, for example processed cheese to cream cheese. The match is shown and can be corrected.
 
 **Fragile**

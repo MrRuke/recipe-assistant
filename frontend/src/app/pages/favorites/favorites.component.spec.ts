@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ToastService } from '../../services/toast.service';
-import { makeFavorite, makeNutrition, makeOwnRecipe } from '../../testing';
+import { makeFavorite, makeMember, makeNutrition, makeOwnRecipe } from '../../testing';
 import { FavoritesComponent } from './favorites.component';
 
 describe('FavoritesComponent', () => {
@@ -63,6 +63,33 @@ describe('FavoritesComponent', () => {
 
         await click('.back-btn');
         expect(page.querySelector('.fav-card')?.textContent).toContain('847 kcal');
+    });
+
+    it('opens an adapted recipe and keeps the original in the list', async () => {
+        http.expectOne(url).flush({ favorites: [makeFavorite()] });
+        await click('.view-btn');
+        http.expectOne('/api/household/members').flush({ members: [makeMember(1, 'Anna')] });
+        await fixture.whenStable();
+        http.expectOne(r => r.url.endsWith('/7/portions')).flush({
+            portions: [], leftover: { percent: 50, calories: 400, grams: null },
+        });
+        await fixture.whenStable();
+        await click('.adapt-btn');
+        http.expectOne(r => r.url.endsWith('/7/adapted')).flush({
+            factor: 0.5, target_kcal: 420, calories: 421, ingredients: [],
+        });
+        await fixture.whenStable();
+        await click('.save-btn');
+        const recipe_data = { ...makeFavorite().recipe_data, title: 'Smaller soup', adapted: 'dinner' as const };
+        http.expectOne(r => r.method === 'POST' && r.url.endsWith('/7/adapted'))
+            .flush(makeFavorite({ id: 8, recipe_data }));
+        await fixture.whenStable();
+
+        expect(page.querySelector('app-card h2')?.textContent).toBe('Smaller soup');
+        expect(toasts).toEqual(['Saved as a new recipe. The original is unchanged.']);
+        await click('.back-btn');
+        expect([...page.querySelectorAll('.fav-card h3')].map(h => h.textContent)).toEqual(['Smaller soup', 'Salmon soup']);
+        expect(page.querySelector('.fav-card')?.textContent).toContain('Adapted: dinner');
     });
 
     it('links to writing and editing', async () => {

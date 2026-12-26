@@ -44,17 +44,9 @@ Built as described in the [portions design](superpowers/specs/2026-12-26-portion
 
 ---
 
-## P3b — Own recipes
+## P3b — Own recipes (done 2026-12-26)
 
-**Writing and editing: done 2026-12-26** ([design](superpowers/specs/2026-12-26-own-recipes-design.md)).
-
-**Still to do: adapting.** The parts it needs (targets, calories) are built. Write a short spec first.
-
-- "Adapt" action on any saved recipe: pick members and meal type, get new amounts, keep the original
-
-**Done when**
-
-- A hand-written recipe can be adapted for two people without changing the original
+Writing and editing ([design](superpowers/specs/2026-12-26-own-recipes-design.md)), and adapting a saved recipe to people and a meal ([design](superpowers/specs/2026-12-26-adapting-design.md)).
 
 ---
 
@@ -64,6 +56,7 @@ After the core personalization loop works:
 
 | Idea | Notes |
 |------|--------|
+| Lighter versions | Change a dish's balance (less oil, more protein) instead of only its size |
 | Multi-day meal plans | Use daily budgets across breakfast/lunch/dinner |
 | Shopping list | Aggregate ingredients from one or more recipes |
 | Stronger RAG | Higher `n_results`, multi-PDF ingest UX, better chunking |
