@@ -1,0 +1,256 @@
+"""The food diary. Gemini is faked."""
+
+import base64
+import json
+from types import SimpleNamespace
+
+import pytest
+
+from app import database
+
+DIARY = "/api/diary"
+DAY = "2026-12-26"
+PHOTO = base64.b64encode(b"\xff\xd8\xff fake jpeg").decode()
+MEAL = {
+    "meal": "lunch",
+    "title": "Обед",
+    "items": [
+        {"name": "Гречка варёная", "grams": 200, "grams_source": "amount"},
+        {"name": "Курица жареная", "grams": 100, "grams_source": "ai"},
+    ],
+}
+
+
+class FakeGemini:
+    """Reads every meal as `foods`, and values every food at 200 kcal per 100 g."""
+
+    def __init__(self, foods):
+        self.models = self
+        self.foods = foods
+        self.read = []
+
+    def generate_content(self, model, contents, config):
+        if config.response_schema["type"] == "object":
+            self.read.append(contents)
+            return SimpleNamespace(
+                text=json.dumps({"title": "Обед", "foods": self.foods})
+            )
+        asked = json.loads(contents[contents.index("[") :])
+        if "options" in asked[0]:
+            answer = [{"n": a["n"], "id": None} for a in asked]
+        else:
+            values = {"kcal": 200, "protein_g": 10, "fat_g": 5, "carbs_g": 1}
+            answer = [
+                {"n": a["n"], "grams": 0, "search": "zzz", **values} for a in asked
+            ]
+        return SimpleNamespace(text=json.dumps(answer))
+
+
+@pytest.fixture
+def gemini(monkeypatch):
+    fake = FakeGemini(
+        [
+            {"name": "Гречка варёная", "grams": 200, "stated": True},
+            {"name": "Курица жареная", "grams": 120, "stated": False},
+            {"name": "Соль", "grams": 0, "stated": False},
+        ]
+    )
+    monkeypatch.setattr("app.ai_service.client", fake)
+    return fake
+
+
+@pytest.fixture
+def anna(api):
+    with database.sqlite_conn as conn:
+        for table in ("foods", "household_members", "diary_entries"):
+            conn.execute(f"DELETE FROM {table}")
+    for name in ("Гречка варёная", "Курица жареная"):
+        values = {"kcal": 200, "protein_g": 10, "fat_g": 5, "carbs_g": 1}
+        api.put("/api/foods", json={"name": name, **values})
+    return add_person(api, "Anna")
+
+
+def add_person(api, name, kcal=2000):
+    person = {"name": name, "own_daily_kcal": kcal}
+    return api.post("/api/household/members", json=person).json()["id"]
+
+
+def read_day(api, member, day=DAY):
+    return api.get(f"{DIARY}/{member}/{day}").json()
+
+
+def add(api, member, day=DAY, **changes):
+    return api.post(f"{DIARY}/{member}/{day}", json={**MEAL, **changes})
+
+
+def test_text_becomes_foods_with_calories_and_saves_nothing(api, anna, gemini):
+    answer = api.post(f"{DIARY}/read", json={"text": "гречка 200 г и курица"}).json()
+    assert answer["title"] == "Обед"
+    assert [
+        (i["name"], i["grams"], i["grams_source"], i["kcal"]) for i in answer["items"]
+    ] == [("Гречка варёная", 200, "amount", 400), ("Курица жареная", 120, "ai", 240)]
+    assert "гречка 200 г и курица" in gemini.read[0][0]
+    assert read_day(api, anna)["entries"] == []
+
+
+def test_new_foods_are_looked_up(api, anna, gemini):
+    gemini.foods = [{"name": "Сырник", "grams": 50, "stated": False}]
+    [item] = api.post(f"{DIARY}/read", json={"text": "сырник"}).json()["items"]
+    assert (item["kcal"], item["food"]["source"]) == (100, "ai")
+
+
+def test_photo_is_sent_as_a_picture(api, anna, gemini):
+    response = api.post(f"{DIARY}/read", json={"photo": PHOTO, "language": "ru"})
+    assert response.status_code == 200
+    prompt, picture = gemini.read[0]
+    assert "Russian" in prompt
+    assert picture.inline_data.mime_type == "image/jpeg"
+    assert picture.inline_data.data == b"\xff\xd8\xff fake jpeg"
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {},
+        {"text": "  "},
+        {"photo": "not base64!"},
+        {"photo": base64.b64encode(b"<svg>").decode()},
+        {"text": "x" * 2001},
+    ],
+)
+def test_nothing_useful_costs_nothing(api, anna, gemini, body):
+    assert api.post(f"{DIARY}/read", json=body).status_code == 422
+    assert gemini.read == []
+
+
+def test_no_food_found(api, anna, gemini):
+    gemini.foods = []
+    answer = api.post(f"{DIARY}/read", json={"text": "стол"}).json()
+    assert answer["items"] == []
+
+
+def test_a_day_adds_up(api, anna):
+    assert add(api, anna).status_code == 200
+    add(api, anna, meal="snack", title="Гречка", items=MEAL["items"][:1])
+    day = read_day(api, anna)
+    assert [(e["title"], e["macros"]["calories"]) for e in day["entries"]] == [
+        ("Обед", 600),
+        ("Гречка", 400),
+    ]
+    assert day["macros"] == {
+        "calories": 1000,
+        "protein_g": 50,
+        "fat_g": 25,
+        "carbs_g": 5,
+    }
+    assert day["target_kcal"] == 2000
+
+
+def test_meals_follow_the_order_of_the_day(api, anna):
+    for meal in ("dinner", "breakfast", "snack", "lunch"):
+        add(api, anna, meal=meal)
+    assert [e["meal"] for e in read_day(api, anna)["entries"]] == [
+        "breakfast",
+        "lunch",
+        "dinner",
+        "snack",
+    ]
+
+
+def test_days_and_people_are_separate(api, anna):
+    boris = add_person(api, "Boris")
+    add(api, anna)
+    assert read_day(api, boris)["entries"] == []
+    assert read_day(api, anna, "2026-12-25")["entries"] == []
+
+
+def test_week_ends_on_the_day_and_marks_empty_days(api, anna):
+    add(api, anna)
+    add(api, anna, day="2026-12-24")
+    add(api, anna, day="2026-12-19")  # eight days back
+    week = read_day(api, anna)["week"]
+    assert [d["day"][-2:] for d in week] == ["20", "21", "22", "23", "24", "25", "26"]
+    assert [d["calories"] for d in week] == [None, None, None, None, 600, None, 600]
+
+
+def test_a_meal_can_be_changed_and_removed(api, anna):
+    entry = add(api, anna).json()
+    url = f"{DIARY}/entries/{entry['id']}"
+    changed = {**MEAL, "meal": "dinner", "items": MEAL["items"][:1]}
+    assert api.put(url, json=changed).json()["macros"]["calories"] == 400
+    assert read_day(api, anna)["entries"][0]["meal"] == "dinner"
+    assert api.delete(url).status_code == 200
+    assert read_day(api, anna)["entries"] == []
+    assert api.put(url, json=changed).status_code == 404
+    assert api.delete(url).status_code == 404
+
+
+def test_a_corrected_food_corrects_the_diary(api, anna):
+    add(api, anna)
+    values = {"kcal": 100, "protein_g": 4, "fat_g": 1, "carbs_g": 20}
+    api.put("/api/foods", json={"name": "Гречка варёная", **values})
+    assert read_day(api, anna)["macros"]["calories"] == 400
+
+
+@pytest.mark.parametrize(
+    ("changes", "status"),
+    [
+        ({"items": []}, 422),
+        ({"items": [{**MEAL["items"][0], "grams": 0}]}, 422),
+        ({"meal": "brunch"}, 422),
+        ({"items": [{**MEAL["items"][0], "name": "Неизвестное"}]}, 409),
+    ],
+)
+def test_only_countable_meals_are_added(api, anna, changes, status):
+    assert add(api, anna, **changes).status_code == status
+    assert read_day(api, anna)["entries"] == []
+
+
+def test_unknown_person_or_day(api, anna):
+    assert add(api, 999999).status_code == 404
+    assert api.get(f"{DIARY}/999999/{DAY}").status_code == 404
+    assert api.get(f"{DIARY}/{anna}/yesterday").status_code == 422
+
+
+def test_removing_a_person_removes_only_their_diary(api, anna):
+    boris = add_person(api, "Boris")
+    add(api, anna)
+    add(api, boris)
+    api.delete(f"/api/household/members/{anna}")
+    left = database.sqlite_conn.execute("SELECT member_id FROM diary_entries")
+    assert left.fetchall() == [(boris,)]
+
+
+def save_dish(api):
+    dish = {
+        "title": "Курица с гречкой",
+        "ingredients": [
+            {"name": n, "amount": f"{g} г", "grams": g, "grams_source": "amount"}
+            for n, g in (("Гречка варёная", 500), ("Курица жареная", 550))
+        ]
+        + [
+            {"name": "Соль", "amount": "по вкусу", "grams": 0, "grams_source": "ai"},
+            {"name": "Мята", "amount": "", "grams": None, "grams_source": "missing"},
+        ],
+    }
+    body = {"original_query": "", "recipe_data": dish}
+    return api.post("/api/recipes/save", json=body).json()["id"]
+
+
+def test_a_portion_of_a_recipe_is_added_without_ai(api, anna, gemini):
+    boris, recipe = add_person(api, "Boris", 4000), save_dish(api)
+    body = {"recipe_id": recipe, "member_ids": [anna, boris], "meal": "dinner"}
+    # 2100 kcal, exactly dinner for both: 700 + 1400.
+    entry = api.post(f"{DIARY}/{anna}/{DAY}/portion", json=body).json()
+    assert (entry["title"], entry["meal"]) == ("Курица с гречкой", "dinner")
+    assert entry["macros"]["calories"] == pytest.approx(700, abs=1)
+    assert [i["name"] for i in entry["items"]] == ["Гречка варёная", "Курица жареная"]
+    api.delete(f"/api/recipes/favorites/{recipe}")
+    assert len(read_day(api, anna)["entries"]) == 1
+    assert gemini.read == []
+
+
+def test_only_an_eater_gets_a_portion(api, anna):
+    boris, recipe = add_person(api, "Boris"), save_dish(api)
+    body = {"recipe_id": recipe, "member_ids": [boris], "meal": "dinner"}
+    assert api.post(f"{DIARY}/{anna}/{DAY}/portion", json=body).status_code == 422

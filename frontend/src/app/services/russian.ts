@@ -3,6 +3,7 @@ export const RUSSIAN = {
     // Navigation
     'Create recipe': 'Создать рецепт',
     'My recipes': 'Мои рецепты',
+    'Diary': 'Дневник',
     'People': 'Люди',
     'Language': 'Язык',
     'Toggle theme': 'Сменить тему',
@@ -157,6 +158,47 @@ export const RUSSIAN = {
     'Take the amounts from the ingredient list: the steps still mention the original ones.':
         'Берите количество из списка ингредиентов: в шагах указано исходное.',
 
+    // Diary
+    'I ate this': 'Я это съел(а)',
+    'In the diary': 'В дневнике',
+    'Added to today': 'Добавлено в сегодняшний день',
+    'Added to the diary': 'Добавлено в дневник',
+    'Add to the diary': 'Добавить в дневник',
+    'Meal changed': 'Запись изменена',
+    'What did you eat?': 'Что вы съели?',
+    'Add something else to this meal': 'Добавьте что-то ещё к этой еде',
+    'For example: 2 boiled eggs, toast with 10 g of butter, coffee with milk':
+        'Например: 2 варёных яйца, тост с 10 г масла, кофе с молоком',
+    'Add a photo': 'Добавить фото',
+    'Your photo': 'Ваше фото',
+    'Remove the photo': 'Убрать фото',
+    'Count the calories': 'Посчитать калории',
+    'AI reads your words and photo, so keep faces out of the picture. A few words about oil, sauce and weight make a photo much more exact.':
+        'Текст и фото читает ИИ, поэтому не снимайте лица. Пара слов о масле, соусе и весе делает оценку по фото намного точнее.',
+    'Check it before adding': 'Проверьте перед добавлением',
+    'Meal name': 'Название',
+    'Weight is a guess.': 'Вес примерный.',
+    'Together': 'Всего',
+    'Remove {name}': 'Удалить: {name}',
+    'Remove {name}?': 'Удалить запись «{name}»?',
+    'Could not open this photo. Try a JPEG or PNG.': 'Не удалось открыть фото. Попробуйте JPEG или PNG.',
+    'No food was found. Try describing it in other words.': 'Еда не найдена. Попробуйте описать её иначе.',
+    'Could not read the meal. Try again in a moment.': 'Не удалось распознать еду. Попробуйте ещё раз чуть позже.',
+    'Add the people first: each person has their own diary and daily calories.':
+        'Сначала добавьте людей: у каждого свой дневник и своя дневная норма.',
+    'Previous day': 'Предыдущий день',
+    'Next day': 'Следующий день',
+    'Day': 'День',
+    'of {n} kcal': 'из {n} ккал',
+    '{n} kcal left': 'осталось {n} ккал',
+    '{n} kcal over': 'на {n} ккал больше цели',
+    'Eat again': 'Съесть снова',
+    'Nothing written down for this day yet.': 'За этот день пока ничего не записано.',
+    'Seven days': 'Семь дней',
+    'Could not load the diary': 'Не удалось загрузить дневник',
+    'Could not save the meal': 'Не удалось сохранить еду',
+    'Could not remove the meal': 'Не удалось удалить еду',
+
     // People
     'The app uses this to share a dish between you. These details stay on this computer: AI only learns how many people eat and the calories of the whole meal.':
         'По этим данным приложение делит блюдо между вами. Они остаются на этом компьютере: ИИ узнаёт только число едоков и калории всего блюда.',
@@ -185,7 +227,7 @@ export const RUSSIAN = {
     'A guide for cooking, not medical advice. It does not fit pregnancy or illness.':
         'Это ориентир для готовки, а не медицинская рекомендация. Не подходит при беременности и болезнях.',
     'Add a person': 'Добавить человека',
-    'Remove {name}?': 'Удалить запись «{name}»?',
+    'Remove {name} and their food diary?': 'Удалить запись «{name}» вместе с дневником питания?',
     'Give this person a name': 'Введите имя',
     'The daily number must be between 1000 and 6000 kcal': 'Дневная норма должна быть от 1000 до 6000 ккал',
     'Fill in every field: height 120-230 cm, weight 30-300 kg, age 18-110':

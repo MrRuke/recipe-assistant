@@ -12,7 +12,8 @@ Ask for a dish and get a recipe already sized for the people eating it, with cal
 
 ## 🚀 Key Features
 - **Ask and portion:** Gemini writes a meal near the total the people need; the app counts it, scales it and shares it.
-- **Private:** Names and body data stay on your computer. Gemini gets the request, the number of people and one calorie total.
+- **Private:** Names and body data stay on your computer. Gemini gets the request, the number of people and one calorie total, and the words or photo of a meal you add to the diary.
+- **Food diary:** Write or photograph what you ate, check the foods and weights, and see the day's calories against your target.
 - **Changes:** Ask for a change ("no onion") and the calories and portions are worked out again.
 - **My recipes**: Save generated recipes, write your own, and edit any of them.
 - **Adapting**: A saved recipe's amounts can be scaled to the people eating; the original is kept.

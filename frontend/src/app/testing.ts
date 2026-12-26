@@ -1,4 +1,5 @@
 import { Recipe, SavedRecipe } from './api/models/all.i';
+import { DiaryDay, DiaryEntry } from './api/models/diary.i';
 import { Member, Nutrition } from './api/models/nutrition.i';
 
 /** An AI recipe as saved before own recipes existed. */
@@ -58,6 +59,23 @@ export function makeFavorite(changes: Partial<SavedRecipe> = {}): SavedRecipe {
     return {
         id: 7, original_query: 'soup', recipe_data: makeRecipe('Salmon soup'),
         created_at: '2026-06-13', nutrition: makeNutrition(), ...changes,
+    };
+}
+
+export function makeEntry(changes: Partial<DiaryEntry> = {}): DiaryEntry {
+    const { macros, items } = makeNutrition();
+    return { id: 3, day: '2026-12-26', meal: 'lunch', title: 'Fish', macros, items: items.slice(0, 2), ...changes };
+}
+
+export function makeDay(changes: Partial<DiaryDay> = {}): DiaryDay {
+    return {
+        day: '2026-12-26', target_kcal: 2000, entries: [makeEntry()],
+        macros: { calories: 847, protein_g: 82, fat_g: 54, carbs_g: 3 },
+        week: [
+            ...['20', '21', '22', '23', '24', '25'].map(day => ({ day: `2026-12-${day}`, calories: null })),
+            { day: '2026-12-26', calories: 847 },
+        ],
+        ...changes,
     };
 }
 

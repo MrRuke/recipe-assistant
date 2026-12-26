@@ -6,8 +6,9 @@ Local app for a two-person household (the owner and their wife). It should:
 2. Say how much of a shared dish **each person** eats, and the calories in that portion.
 3. Keep their recipes in one place, including ones they write themselves.
 4. Adapt a recipe they already have to different people or calorie targets.
+5. Keep a food diary: read a meal from words or a photo, and add up each person's day.
 
-All four work today. Adapting scales the whole dish; it does not change its balance.
+All five work today. Adapting scales the whole dish; it does not change its balance.
 
 ## Where to look
 
@@ -41,9 +42,9 @@ Backend tests use temporary databases and never call Gemini. `tests/conftest.py`
 - **Importing `app.database` opens the real database**, so any import of `app.main` or `app.ai_service` does too.
 - **Compute calories and portions in code, not in the prompt.** Gemini's macros are guesses and can contradict its own ingredient list.
 - **Corrections by the household always win.** AI may add foods and grams that are unknown, never replace existing ones.
-- **Never send people's names or body data to Gemini.** It may know the number of people and one calorie total for the meal.
+- **Never send people's names or body data to Gemini.** It may know the number of people and one calorie total for the meal, and gets the words or photo of a meal for the diary, without saying whose it is.
 - **The GitHub repo is public.** Never commit `.env`, databases, body measurements or cookbook PDFs.
-- `/generate`, `/refine`, `/parse` and `/favorites/{id}/nutrition` call the paid Gemini API. Use them sparingly in testing.
+- `/generate`, `/refine`, `/parse`, `/favorites/{id}/nutrition` and `/api/diary/read` call the paid Gemini API. Use them sparingly in testing.
 - Recipes answer in the language of the query. UI text is written in English as `t('...')`, with its Russian in `frontend/src/app/services/russian.ts`; a missing translation does not compile.
 
 ## Conventions

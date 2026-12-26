@@ -42,32 +42,7 @@
             </p>
 
             @if (editing() === $index) {
-            <div class="editor">
-                <label [for]="'search-' + $index">{{ t('Search the USDA database, in English') }}</label>
-                <div class="row">
-                    <input class="food-search" [id]="'search-' + $index" #query (keydown.enter)="search(query.value)">
-                    <button type="button" class="plain-btn search-btn" (click)="search(query.value)">{{ t('Search') }}</button>
-                </div>
-                @for (usda of found(); track usda.id) {
-                <button type="button" class="plain-btn found" [disabled]="busy()"
-                    (click)="correctFood({ name: item.name, usda_id: usda.id })">
-                    {{ usda.name }} ({{ usda.kcal }} {{ t('kcal') }})
-                </button>
-                }
-                @if (found()?.length === 0) {
-                <p class="hint">{{ t('Nothing found. Try a simpler name, such as "{example}".', { example: 'salmon raw' }) }}</p>
-                }
-
-                <p>{{ t('Or type the values per 100 g from the package') }}</p>
-                <div class="row package">
-                    <label>{{ t('kcal') }} <input type="number" min="0" step="any" #kcal></label>
-                    <label>{{ t('Protein') }} <input type="number" min="0" step="any" #protein></label>
-                    <label>{{ t('Fat') }} <input type="number" min="0" step="any" #fat></label>
-                    <label>{{ t('Carbs') }} <input type="number" min="0" step="any" #carbs></label>
-                </div>
-                <button type="button" class="plain-btn save-food" [disabled]="busy()"
-                    (click)="savePackage(item.name, [kcal, protein, fat, carbs])">{{ t('Save values') }}</button>
-            </div>
+            <app-food-picker [name]="item.name" (corrected)="useCorrection()" />
             }
             }
         </li>

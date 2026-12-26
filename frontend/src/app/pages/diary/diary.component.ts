@@ -1,0 +1,154 @@
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Observable, Subscription } from 'rxjs';
+import { DiaryService } from '../../api/diary.service';
+import { DiaryDay, DiaryEntry, DiaryMeal } from '../../api/models/diary.i';
+import { Member } from '../../api/models/nutrition.i';
+import { NutritionService } from '../../api/nutrition.service';
+import { IconComponent } from '../../components/icon/icon.component';
+import { MacrosComponent } from '../../components/macros/macros.component';
+import { MealEntryComponent, toEaten } from '../../components/meal-entry/meal-entry.component';
+import { fromDay, mealNow, shiftDay, toDay } from '../../services/day';
+import { LanguageService } from '../../services/language.service';
+import { Text } from '../../services/russian';
+import { ToastService } from '../../services/toast.service';
+
+const LAST_PERSON = 'diary-person';
+
+/** What each person ate, day by day. */
+@Component({
+    selector: 'app-diary',
+    imports: [RouterLink, IconComponent, MacrosComponent, MealEntryComponent],
+    templateUrl: './diary.component.html',
+    styleUrl: './diary.component.css',
+})
+export class DiaryComponent implements OnInit {
+    private diaryService = inject(DiaryService);
+    private nutritionService = inject(NutritionService);
+    private toastService = inject(ToastService);
+    private language = inject(LanguageService);
+
+    protected t = this.language.t;
+    protected members = signal<Member[] | null>(null);
+    protected person = signal<number | null>(null);
+    protected day = signal(toDay());
+    protected shown = signal<DiaryDay | null>(null);
+    /** The form for a new or changed meal; a new number starts it afresh. */
+    protected form = signal<{ id: number; entry: DiaryEntry | null }>({ id: 0, entry: null });
+    protected saving = signal(false);
+
+    protected left = computed(() => {
+        const shown = this.shown();
+        return shown ? shown.target_kcal - shown.macros.calories : 0;
+    });
+    protected filled = computed(() => {
+        const shown = this.shown();
+        return shown ? Math.min(100, shown.macros.calories / shown.target_kcal * 100) : 0;
+    });
+    private loading?: Subscription;
+
+    ngOnInit(): void {
+        this.nutritionService.getMembers().subscribe({
+            next: ({ members }) => {
+                this.members.set(members);
+                const last = Number(localStorage.getItem(LAST_PERSON));
+                const person = members.find(member => member.id === last) ?? members[0];
+                if (person) this.show(person.id, this.day());
+            },
+            error: (err) => this.report(err, 'Could not load the people'),
+        });
+    }
+
+    protected show(person: number, day: string): void {
+        if (!day || day > this.today()) return;
+        if (person !== this.person() || day !== this.day()) {
+            this.shown.set(null);
+            if (this.form().entry) this.resetForm();
+        }
+        this.person.set(person);
+        this.day.set(day);
+        localStorage.setItem(LAST_PERSON, String(person));
+        this.loading?.unsubscribe();
+        this.loading = this.diaryService.getDay(person, day).subscribe({
+            next: (shown) => this.shown.set(shown),
+            error: (err) => this.report(err, 'Could not load the diary'),
+        });
+    }
+
+    protected move(days: number): void {
+        this.show(this.person()!, shiftDay(this.day(), days));
+    }
+
+    protected today(): string {
+        return toDay();
+    }
+
+    protected weekday(day: string): string {
+        return fromDay(day).toLocaleDateString(this.language.language(), { weekday: 'short' });
+    }
+
+    protected resetForm(entry: DiaryEntry | null = null): void {
+        this.form.update(({ id }) => ({ id: id + 1, entry }));
+    }
+
+    protected edit(entry: DiaryEntry): void {
+        this.resetForm(entry);
+        window.scrollTo({ top: 0 });
+    }
+
+    protected saveMeal(meal: DiaryMeal): void {
+        const entry = this.form().entry;
+        this.store(
+            entry ? this.diaryService.change(entry.id, meal) : this.diaryService.add(this.person()!, this.day(), meal),
+            entry ? 'Meal changed' : 'Added to the diary',
+            () => this.resetForm(),
+        );
+    }
+
+    protected repeat(entry: DiaryEntry): void {
+        const items = toEaten(entry.items).map(({ name, grams, grams_source }) => ({ name, grams, grams_source }));
+        const today = this.today();
+        this.store(
+            this.diaryService.add(this.person()!, today, { meal: mealNow(), title: entry.title, items }),
+            'Added to today',
+            () => this.day.set(today),
+        );
+    }
+
+    protected remove(entry: DiaryEntry): void {
+        if (!confirm(this.t('Remove {name}?', { name: entry.title }))) return;
+        this.diaryService.remove(entry.id).subscribe({
+            next: () => {
+                if (this.form().entry?.id === entry.id) this.resetForm();
+                this.reload();
+            },
+            error: (err) => this.report(err, 'Could not remove the meal'),
+        });
+    }
+
+    private store(request: Observable<DiaryEntry>, message: Text, then: () => void): void {
+        if (this.saving()) return;
+        this.saving.set(true);
+        request.subscribe({
+            next: () => {
+                this.saving.set(false);
+                then();
+                this.toastService.show(this.t(message), 'success');
+                this.reload();
+            },
+            error: (err) => {
+                this.saving.set(false);
+                this.report(err, 'Could not save the meal');
+            },
+        });
+    }
+
+    private reload(): void {
+        this.show(this.person()!, this.day());
+    }
+
+    private report(err: unknown, problem: Text): void {
+        console.error(err);
+        this.toastService.show(this.t(problem), 'error');
+    }
+}

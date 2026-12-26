@@ -114,6 +114,7 @@ describe('GeneratorComponent', () => {
         expect(page.querySelector('.portion')?.textContent).toContain('Anna');
         expect(page.querySelector('.portion')?.textContent).toContain('349 kcal');
         expect(page.querySelector('.not-counted')).toBeNull();
+        expect(page.querySelector('.ate-btn')).toBeNull();
     });
 
     it('explains when the calories could not be counted', async () => {

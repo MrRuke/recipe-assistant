@@ -1,0 +1,76 @@
+<div class="rough">
+    <label for="eaten">{{ t(foods().length ? 'Add something else to this meal' : 'What did you eat?') }}</label>
+    <textarea id="eaten" rows="2" maxlength="2000" #words [value]="text()" (input)="text.set(words.value)" [disabled]="reading()"
+        [placeholder]="t('For example: 2 boiled eggs, toast with 10 g of butter, coffee with milk')"></textarea>
+
+    @if (photo(); as picture) {
+    <div class="photo">
+        <img [src]="'data:image/jpeg;base64,' + picture" [alt]="t('Your photo')">
+        <button type="button" class="plain-btn" [disabled]="reading()" (click)="photo.set(null)">{{ t('Remove the photo') }}</button>
+    </div>
+    }
+
+    <div class="ways">
+        <label class="link-btn photo-btn">
+            <app-icon name="camera" /> {{ t('Add a photo') }}
+            <input type="file" accept="image/*" #file [disabled]="reading()" (change)="addPhoto(file)">
+        </label>
+        <button type="button" class="read-btn" [disabled]="reading() || (!text().trim() && !photo())" (click)="read()">
+            {{ t(reading() ? 'Calculating...' : 'Count the calories') }}
+        </button>
+    </div>
+    <p class="hint">{{ t('AI reads your words and photo, so keep faces out of the picture. A few words about oil, sauce and weight make a photo much more exact.') }}</p>
+</div>
+
+@if (foods().length) {
+<form class="draft" (submit)="$event.preventDefault(); confirm()">
+    <h3>{{ t('Check it before adding') }}</h3>
+    <div class="row head">
+        <input class="meal-title" #name [value]="title()" (input)="title.set(name.value)" [attr.aria-label]="t('Meal name')">
+        <select class="meal" #mealField [attr.aria-label]="t('Meal')" (change)="setMeal(mealField.value)">
+            @for (option of meals; track option) {
+            <option [value]="option" [selected]="option === meal()">{{ t(option) }}</option>
+            }
+        </select>
+    </div>
+
+    <ul>
+        @for (item of foods(); track $index) {
+        <li class="food">
+            <div class="line">
+                <strong>{{ item.name }}</strong>
+                <span class="weight">
+                    <input class="grams" type="number" min="1" step="any" [value]="item.grams" #grams
+                        [attr.aria-label]="t('Grams of {name}', { name: item.name })" (change)="setGrams($index, grams)">
+                    {{ t('g') }}
+                </span>
+                <span class="kcal">{{ kcal(item) }} {{ t('kcal') }}</span>
+                <button type="button" class="plain-btn icon-btn remove-food" (click)="remove($index)"
+                    [attr.aria-label]="t('Remove {name}', { name: item.name })"><app-icon name="close" /></button>
+            </div>
+            <p class="hint">
+                @if (item.grams_source === 'ai') { <span class="warning">{{ t('Weight is a guess.') }}</span> }
+                @switch (item.food.source) {
+                @case ('usda') { USDA: {{ item.food.usda_name }} }
+                @case ('ai') { <span class="warning">{{ t('Values estimated by AI') }}</span> }
+                @case ('own') { {{ t('Your choice') }}{{ item.food.usda_name ? ': ' + item.food.usda_name : '' }} }
+                }
+                ({{ item.food.kcal }} {{ t('kcal per 100 g') }})
+                <button type="button" class="change-food" (click)="editing.set(editing() === $index ? null : $index)">
+                    {{ t(editing() === $index ? 'Close' : 'Change') }}
+                </button>
+            </p>
+            @if (editing() === $index) {
+            <app-food-picker [name]="item.name" (corrected)="setFood($index, $event)" />
+            }
+        </li>
+        }
+    </ul>
+
+    <p class="total">{{ t('Together') }}: <strong>{{ total() }} {{ t('kcal') }}</strong></p>
+    <div class="row actions">
+        <button type="button" class="plain-btn" (click)="cancelled.emit()">{{ t('Cancel') }}</button>
+        <button type="submit" class="save-btn" [disabled]="saving()">{{ t(entry() ? 'Save' : 'Add to the diary') }}</button>
+    </div>
+</form>
+}

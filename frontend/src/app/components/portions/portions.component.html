@@ -5,7 +5,7 @@
 
 @if (people.length) {
 @if (result(); as shared) {
-<app-plates [portions]="shared" />
+<app-plates [portions]="shared" [logged]="logged()" (ate)="addToDiary($event)" />
 }
 
 @if (preview(); as next) {

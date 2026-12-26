@@ -12,7 +12,8 @@ Phased plan to a household-aware, per-person portion assistant. See [PRODUCT_VIS
 | **P3** | Personalized generate/refine | AI returns per-person grams/kcal |
 | **P3b** | Own recipes | Write a recipe by hand; adapt any saved recipe to people and calories |
 | **P3c** | One flow | Ask, count, scale and share in one step; cookbook removed |
-| **P4** | Later enhancements | Better cookbooks, meal plans, shopping list, optional auth |
+| **P3d** | Food diary | Read a meal from words or a photo; daily total and history per person |
+| **P4** | Later enhancements | Login and hosting, better cookbooks, meal plans, shopping list |
 
 ```mermaid
 flowchart LR
@@ -21,7 +22,8 @@ flowchart LR
   P2 --> P3[P3 AI Portions]
   P3 --> P3b[P3b Own recipes]
   P3b --> P3c[P3c One flow]
-  P3c --> P4[P4 Later]
+  P3c --> P3d[P3d Diary]
+  P3d --> P4[P4 Later]
 ```
 
 ## Open decisions
@@ -59,6 +61,12 @@ A new recipe is written for the people eating, counted, scaled and shared at onc
 
 ---
 
+## P3d — Food diary (done 2026-12-26)
+
+What each person eats in a day, from words, a photo or a saved recipe ([design](superpowers/specs/2026-12-26-food-diary-design.md)).
+
+---
+
 ## P4 — Later
 
 After the core personalization loop works:
@@ -69,7 +77,7 @@ After the core personalization loop works:
 | Multi-day meal plans | Use daily budgets across breakfast/lunch/dinner |
 | Shopping list | Aggregate ingredients from one or more recipes |
 | Better cookbooks | Load new books and ground recipes in them. The old loader split by PDF page, not by recipe; do that better. It is in git history before this change |
-| Optional auth | Only if multi-device / multi-household hosting is needed |
+| Login and hosting | The owner plans to add login and run the app on their own server, which also opens it to phones. Login and HTTPS must come before hosting: the app holds body data and diaries |
 | Macro targets beyond kcal | Protein-focused goals, simple macro splits |
 
 ---

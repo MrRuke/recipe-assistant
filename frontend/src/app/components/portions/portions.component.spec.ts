@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { SavedRecipe } from '../../api/models/all.i';
 import { AdaptedPreview, Member, Portion, Portions } from '../../api/models/nutrition.i';
-import { makeFavorite, makeMember, makeRecipe } from '../../testing';
+import { makeEntry, makeFavorite, makeMember, makeRecipe } from '../../testing';
 import { PortionsComponent } from './portions.component';
 
 describe('PortionsComponent', () => {
@@ -181,5 +181,18 @@ describe('PortionsComponent', () => {
         fixture.componentRef.setInput('favorite', makeFavorite());
         await fixture.whenStable();
         expect(asked()).toBeDefined();
+    });
+
+    it('adds a portion to the diary once', async () => {
+        await show(people);
+        await answer({ portions: [portion('Anna', 50, 699)], leftover: null });
+        page.querySelector<HTMLElement>('.ate-btn')!.click();
+        const [request] = http.match(r => /^\/api\/diary\/1\/\d{4}-\d\d-\d\d\/portion$/.test(r.url));
+        expect(request.request.body).toEqual({ recipe_id: 7, member_ids: [1, 2], meal: 'dinner' });
+        request.flush(makeEntry());
+        await fixture.whenStable();
+        const button = page.querySelector<HTMLButtonElement>('.ate-btn')!;
+        expect(button.disabled).toBe(true);
+        expect(button.textContent).toContain('In the diary');
     });
 });

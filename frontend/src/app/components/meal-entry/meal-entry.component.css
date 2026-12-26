@@ -1,0 +1,120 @@
+:host {
+    display: block;
+}
+
+.ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.ways button {
+    margin: 0;
+}
+
+.photo-btn {
+    display: inline-flex;
+    margin: 0;
+    background: var(--panel);
+    cursor: pointer;
+}
+
+.photo-btn:focus-within {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+}
+
+/* Hidden from view only, so that it can still be reached with the keyboard. */
+.photo-btn input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    opacity: 0;
+}
+
+.photo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-top: 12px;
+}
+
+.photo img {
+    max-width: 200px;
+    max-height: 160px;
+    border-radius: var(--radius-s);
+}
+
+.rough .hint {
+    margin-top: 12px;
+}
+
+.draft {
+    margin-bottom: 28px;
+}
+
+.head .meal {
+    flex: 0 0 auto;
+    width: auto;
+}
+
+ul {
+    list-style: none;
+}
+
+.food {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+}
+
+.line strong {
+    flex: 1 1 160px;
+}
+
+.weight {
+    flex: none;
+}
+
+.grams {
+    width: 96px;
+    padding: 6px 12px;
+}
+
+.kcal {
+    width: 84px;
+    text-align: right;
+}
+
+.warning {
+    color: var(--warning);
+    font-weight: 600;
+}
+
+.change-food,
+.change-food:hover {
+    min-height: 32px;
+    padding: 0 6px;
+    background: none;
+    color: var(--link);
+    font-size: 0.92rem;
+    text-decoration: underline;
+}
+
+.total {
+    margin: 16px 0;
+    font-size: 1.2rem;
+}
+
+.actions button {
+    flex: 1;
+}

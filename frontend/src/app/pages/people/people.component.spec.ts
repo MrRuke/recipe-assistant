@@ -92,8 +92,9 @@ describe('PeopleComponent', () => {
     });
 
     it('removes a person after confirmation', async () => {
-        vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+        const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
         await click('.delete-person');
+        expect(confirm.mock.calls[0][0]).toContain('food diary');
         http.expectNone({ method: 'DELETE' });
         await click('.delete-person');
         http.expectOne({ method: 'DELETE', url: `${url}/1` }).flush({});

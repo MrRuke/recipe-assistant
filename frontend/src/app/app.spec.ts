@@ -21,7 +21,7 @@ describe('App', () => {
         const page = await openAt('/');
         expect(page.querySelector('h1')?.textContent).toContain('Culina');
         const tabs = [...page.querySelectorAll('.nav-btn')].map(tab => tab.textContent?.trim());
-        expect(tabs).toEqual(['Create recipe', 'My recipes', 'People']);
+        expect(tabs).toEqual(['Create recipe', 'My recipes', 'Diary', 'People']);
     });
 
     it('switches the language', async () => {
@@ -31,7 +31,7 @@ describe('App', () => {
         selector.dispatchEvent(new Event('change'));
         await new Promise(done => setTimeout(done));
         const tabs = [...page.querySelectorAll('.nav-btn')].map(tab => tab.textContent?.trim());
-        expect(tabs).toEqual(['Создать рецепт', 'Мои рецепты', 'Люди']);
+        expect(tabs).toEqual(['Создать рецепт', 'Мои рецепты', 'Дневник', 'Люди']);
         localStorage.clear();
     });
 });

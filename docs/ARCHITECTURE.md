@@ -53,19 +53,24 @@ See the [design](superpowers/specs/2026-12-26-ask-and-portion-design.md).
 | [`app/food_db.py`](../app/food_db.py) | USDA list, search, and the household's food list |
 | [`app/food_ai.py`](../app/food_ai.py) | Gemini: amounts to grams, ingredient names to USDA entries |
 | [`app/routers/foods.py`](../app/routers/foods.py) | Food search and corrections |
+| [`app/meal_reader.py`](../app/meal_reader.py) | Gemini: a described or photographed meal to foods and grams |
+| [`app/routers/diary.py`](../app/routers/diary.py) | What each person ate, per day |
 | [`app/routers/household.py`](../app/routers/household.py) | People and their daily targets |
 
 ### Frontend (`frontend/src/app/`)
 
 | Path | Responsibility |
 |------|----------------|
-| [`routes.ts`](../frontend/src/app/routes.ts) | `/` Generator, `/favorites` My recipes, `/recipes/new`, `/recipes/:id/edit`, `/people` |
+| [`routes.ts`](../frontend/src/app/routes.ts) | `/` Generator, `/favorites` My recipes, `/recipes/new`, `/recipes/:id/edit`, `/diary`, `/people` |
 | [`services/language.service.ts`](../frontend/src/app/services/language.service.ts), [`russian.ts`](../frontend/src/app/services/russian.ts) | English/Russian selector. English texts are the keys; `russian.spec.ts` checks every screen for leftover English |
 | [`api/api.service.ts`](../frontend/src/app/api/api.service.ts) | HTTP client for recipe API |
 | [`api/models/all.i.ts`](../frontend/src/app/api/models/all.i.ts) | `Recipe`, `Macros`, `Ingredient`, `SavedRecipe` |
 | [`pages/generator/`](../frontend/src/app/pages/generator/) | Ask, change and save a recipe, with portions |
 | [`pages/favorites/`](../frontend/src/app/pages/favorites/) | "My recipes": list / detail / delete, links to the form |
 | [`pages/recipe-form/`](../frontend/src/app/pages/recipe-form/) | Write a recipe, or edit any saved one |
+| [`pages/diary/`](../frontend/src/app/pages/diary/), [`components/meal-entry/`](../frontend/src/app/components/meal-entry/) | A person's day and week; read a meal from words or a photo and check it |
+| [`components/food-picker/`](../frontend/src/app/components/food-picker/) | Replace a food's values, from USDA or the package |
+| [`services/photo.service.ts`](../frontend/src/app/services/photo.service.ts) | Shrinks a photo and drops its location before it is sent |
 | [`pages/people/`](../frontend/src/app/pages/people/) | Add, edit and remove people |
 | [`components/nutrition-details/`](../frontend/src/app/components/nutrition-details/) | Calculate calories, show where they come from, correct them |
 | [`components/eaters/`](../frontend/src/app/components/eaters/), [`components/plates/`](../frontend/src/app/components/plates/) | Choose people and meal; show each portion |
@@ -101,7 +106,7 @@ Prefix: `/api/recipes`
 | `GET` `POST` | `/favorites/{id}/adapted` | Preview new amounts for people and a meal; save them as a new recipe |
 | `DELETE` | `/favorites/{id}` | Delete favorite |
 
-Outside that prefix: `GET /api/foods/usda?q=`, `PUT /api/foods`, and `GET POST PUT DELETE /api/household/members`.
+Outside that prefix: `GET /api/foods/usda?q=`, `PUT /api/foods`, `GET POST PUT DELETE /api/household/members`, and the diary under `/api/diary` (see its [design](superpowers/specs/2026-12-26-food-diary-design.md)).
 
 Health: `GET /` → `{"message": "API works"}`.
 
@@ -122,6 +127,8 @@ saved_recipes (
 
 - `foods`: values per 100 g, one row per ingredient name (lower-cased). `source` is `usda` (matched by AI), `ai` (AI estimate, no match found) or `own` (corrected by the household). Only a correction may replace an existing row.
 - `household_members`: people, with either body data or `own_daily_kcal`. Never sent to Gemini.
+
+- `diary_entries`: one row per meal, with `member_id`, `day` (local date), `meal` and `meal_json`. The JSON has the same shape as a recipe (`title`, `ingredients` with grams), so `recipe_nutrition` counts it on every read. Deleted together with the person.
 
 Ingredients in `recipe_json` gain `grams` and `grams_source` once calculated. Totals are not stored: `recipe_nutrition` works them out on every read, so a corrected food updates every recipe. See the [design](superpowers/specs/2026-12-26-portions-design.md).
 
@@ -172,10 +179,11 @@ Notes:
 | `/generate` and `/refine` with live Gemini | OK, about 5-15 s including the calories; within 2 kcal of the target |
 | `/save`, `DELETE /favorites/{id}` | OK |
 | Calorie calculation with live Gemini, all 8 saved recipes | OK, about 2-10 s each; 36 of 39 foods matched to USDA |
-| `pytest` | 112 pass, about 20 s |
+| `/api/diary/read` with live Gemini | OK, 3-7 s for typed meals. For photos only a drawn picture was tried, no real food photo |
+| `pytest` | 135 pass, about 20 s |
 | `ruff check` | Clean |
 | `ng build` | OK |
-| `ng test` | 84 pass |
+| `ng test` | 111 pass |
 | `ng lint` | Clean |
 | `start_all.py` | OK; the backend listens on this computer only. `launcher.py` reads `APP_HOST`, which the Dockerfile sets to `0.0.0.0` |
 | Docker | Not checked (the daemon was not running). It publishes ports 80 and 8000 to the network, and the app has no login |
@@ -191,10 +199,12 @@ Notes:
 5. AI can match a food to a similar one, for example processed cheese to cream cheese. The match is shown and can be corrected.
 
 6. When a request names its own calories, the app does not check that the recipe keeps to them. The dish is still shared in proportion to the people's targets, so one portion can be above the number asked for.
+7. Weights read from a photo are guesses, and hidden fat or sugar cannot be seen. The screen marks guessed weights.
 
 **Fragile**
 
-7. One SQLite connection is shared by all threads and opened at import time. It has no statement cache, because threads sharing a cached query mixed up each other's rows. `tests/conftest.py` redirects the path first.
+8. There is no login. Anyone who can open the app can read and change every diary, so add login and HTTPS before hosting it.
+9. One SQLite connection is shared by all threads and opened at import time. It has no statement cache, because threads sharing a cached query mixed up each other's rows. `tests/conftest.py` redirects the path first.
 
 ## Related docs
 

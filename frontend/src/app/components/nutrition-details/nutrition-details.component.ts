@@ -1,15 +1,17 @@
 import { Component, inject, input, output, signal } from '@angular/core';
-import { Observable, switchMap } from 'rxjs';
+import { Observable } from 'rxjs';
 import { NutritionService } from '../../api/nutrition.service';
 import { SavedRecipe } from '../../api/models/all.i';
-import { FoodCorrection, NutritionItem, UsdaFood } from '../../api/models/nutrition.i';
+import { NutritionItem } from '../../api/models/nutrition.i';
 import { ToastService } from '../../services/toast.service';
 import { LanguageService } from '../../services/language.service';
 import { Text } from '../../services/russian';
+import { FoodPickerComponent } from '../food-picker/food-picker.component';
 
 /** Shows how a dish's calories were counted and lets people correct any number. */
 @Component({
     selector: 'app-nutrition-details',
+    imports: [FoodPickerComponent],
     templateUrl: './nutrition-details.component.html',
     styleUrls: ['../../forms.css', './nutrition-details.component.css'],
 })
@@ -24,7 +26,6 @@ export class NutritionDetailsComponent {
     protected busy = signal(false);
     /** The ingredient whose food is being replaced. */
     protected editing = signal<number | null>(null);
-    protected found = signal<UsdaFood[] | null>(null);
 
     protected calculate(): void {
         this.run(
@@ -49,34 +50,12 @@ export class NutritionDetailsComponent {
 
     protected toggleEditing(index: number): void {
         this.editing.set(this.editing() === index ? null : index);
-        this.found.set(null);
     }
 
-    protected search(query: string): void {
-        if (!query.trim()) return;
-        this.nutritionService.searchFoods(query.trim()).subscribe({
-            next: ({ foods }) => this.found.set(foods),
-            error: (err) => this.report(err, 'Could not search the foods'),
-        });
-    }
-
-    protected savePackage(name: string, fields: HTMLInputElement[]): void {
-        const [kcal, protein_g, fat_g, carbs_g] = fields.map(field => field.valueAsNumber);
-        const nutrients = [protein_g, fat_g, carbs_g];
-        if (!(kcal >= 0 && kcal <= 900) || nutrients.some(value => !(value >= 0 && value <= 100))) {
-            this.toastService.show(this.t('Fill in all four values per 100 g'), 'error');
-            return;
-        }
-        this.correctFood({ name, kcal, protein_g, fat_g, carbs_g });
-    }
-
-    protected correctFood(food: FoodCorrection): void {
-        const refresh = this.nutritionService.calculate(this.favorite().id);
-        this.run(
-            this.nutritionService.correctFood(food).pipe(switchMap(() => refresh)),
-            'Could not save the food',
-            () => this.editing.set(null),
-        );
+    /** Counts again with the corrected food. */
+    protected useCorrection(): void {
+        this.editing.set(null);
+        this.calculate();
     }
 
     private run(request: Observable<SavedRecipe>, problem: Text, then?: (saved: SavedRecipe) => void): void {

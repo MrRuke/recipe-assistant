@@ -1,9 +1,11 @@
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { toObservable, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, Observable, of, switchMap, tap } from 'rxjs';
+import { DiaryService } from '../../api/diary.service';
 import { NutritionService } from '../../api/nutrition.service';
 import { SavedRecipe } from '../../api/models/all.i';
 import { AdaptedPreview, Meal, Member, Portions } from '../../api/models/nutrition.i';
+import { toDay } from '../../services/day';
 import { ToastService } from '../../services/toast.service';
 import { LanguageService } from '../../services/language.service';
 import { Text } from '../../services/russian';
@@ -20,6 +22,7 @@ import { PlatesComponent } from '../plates/plates.component';
 })
 export class PortionsComponent implements OnInit {
     private nutritionService = inject(NutritionService);
+    private diaryService = inject(DiaryService);
     private toastService = inject(ToastService);
 
     protected t = inject(LanguageService).t;
@@ -39,6 +42,8 @@ export class PortionsComponent implements OnInit {
 
     protected preview = signal<AdaptedPreview | null>(null);
     protected busy = signal(false);
+    /** People whose portion was added to the diary. */
+    protected logged = signal<number[]>([]);
 
     /** Whether the dish is noticeably too small or too large for the people eating. */
     protected canAdapt = computed(() => {
@@ -57,7 +62,10 @@ export class PortionsComponent implements OnInit {
     constructor() {
         // switchMap drops answers to questions that are no longer current.
         toObservable(this.question).pipe(
-            tap(() => this.preview.set(null)),
+            tap(() => {
+                this.preview.set(null);
+                this.logged.set([]);
+            }),
             switchMap(({ recipe, eating, meal, weight }) => eating.length
                 ? this.nutritionService.getPortions(recipe.id, eating, meal, weight).pipe(
                     catchError((err) => this.report(err, 'Could not work out the portions')))
@@ -88,6 +96,18 @@ export class PortionsComponent implements OnInit {
             'Could not work out the new amounts',
             // The choice may have changed while the answer was on its way.
             (preview) => { if (asked === this.question()) this.preview.set(preview); },
+        );
+    }
+
+    protected addToDiary(memberId: number): void {
+        const asked = this.question();
+        this.ask(
+            this.diaryService.addPortion(memberId, toDay(), asked.recipe.id, asked.eating, asked.meal),
+            'Could not save the meal',
+            () => {
+                if (asked === this.question()) this.logged.update(done => [...done, memberId]);
+                this.toastService.show(this.t('Added to today'), 'success');
+            },
         );
     }
 

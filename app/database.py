@@ -44,6 +44,17 @@ def init_sqlite():
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         )
     """)
+    # What people ate: names and grams. Calories are worked out on every read.
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS diary_entries (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            member_id INTEGER NOT NULL,
+            day TEXT NOT NULL,
+            meal TEXT NOT NULL,
+            meal_json TEXT NOT NULL,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
     conn.commit()
     return conn
 

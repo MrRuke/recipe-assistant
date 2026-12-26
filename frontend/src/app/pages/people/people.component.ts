@@ -88,7 +88,7 @@ export class PeopleComponent implements OnInit {
     }
 
     protected remove(member: Member): void {
-        if (!confirm(this.t('Remove {name}?', { name: member.name }))) return;
+        if (!confirm(this.t('Remove {name} and their food diary?', { name: member.name }))) return;
         this.nutritionService.deleteMember(member.id).subscribe({
             next: () => this.load(),
             error: (err) => {

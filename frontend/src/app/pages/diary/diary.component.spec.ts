@@ -1,0 +1,158 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { DiaryDay } from '../../api/models/diary.i';
+import { Member } from '../../api/models/nutrition.i';
+import { ToastService } from '../../services/toast.service';
+import { makeDay, makeEntry, makeMember } from '../../testing';
+import { DiaryComponent } from './diary.component';
+
+describe('DiaryComponent', () => {
+    const people = [makeMember(1, 'Anna'), makeMember(2, 'Boris')];
+    let fixture: ComponentFixture<DiaryComponent>;
+    let page: HTMLElement;
+    let http: HttpTestingController;
+    let toasts: string[];
+
+    beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date(2026, 11, 26, 13, 0));
+        localStorage.clear();
+    });
+    afterEach(() => {
+        vi.useRealTimers();
+        localStorage.clear();
+    });
+
+    async function open(members: Member[] = people): Promise<void> {
+        TestBed.configureTestingModule({
+            providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+        });
+        http = TestBed.inject(HttpTestingController);
+        toasts = [];
+        TestBed.inject(ToastService).getToast$().subscribe(toast => toasts.push(toast.msg));
+        fixture = TestBed.createComponent(DiaryComponent);
+        page = fixture.nativeElement;
+        fixture.detectChanges();
+        http.expectOne('/api/household/members').flush({ members });
+        await fixture.whenStable();
+    }
+
+    async function answer(url: string, day: DiaryDay = makeDay()): Promise<void> {
+        http.expectOne({ method: 'GET', url }).flush(day);
+        await fixture.whenStable();
+    }
+
+    async function click(selector: string, index = 0): Promise<void> {
+        page.querySelectorAll<HTMLElement>(selector)[index].click();
+        await fixture.whenStable();
+    }
+
+    it('invites to add people first', async () => {
+        await open([]);
+        expect(page.querySelector('a')?.getAttribute('href')).toBe('/people');
+        expect(page.querySelector('app-meal-entry')).toBeNull();
+    });
+
+    it('shows today: eaten, target and what is left', async () => {
+        await open();
+        await answer('/api/diary/1/2026-12-26');
+        expect(page.querySelector('.summary')?.textContent).toContain('847');
+        expect(page.querySelector('.summary')?.textContent).toContain('of 2000 kcal');
+        expect(page.querySelector('.left')?.textContent).toContain('1153 kcal left');
+        expect(page.querySelector('.entry')?.textContent).toContain('Fish');
+    });
+
+    it('says calmly when the day is over the target', async () => {
+        await open();
+        const macros = { calories: 2150, protein_g: 1, fat_g: 1, carbs_g: 1 };
+        await answer('/api/diary/1/2026-12-26', makeDay({ macros }));
+        expect(page.querySelector('.left')?.textContent).toContain('150 kcal over');
+    });
+
+    it('switches the person and remembers it', async () => {
+        await open();
+        await answer('/api/diary/1/2026-12-26');
+        await click('.who button', 1);
+        await answer('/api/diary/2/2026-12-26');
+        fixture.destroy();
+        TestBed.resetTestingModule();
+        await open();
+        await answer('/api/diary/2/2026-12-26');
+    });
+
+    it('walks through the days, but not into the future', async () => {
+        await open();
+        await answer('/api/diary/1/2026-12-26');
+        expect(page.querySelector<HTMLButtonElement>('.next-day')!.disabled).toBe(true);
+        await click('.previous-day');
+        await answer('/api/diary/1/2026-12-25', makeDay({ day: '2026-12-25', entries: [] }));
+        expect(page.querySelector<HTMLButtonElement>('.next-day')!.disabled).toBe(false);
+        await click('.week button', 0);
+        await answer('/api/diary/1/2026-12-20');
+    });
+
+    it('adds a checked meal to the day shown', async () => {
+        await open();
+        await answer('/api/diary/1/2026-12-26');
+        await click('.previous-day');
+        await answer('/api/diary/1/2026-12-25');
+        const meal = { meal: 'lunch' as const, title: 'Soup', items: [] };
+        fixture.componentInstance['saveMeal'](meal);
+        const request = http.expectOne({ method: 'POST', url: '/api/diary/1/2026-12-25' });
+        expect(request.request.body).toEqual(meal);
+        request.flush(makeEntry());
+        await answer('/api/diary/1/2026-12-25');
+    });
+
+    it('changes a meal', async () => {
+        await open();
+        await answer('/api/diary/1/2026-12-26');
+        await click('.edit-entry');
+        await click('app-meal-entry .save-btn');
+        http.expectOne({ method: 'PUT', url: '/api/diary/entries/3' }).flush(makeEntry());
+        await answer('/api/diary/1/2026-12-26');
+        expect(page.querySelector('.draft')).toBeNull();
+    });
+
+    it('removes a meal after confirmation', async () => {
+        await open();
+        await answer('/api/diary/1/2026-12-26');
+        vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+        await click('.delete-entry');
+        http.expectNone({ method: 'DELETE' });
+        await click('.delete-entry');
+        http.expectOne({ method: 'DELETE', url: '/api/diary/entries/3' }).flush({});
+        await answer('/api/diary/1/2026-12-26');
+    });
+
+    it('repeats an old meal today without reading it again', async () => {
+        await open();
+        await answer('/api/diary/1/2026-12-26');
+        await click('.previous-day');
+        await answer('/api/diary/1/2026-12-25', makeDay({ day: '2026-12-25' }));
+        await click('.repeat-entry');
+        const request = http.expectOne({ method: 'POST', url: '/api/diary/1/2026-12-26' });
+        expect(request.request.body).toEqual({
+            meal: 'lunch', title: 'Fish', items: [
+                { name: 'Salmon', grams: 400, grams_source: 'amount' },
+                { name: 'Garlic', grams: 10, grams_source: 'ai' },
+            ],
+        });
+        request.flush(makeEntry());
+        await answer('/api/diary/1/2026-12-26');
+        expect(toasts).toEqual(['Added to today']);
+    });
+
+    it('keeps the draft when saving fails', async () => {
+        await open();
+        await answer('/api/diary/1/2026-12-26');
+        await click('.edit-entry');
+        await click('app-meal-entry .save-btn');
+        http.expectOne({ method: 'PUT', url: '/api/diary/entries/3' }).flush('', { status: 500, statusText: 'Error' });
+        await fixture.whenStable();
+        expect(toasts).toEqual(['Could not save the meal']);
+        expect(page.querySelector('.draft')).not.toBeNull();
+    });
+});

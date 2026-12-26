@@ -55,4 +55,7 @@ async def update_member(member_id: int, member: MemberInput):
 async def delete_member(member_id: int):
     with sqlite_conn:
         sqlite_conn.execute("DELETE FROM household_members WHERE id = ?", (member_id,))
+        sqlite_conn.execute(
+            "DELETE FROM diary_entries WHERE member_id = ?", (member_id,)
+        )
     return {"status": "success"}

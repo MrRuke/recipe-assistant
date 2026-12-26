@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { Portions } from '../../api/models/nutrition.i';
 import { LanguageService } from '../../services/language.service';
 
@@ -11,4 +11,7 @@ import { LanguageService } from '../../services/language.service';
 export class PlatesComponent {
     protected t = inject(LanguageService).t;
     portions = input.required<Portions>();
+    /** People whose portion is already in the diary; null hides the buttons. */
+    logged = input<number[] | null>(null);
+    ate = output<number>();
 }

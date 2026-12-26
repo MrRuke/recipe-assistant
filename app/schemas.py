@@ -1,3 +1,5 @@
+import base64
+import binascii
 from typing import Annotated, List, Literal, Self
 
 from pydantic import BaseModel, Field, StringConstraints, model_validator
@@ -94,6 +96,49 @@ class MemberInput(BaseModel):
         if self.goal == "lose" and bmi < 18.5:
             raise ValueError("This weight is already low; losing more is not advised")
         return self
+
+
+class MealToRead(BaseModel):
+    """A meal described in words, shown on a JPEG photo (base64), or both."""
+
+    text: Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)] = ""
+    photo: Annotated[str, StringConstraints(max_length=8_000_000)] | None = None
+    language: Literal["en", "ru"] = "en"
+
+    @model_validator(mode="after")
+    def check_content(self) -> Self:
+        photo = self.photo_bytes()
+        if not self.text and not photo:
+            raise ValueError("Describe the meal or add a photo")
+        if photo and not photo.startswith(b"\xff\xd8\xff"):
+            raise ValueError("The photo must be a JPEG")
+        return self
+
+    def photo_bytes(self) -> bytes | None:
+        if not self.photo:
+            return None
+        try:
+            return base64.b64decode(self.photo, validate=True)
+        except binascii.Error:
+            raise ValueError("The photo is damaged")
+
+
+class EatenFoodInput(BaseModel):
+    name: RequiredText
+    grams: float = Field(gt=0, le=5000)
+    grams_source: Literal["amount", "ai", "own"] = "own"
+
+
+class DiaryMealInput(BaseModel):
+    meal: Meal
+    title: RequiredText
+    items: list[EatenFoodInput] = Field(min_length=1)
+
+
+class DiaryPortionInput(BaseModel):
+    recipe_id: int
+    member_ids: list[int] = Field(min_length=1)
+    meal: Meal
 
 
 class ParseRequest(BaseModel):

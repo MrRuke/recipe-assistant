@@ -68,31 +68,3 @@ details input {
     font-size: 0.92rem;
     text-decoration: underline;
 }
-
-.editor {
-    padding: 18px;
-    border-radius: var(--radius-s);
-    background: var(--peach);
-}
-
-.editor .plain-btn {
-    background: var(--panel);
-}
-
-.found {
-    justify-content: flex-start;
-    width: 100%;
-    margin-bottom: 6px;
-    border-radius: var(--radius-s);
-    font-weight: 600;
-    text-align: left;
-}
-
-.package {
-    flex-wrap: wrap;
-    margin-top: 8px;
-}
-
-.package label {
-    flex: 1 1 90px;
-}

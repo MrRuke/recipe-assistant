@@ -6,7 +6,7 @@ import { SavedRecipe } from './api/models/all.i';
 import { App } from './app';
 import { routes } from './routes';
 import { LanguageService } from './services/language.service';
-import { makeFavorite, makeMember, makeNutrition } from './testing';
+import { makeDay, makeEntry, makeFavorite, makeMember, makeNutrition } from './testing';
 
 /** Every screen must be fully Russian; only names from the test data may stay in Latin letters. */
 describe('Russian interface', () => {
@@ -46,6 +46,10 @@ describe('Russian interface', () => {
             http.match('/api/recipes/generate').forEach(r => r.flush({
                 recipe_data: favorite().recipe_data, nutrition: counted ? favorite().nutrition : null, portions: counted ? portions : null,
             }));
+            http.match('/api/diary/read').forEach(r => r.flush({ title: 'Обед', items: favorite().nutrition!.items.slice(0, 2) }));
+            http.match(r => /^\/api\/diary\/1\//.test(r.url)).forEach(r => r.flush(makeDay({
+                entries: [makeEntry({ title: 'Обед', items: favorite().nutrition!.items.slice(0, 2) })],
+            })));
             http.match('/api/recipes/save').forEach(r => r.flush(favorite()));
             http.match('/api/household/members').forEach(r => r.flush({ members: [makeMember(1, 'Anna')] }));
             http.match(r => r.url.endsWith('/portions')).forEach(r => r.flush(portions));
@@ -56,6 +60,7 @@ describe('Russian interface', () => {
         };
         await TestBed.inject(Router).navigateByUrl(url);
         await answer();
+        await answer(); // the diary asks for its day only after the people
         for (const selector of clicks) {
             page.querySelector<HTMLElement>(selector)!.click();
             await answer();
@@ -78,6 +83,8 @@ describe('Russian interface', () => {
         ['people', '/people', []],
         ['new person', '/people', ['.add-person']],
         ['person with own number', '/people', ['.edit-person']],
+        ['diary', '/diary', []],
+        ['diary entry', '/diary', ['.edit-entry', '.change-food']],
         ['new recipe with portions', '/', ['.idea', '.search-box button']],
         ['new recipe after saving', '/', ['.idea', '.search-box button', '.save-btn']],
     ];

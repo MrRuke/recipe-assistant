@@ -1,0 +1,73 @@
+@if (members(); as people) {
+@if (people.length === 0) {
+<div class="panel">
+    <h2>{{ t('Diary') }}</h2>
+    <p>{{ t('Add the people first: each person has their own diary and daily calories.') }} <a routerLink="/people">{{ t('Add people') }}</a></p>
+</div>
+} @else {
+<div class="top">
+    <div class="who">
+        @for (member of people; track member.id) {
+        <button type="button" class="plain-btn" [class.chosen]="member.id === person()"
+            [attr.aria-pressed]="member.id === person()" (click)="show(member.id, day())">{{ member.name }}</button>
+        }
+    </div>
+    <div class="days">
+        <button type="button" class="plain-btn icon-btn previous-day" (click)="move(-1)" [attr.aria-label]="t('Previous day')">
+            <app-icon name="back" /></button>
+        <input type="date" class="date" [value]="day()" [max]="today()" #date [attr.aria-label]="t('Day')"
+            (change)="show(person()!, date.value)">
+        <button type="button" class="plain-btn icon-btn next-day" [disabled]="day() >= today()" (click)="move(1)"
+            [attr.aria-label]="t('Next day')"><app-icon name="back" /></button>
+    </div>
+</div>
+
+<div class="panel">
+    @if (shown(); as current) {
+    <div class="summary">
+        <div>
+            <p class="eaten"><strong>{{ current.macros.calories }}</strong> {{ t('of {n} kcal', { n: current.target_kcal }) }}</p>
+            <div class="meter" aria-hidden="true"><span [style.width.%]="filled()"></span></div>
+            <p class="left">{{ left() >= 0 ? t('{n} kcal left', { n: left() }) : t('{n} kcal over', { n: -left() }) }}</p>
+        </div>
+        <app-macros [macros]="current.macros" />
+    </div>
+    }
+
+    @for (current of [form()]; track current.id) {
+    <app-meal-entry [entry]="current.entry" [saving]="saving()" (save)="saveMeal($event)" (cancelled)="resetForm()" />
+    }
+
+    @if (shown(); as current) {
+    @for (entry of current.entries; track entry.id) {
+    <div class="entry">
+        <div class="dish">
+            <small>{{ t(entry.meal) }}</small>
+            <strong>{{ entry.title }}</strong>
+        </div>
+        <span class="kcal">{{ entry.macros.calories }} {{ t('kcal') }}</span>
+        <div class="entry-actions">
+            <button type="button" class="plain-btn repeat-entry" [disabled]="saving()" (click)="repeat(entry)">{{ t('Eat again') }}</button>
+            <button type="button" class="plain-btn edit-entry" (click)="edit(entry)">{{ t('Edit') }}</button>
+            <button type="button" class="plain-btn icon-btn delete-entry" (click)="remove(entry)"
+                [attr.aria-label]="t('Remove {name}', { name: entry.title })"><app-icon name="trash" /></button>
+        </div>
+    </div>
+    } @empty {
+    <p class="hint">{{ t('Nothing written down for this day yet.') }}</p>
+    }
+
+    <h3>{{ t('Seven days') }}</h3>
+    <div class="week">
+        @for (past of current.week; track past.day) {
+        <button type="button" class="plain-btn" [class.chosen]="past.day === day()" (click)="show(person()!, past.day)">
+            <span>{{ weekday(past.day) }}</span>
+            <strong>{{ past.calories ?? '—' }}</strong>
+        </button>
+        }
+    </div>
+    <p class="hint">{{ t('A guide for cooking, not medical advice. It does not fit pregnancy or illness.') }}</p>
+    }
+</div>
+}
+}

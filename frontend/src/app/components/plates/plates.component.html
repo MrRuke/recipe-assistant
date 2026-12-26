@@ -9,6 +9,11 @@
     <span>{{ portion.macros.calories }} {{ t('kcal') }} <small>({{ t('target {n}', { n: portion.target_kcal }) }})</small></span>
     <small>{{ t('Protein') }} {{ portion.macros.protein_g }} {{ t('g') }}, {{ t('Fat') }} {{ portion.macros.fat_g }} {{ t('g') }},
         {{ t('Carbs') }} {{ portion.macros.carbs_g }} {{ t('g') }}</small>
+    @if (logged(); as done) {
+    <button type="button" class="plain-btn ate-btn" [disabled]="done.includes(portion.member_id)" (click)="ate.emit(portion.member_id)">
+        {{ t(done.includes(portion.member_id) ? 'In the diary' : 'I ate this') }}
+    </button>
+    }
 </div>
 }
 </div>
