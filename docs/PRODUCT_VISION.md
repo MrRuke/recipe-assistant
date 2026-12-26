@@ -35,6 +35,14 @@ Local, personal use first: one household cooking together (couple, family, roomm
 
 The kitchen still cooks one dish; the app tells each person their share.
 
+## Second user story: our own recipes
+
+> As someone who cooks from memory,  
+> I want to write down a recipe I made and later ask for it **adapted to different people or calories**,  
+> so we do not forget our recipes and can reuse them for any meal.
+
+A recipe the household wrote is as important as one from a book. Adapting keeps the original and shows the new amounts for this meal.
+
 ## Product principles
 
 1. **Cookbooks first** — Prefer RAG retrieval from the user’s PDFs; fall back to model knowledge only when the knowledge base is weak.
@@ -55,10 +63,12 @@ The kitchen still cooks one dish; the app tells each person their share.
 
 ## Feature scope
 
-### In scope for the personalization destination (P1–P3)
+### In scope for the personalization destination (P1–P3b)
 
 - Save multiple household members (name, height, weight, age, sex, activity, goal)
 - Compute daily kcal and meal budgets
+- Write, edit and keep the household's own recipes
+- Adapt any saved recipe to selected members and a meal
 - Generate/refine recipes with `portions[]` per selected member
 - UI to manage members, select who is eating, and display per-person grams/kcal
 
@@ -80,7 +90,7 @@ The kitchen still cooks one dish; the app tells each person their share.
 | Whole-recipe macros | Per-person portions + macros |
 | Favorites of full recipes | Favorites that can include portion snapshots |
 | Catalog of cookbook titles | Still useful as query shortcuts |
-| Orphan single-user settings WIP | Replaced/evolved into **household members** |
+| Hand-written recipes, and editing any saved one | Adapting any saved recipe |
 
 ## Related docs
 

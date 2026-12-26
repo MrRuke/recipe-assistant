@@ -11,4 +11,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
+# Inside a container the app must listen on all interfaces to be reachable.
+ENV APP_HOST=0.0.0.0
+
 CMD ["python", "launcher.py"]

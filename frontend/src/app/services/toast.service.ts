@@ -2,21 +2,21 @@ import { Injectable } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
 
 interface ToastMessage {
-  msg: string;
-  duration?: number;
+    msg: string;
+    duration: number;
 }
 
 @Injectable({
-  providedIn: 'root'
+    providedIn: 'root'
 })
 export class ToastService {
-  private toastSubject = new Subject<ToastMessage>();
+    private toastSubject = new Subject<ToastMessage>();
 
-  show(message: string, duration: number = 3000): void {
-    this.toastSubject.next({ msg: message, duration });
-  }
+    show(message: string, duration = 3000): void {
+        this.toastSubject.next({ msg: message, duration });
+    }
 
-  getToast$(): Observable<ToastMessage> {
-    return this.toastSubject.asObservable();
-  }
+    getToast$(): Observable<ToastMessage> {
+        return this.toastSubject.asObservable();
+    }
 }

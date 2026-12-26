@@ -1,15 +1,20 @@
-import { Component, inject, signal } from '@angular/core';
-import { RecipeService, Test } from '../../api/api.service';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { RecipeService } from '../../api/api.service';
+import { CatalogGroup } from '../../api/models/all.i';
+import { ToastService } from '../../services/toast.service';
 
 @Component({
     selector: 'app-catalog',
+    imports: [RouterLink],
     templateUrl: './catalog.component.html',
     styleUrl: './catalog.component.css',
 })
-export class CatalogComponent {
+export class CatalogComponent implements OnInit {
     private recipeService = inject(RecipeService);
+    private toastService = inject(ToastService);
 
-    protected catalog = signal<Test[]>([]);
+    protected catalog = signal<CatalogGroup[]>([]);
 
     ngOnInit() {
         this.loadCatalog();
@@ -18,7 +23,10 @@ export class CatalogComponent {
     loadCatalog() {
         this.recipeService.getCatalog().subscribe({
             next: (res) => this.catalog.set(res.catalog),
-            error: (err) => console.error('Error:', err)
+            error: (err) => {
+                console.error('Error:', err);
+                this.toastService.show('Could not load the catalog');
+            }
         });
     }
 }

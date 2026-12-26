@@ -7,10 +7,11 @@
     </div>
 
     <div class="nav-tabs">
-        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-btn">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="createTabMatch" class="nav-btn">
             Create recipe
         </a>
-        <a routerLink="/favorites" routerLinkActive="active" class="nav-btn">My favories</a>
+        <a routerLink="/favorites" routerLinkActive="active" class="nav-btn">My recipes</a>
+        <a routerLink="/people" routerLinkActive="active" class="nav-btn">People</a>
         <a routerLink="/catalog" routerLinkActive="active" class="nav-btn">Catalog</a>
     </div>
 

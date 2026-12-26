@@ -1,0 +1,70 @@
+<div class="form-card">
+    <h2>{{ recipeId ? 'Edit recipe' : 'Write a recipe' }}</h2>
+
+    @if (!recipeId) {
+    <div class="rough">
+        <label for="rough-text">Write it roughly, and AI will sort it into the form</label>
+        <textarea id="rough-text" data-field="rough-text" rows="4" maxlength="10000" [formControl]="roughText"
+            placeholder="For example: fried 400 g chicken with an onion, added cream, about 30 min"></textarea>
+        <button type="button" class="fill-btn" (click)="fillFromText()"
+            [disabled]="busy() || !roughText.value.trim()">
+            {{ busy() === 'sorting' ? 'Sorting...' : 'Fill the form' }}
+        </button>
+    </div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="save()">
+        <fieldset [disabled]="busy()">
+            <label for="title">Name</label>
+            <input id="title" data-field="title" formControlName="title">
+
+            <div class="row">
+                <div class="short">
+                    <label for="servings">Feeds (people)</label>
+                    <input id="servings" data-field="servings" type="number" min="1" formControlName="servings">
+                </div>
+                <div class="short">
+                    <label for="time">Time (minutes)</label>
+                    <input id="time" data-field="time" type="number" min="1" formControlName="prep_time_minutes">
+                </div>
+            </div>
+
+            <h3>Ingredients</h3>
+            <div formArrayName="ingredients">
+                @for (row of form.controls.ingredients.controls; track row) {
+                <div class="row" [formGroupName]="$index">
+                    <input data-field="ingredient-name" formControlName="name" placeholder="Ingredient"
+                        aria-label="Ingredient">
+                    <input data-field="ingredient-amount" class="amount" formControlName="amount"
+                        placeholder="Amount" aria-label="Amount">
+                    <button type="button" class="plain-btn remove-ingredient" aria-label="Remove ingredient"
+                        (click)="form.controls.ingredients.removeAt($index)">✕</button>
+                </div>
+                }
+            </div>
+            <button type="button" class="plain-btn add-ingredient" (click)="addIngredient()">+ Add ingredient</button>
+
+            <h3>Steps</h3>
+            <div formArrayName="steps">
+                @for (row of form.controls.steps.controls; track row) {
+                <div class="row">
+                    <textarea data-field="step" rows="2" [formControlName]="$index"
+                        [attr.aria-label]="'Step ' + ($index + 1)"></textarea>
+                    <button type="button" class="plain-btn remove-step" aria-label="Remove step"
+                        (click)="form.controls.steps.removeAt($index)">✕</button>
+                </div>
+                }
+            </div>
+            <button type="button" class="plain-btn add-step" (click)="addStep()">+ Add step</button>
+
+            <h3><label for="notes">Notes</label></h3>
+            <textarea id="notes" data-field="notes" rows="2" formControlName="notes"
+                placeholder="Less salt next time"></textarea>
+
+            <div class="row actions">
+                <button type="button" class="plain-btn" routerLink="/favorites">Cancel</button>
+                <button type="submit" class="save-btn">{{ busy() === 'saving' ? 'Saving...' : 'Save' }}</button>
+            </div>
+        </fieldset>
+    </form>
+</div>

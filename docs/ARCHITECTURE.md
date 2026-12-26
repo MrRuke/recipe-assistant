@@ -15,7 +15,7 @@ Local, single-user **AI Recipe Assistant**: PDF cookbooks are embedded into Chro
 | PDF | PyPDF |
 | Ops | `docker-compose.yml`, `start_all.py`, `launcher.py` |
 
-There is no auth, ORM, or multi-tenant isolation.
+There is no auth, ORM, or multi-tenant isolation. Behaviour below was last checked by running the app on 2026-12-26 (Python 3.14, Node 24).
 
 ## High-level data flow
 
@@ -53,30 +53,39 @@ flowchart LR
 | [`app/database.py`](../app/database.py) | SQLite init + Chroma client/collection |
 | [`app/schemas.py`](../app/schemas.py) | Pydantic request/recipe shapes |
 | [`app/ai_service.py`](../app/ai_service.py) | RAG generate + refine + Gemini schema/prompts |
-| [`app/routers/recipes.py`](../app/routers/recipes.py) | HTTP API for generate/refine/save/favorites/catalog |
-| [`app/routers/settings.py`](../app/routers/settings.py) | **Orphan WIP** — single-user settings router (not mounted) |
+| [`app/routers/recipes.py`](../app/routers/recipes.py) | HTTP API for recipes and the catalog |
+| [`app/recipe_edits.py`](../app/recipe_edits.py) | What the server sets when a recipe is written or edited by hand |
+| [`app/nutrition.py`](../app/nutrition.py) | All calorie and portion arithmetic; pure functions |
+| [`app/food_db.py`](../app/food_db.py) | USDA list, search, and the household's food list |
+| [`app/food_ai.py`](../app/food_ai.py) | Gemini: amounts to grams, ingredient names to USDA entries |
+| [`app/routers/foods.py`](../app/routers/foods.py) | Food search and corrections |
+| [`app/routers/household.py`](../app/routers/household.py) | People and their daily targets |
 
 ### Frontend (`frontend/src/app/`)
 
 | Path | Responsibility |
 |------|----------------|
-| [`routes.ts`](../frontend/src/app/routes.ts) | `/` Generator, `/favorites`, `/catalog` |
+| [`routes.ts`](../frontend/src/app/routes.ts) | `/` Generator, `/favorites` My recipes, `/recipes/new`, `/recipes/:id/edit`, `/people`, `/catalog` |
 | [`api/api.service.ts`](../frontend/src/app/api/api.service.ts) | HTTP client for recipe API |
 | [`api/models/all.i.ts`](../frontend/src/app/api/models/all.i.ts) | `Recipe`, `Macros`, `Ingredient`, `SavedRecipe` |
 | [`pages/generator/`](../frontend/src/app/pages/generator/) | Generate / refine / save UX |
-| [`pages/favorites/`](../frontend/src/app/pages/favorites/) | List / detail / delete favorites |
+| [`pages/favorites/`](../frontend/src/app/pages/favorites/) | "My recipes": list / detail / delete, links to the form |
+| [`pages/recipe-form/`](../frontend/src/app/pages/recipe-form/) | Write a recipe, or edit any saved one |
+| [`pages/people/`](../frontend/src/app/pages/people/) | Add, edit and remove people |
+| [`components/nutrition-details/`](../frontend/src/app/components/nutrition-details/) | Calculate calories, show where they come from, correct them |
+| [`components/portions/`](../frontend/src/app/components/portions/) | Share a dish between people |
 | [`pages/catalog/`](../frontend/src/app/pages/catalog/) | Cookbook TOC groups |
-| [`pages/settings/`](../frontend/src/app/pages/settings/) | **Orphan WIP** — single-profile UI (not routed/nav-linked) |
 | [`components/card.component/`](../frontend/src/app/components/card.component/) | Recipe display |
-| [`services/language.service.ts`](../frontend/src/app/services/language.service.ts) | EN/RU copy (partially used) |
+| [`components/toast.component/`](../frontend/src/app/components/toast.component/) + [`services/toast.service.ts`](../frontend/src/app/services/toast.service.ts) | Toast messages |
 
 ### Scripts
 
 | Path | Responsibility |
 |------|----------------|
-| [`scripts/ingest.py`](../scripts/ingest.py) | PDF → ~800-char chunks → embeddings → Chroma (`BOOKS = ["book1.pdf"]`) |
-| [`scripts/extract_catalog.py`](../scripts/extract_catalog.py) | TOC pages → Gemini → grouped catalog JSON |
+| [`scripts/ingest.py`](../scripts/ingest.py) | PDF → chunks → embeddings → Chroma (`BOOKS = ["book1.pdf"]`) |
+| [`scripts/extract_catalog.py`](../scripts/extract_catalog.py) | TOC pages → Gemini → grouped catalog JSON (`BOOKS_TOC` maps each PDF to 0-based page indexes) |
 | [`scripts/inspect_db.py`](../scripts/inspect_db.py) | Debug Chroma dump |
+| [`scripts/build_usda_foods.py`](../scripts/build_usda_foods.py) | USDA download → `data/usda_foods.csv`; only needed to renew it |
 
 ## API surface (mounted)
 
@@ -87,9 +96,17 @@ Prefix: `/api/recipes`
 | `POST` | `/generate` | RAG + Gemini recipe |
 | `POST` | `/refine` | Modify existing recipe |
 | `POST` | `/save` | Persist favorite |
-| `GET` | `/favorites` | List favorites |
+| `POST` | `/own` | Save a hand-written recipe |
+| `POST` | `/parse` | Rough notes → form fields via Gemini; saves nothing |
+| `GET` | `/favorites` | List all saved recipes |
+| `PUT` | `/favorites/{id}` | Edit a saved recipe |
+| `POST` | `/favorites/{id}/nutrition` | Work out grams and foods, asking Gemini only about unknown ones |
+| `PUT` | `/favorites/{id}/grams` | Correct one ingredient's grams |
+| `GET` | `/favorites/{id}/portions` | Share the dish between people for a meal |
 | `DELETE` | `/favorites/{id}` | Delete favorite |
 | `GET` | `/catalog` | Cookbook TOC catalog |
+
+Outside that prefix: `GET /api/foods/usda?q=`, `PUT /api/foods`, and `GET POST PUT DELETE /api/household/members`.
 
 Health: `GET /` → `{"message": "API works"}`.
 
@@ -106,13 +123,32 @@ saved_recipes (
 )
 ```
 
-No household members, servings, or nutrition targets are persisted in the runnable schema.
+### SQLite: calories and people
+
+- `foods`: values per 100 g, one row per ingredient name (lower-cased). `source` is `usda` (matched by AI), `ai` (AI estimate, no match found) or `own` (corrected by the household). Only a correction may replace an existing row.
+- `household_members`: people, with either body data or `own_daily_kcal`. Never sent to Gemini.
+
+Ingredients in `recipe_json` gain `grams` and `grams_source` once calculated. Totals are not stored: `recipe_nutrition` works them out on every read, so a corrected food updates every recipe. See the [design](superpowers/specs/2026-12-26-portions-design.md).
+
+The household's `data/pp_recipes.db` also holds two tables that no code uses:
+
+| Table | Rows | Notes |
+|-------|------|-------|
+| `favorite_recipes` | 3 | Older favorites. Copied into `saved_recipes` on 2026-12-26; the originals were kept |
+| `user_settings` | 1 | From a removed single-profile settings feature: `height_cm`, `weight_kg`, `goal` |
+
+Do not drop `user_settings` without migrating its row. A backup from before the copy is in `data/pp_recipes.backup-2026-12-26.db`.
 
 ### ChromaDB — `pp_recipes_knowledge`
 
 - Documents: text chunks from PDFs
 - Embeddings: Gemini embedding vectors
-- Optional metadata: `{ "source": "<filename.pdf>" }`
+- Metadata: `{ "source": "<filename.pdf>" }`
+- Currently 48 chunks from one 71-page Russian cookbook; 3072-dimension vectors, L2 distance
+
+The chunker splits on blank lines, but PyPDF output has them only between some pages. Chunks therefore follow page boundaries, not recipes: the median is about 1,200 characters, the largest 16,102 (front matter), and 13 chunks contain more than one recipe title.
+
+46 chunks contain an ingredient table with weights in grams (`Норма вложения (г)`), but only 2 mention calories. The book supplies ingredient amounts; it does not supply nutrition values.
 
 ### Catalog — `data/catalog.json`
 
@@ -141,9 +177,13 @@ Produced by Gemini structured output in [`app/ai_service.py`](../app/ai_service.
 
 Notes:
 
-- Macros are **whole-recipe AI estimates**, not per person.
+- Macros are **AI estimates** and nothing says whether they cover the whole dish or one serving. They can contradict the ingredients: a live test returned 360 g of chicken breast labelled 400 kcal and 45 g protein, although that much raw chicken alone has roughly 80 g protein.
 - Ingredient `amount` is free-text (e.g. `"200g"`), not structured grams.
-- No `servings`, `portions`, or member IDs.
+- No `portions` or member IDs.
+- Saved recipes may also have `source` (`"own"` when hand-written, absent for AI), `servings` and `notes`. Older rows lack them.
+- `macros` is null for hand-written recipes and for AI recipes whose ingredients were edited, because the old numbers no longer apply. `prep_time_minutes` can be null too.
+- `macros` stays an AI estimate and the UI labels it so. Calculated values are returned next to the recipe as `nutrition`, for saved recipes only.
+- Asking in plain text for one 400 kcal and one 600 kcal portion returned a single 400 kcal recipe with no split.
 
 ## AI / RAG behavior
 
@@ -160,34 +200,41 @@ Notes:
 2. Require macro recalculation when ingredients change.
 3. Same JSON schema.
 
-## Settings WIP (not integrated)
+## What works
 
-A partial single-user profile feature exists on disk but is **not part of the runnable app**:
-
-| Piece | Status |
+| Check | Result |
 |-------|--------|
-| [`app/routers/settings.py`](../app/routers/settings.py) | Present; expects `user_settings` + `UserSettingsSchema` |
-| [`app/schemas.py`](../app/schemas.py) | **Missing** `UserSettingsSchema` |
-| [`app/database.py`](../app/database.py) | **Missing** `user_settings` table |
-| [`app/main.py`](../app/main.py) | Settings router **not mounted** |
-| Settings Angular page | Present under `pages/settings/` |
-| Routes / nav | Settings **not linked** |
-| `RecipeService` settings methods | **Missing** (component calls them anyway) |
-| AI generate/refine | **Does not** read profile data |
+| Backend starts; `/`, `/favorites`, `/catalog` | OK |
+| `/generate` and `/refine` with live Gemini | OK, about 5 s for a generate |
+| `/save`, `DELETE /favorites/{id}` | OK |
+| Catalog extraction with live Gemini | OK, 60 recipes in 8 groups |
+| Calorie calculation with live Gemini, all 8 saved recipes | OK, about 2-10 s each; 36 of 39 foods matched to USDA |
+| `pytest` | 86 pass, 20-45 s |
+| `ruff check` | Clean |
+| `ng build` | OK |
+| `ng test` | 55 pass |
+| `ng lint` | Clean |
+| Ingest | Tested with a fake Gemini client; not re-run against the real book |
+| `start_all.py` | OK; the backend listens on this computer only. `launcher.py` reads `APP_HOST`, which the Dockerfile sets to `0.0.0.0` |
+| Docker | Not checked (the daemon was not running). It publishes ports 80 and 8000 to the network, and the app has no login |
 
-This WIP models a **single** user (`height_cm`, `weight_kg`, `goal`) with a UI note that AI personalization is “soon.” It is a starting sketch for personalization, not household multi-person support.
+## Known defects
 
-## Known rough edges
+**Incomplete or misleading**
 
-1. **Catalog → generate not wired** — catalog tags display but do not navigate/fill the generator query.
-2. **Catalog write path inconsistency** — `extract_catalog.py` computes `data/catalog.json` but currently writes root `catalog.json`; the API reads `data/catalog.json` via `CATALOG_PATH`.
-3. **Favorites toasts** — hard-coded `'Test'` messages in favorites load/delete error/success paths.
-4. **Nav typo** — “My favories” in [`app.html`](../frontend/src/app/app.html).
-5. **README drift** — claims Angular 17+ and `text-embedding-004`; code uses Angular 21 and `gemini-embedding-001`.
-6. **Mixed RU/EN** — API messages and some UI copy mix languages; `LanguageService` exists but is not fully applied.
-7. **Catalog TypeScript type** — `Test` interface uses `values: string` while API returns `string[]`.
-8. **Ingest book list** — hardcoded `BOOKS = ["book1.pdf"]`.
-9. **Settings orphan** — incomplete backend/frontend wiring (see above).
+1. Refine is limited to 2 edits and is hidden after saving. Saved recipes can be edited by hand but not refined or adapted by AI.
+2. Editing does not show an AI recipe's description or substitutions, so they can become outdated.
+3. Older API messages are in Russian, although the UI is English.
+4. Portions work only for saved recipes, and do not change the recipe's amounts.
+5. AI can match a food to a similar one, for example processed cheese to cream cheese. The match is shown and can be corrected.
+
+**Fragile**
+
+6. `/generate` and `/refine` are `async` but make blocking Gemini calls, so one generation blocks every other request.
+7. Retrieval always takes 2 chunks with no relevance cutoff, and the response does not say whether the recipe came from the book.
+8. Chunks follow PDF pages, not recipes.
+9. Book lists are hardcoded in `ingest.py` and `extract_catalog.py`.
+10. One SQLite connection is shared globally and opened at import time. `tests/conftest.py` works around this by redirecting the paths first.
 
 ## Related docs
 

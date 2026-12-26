@@ -2,7 +2,7 @@
 
 An intelligent culinary assistant that learns from your personal PDF cookbooks using Retrieval-Augmented Generation (RAG). Instead of relying on generic AI knowledge, this system provides accurate recipes directly from your own sources.
 
-**Next direction:** household profiles (height, weight, goals) and AI-adapted per-person portions/calories — see [docs/](docs/).
+**Next direction:** adapting saved recipes to different people and calories — see [docs/](docs/).
 
 ## Documentation
 - [Architecture (as-is)](docs/ARCHITECTURE.md)
@@ -16,10 +16,11 @@ An intelligent culinary assistant that learns from your personal PDF cookbooks u
 - **Strict JSON Output:** Leverages Gemini's structured output to ensure recipe data (ingredients, steps, macros) is always valid and consistent.
 - **Interactive UI:** Allows users to ask for modifications (e.g., "make it vegan" or "double the protein") while keeping the original context.
 - **Digital Cookbook Catalog:** Automatically extracts a clickable catalog of recipes from the books' tables of contents.
-- **Favorites System**: Save your favorite generated recipes to a local SQLite database.
+- **My recipes**: Save generated recipes, write your own, and edit any of them.
+- **Portions**: Calories are calculated from the ingredients using USDA data, and the dish is shared between the people eating.
 
 ## 🛠 Tech Stack
-- **Frontend:** Angular 17+, TypeScript, CSS3
+- **Frontend:** Angular 21, TypeScript, CSS3
 - **Backend:** Python 3.10+, FastAPI, Uvicorn
 - **AI/LLM:** Google Gemini 2.5 Flash API
 - **Vector Database:** ChromaDB
@@ -27,7 +28,7 @@ An intelligent culinary assistant that learns from your personal PDF cookbooks u
 - **PDF Processing**: PyPDF.
 
 ## 📋 System Architecture
-1. **Ingestion Layer:** PDF documents are parsed, converted into embeddings using text-embedding-004, and stored in a ChromaDB vector store.
+1. **Ingestion Layer:** PDF documents are parsed, converted into embeddings using gemini-embedding-001, and stored in a ChromaDB vector store.
 2. **Retrieval Layer:** When a user queries a recipe, the system calculates the semantic vector of the query and finds the top-K relevant passages in the vector store.
 3. **Augmentation Layer:** The retrieved text is injected into a specialized English system prompt.
 4. **Generation Layer:** Gemini processes the prompt and returns a structured JSON object representing the recipe.
@@ -74,6 +75,14 @@ python scripts/extract_catalog.py
 Use the unified launcher to start both the backend and frontend simultaneously:
 ```python
 python start_all.py
+```
+
+### 7. Run the Tests
+```
+pip install -r requirements-dev.txt
+python -m pytest
+cd frontend
+npm test -- --watch=false
 ```
 
 ## 🧠 Lessons Learned

@@ -10,7 +10,11 @@ from .database import knowledge_collection
 
 load_dotenv()
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-client = Client(api_key=GEMINI_API_KEY)
+client = Client(
+    api_key=GEMINI_API_KEY,
+    # Gemini is briefly overloaded (503) now and then.
+    http_options=types.HttpOptions(retry_options=types.HttpRetryOptions(attempts=3)),
+)
 
 gemini_recipe_schema = {
     "type": "object",
@@ -125,3 +129,69 @@ def refine_recipe_with_ai(current_recipe: dict, refinement: str) -> dict:
         return json.loads(response.text)  # type: ignore
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Update error: {str(e)}")
+
+
+parse_config = types.GenerateContentConfig(
+    response_mime_type="application/json",
+    response_schema={
+        "type": "object",
+        "properties": {
+            "title": {"type": "string"},
+            "servings": {"type": "integer", "nullable": True},
+            "prep_time_minutes": {"type": "integer", "nullable": True},
+            "ingredients": gemini_recipe_schema["properties"]["ingredients"],
+            "steps": {"type": "array", "items": {"type": "string"}},
+            "notes": {"type": "string"},
+        },
+        "required": [
+            "title",
+            "servings",
+            "prep_time_minutes",
+            "ingredients",
+            "steps",
+            "notes",
+        ],
+    },
+    temperature=0,
+)
+
+
+def parse_recipe_text(text: str) -> dict:
+    """Sorts someone's rough notes into the recipe form. Saves nothing."""
+    try:
+        prompt = f"""
+        Someone wrote rough notes about a dish they cooked. Sort the notes into the fields of a recipe form. They will check the form afterwards.
+
+        RULES:
+        1. ONLY SORT WHAT IS WRITTEN. Never add ingredients, amounts, steps, times or advice that the notes do not contain.
+        2. LEAVE GAPS. If an ingredient has no amount, use an empty string. If the number of people or the total time is not stated, use null.
+        3. Copy amounts as written, including the unit.
+        4. title: the name of the dish if given, otherwise a short plain name based on the ingredients.
+        5. steps: the cooking actions in order, one per item, lightly cleaned up.
+        6. notes: remarks that are not ingredients or steps, such as ideas for next time. Otherwise an empty string.
+        7. Write in the language of the notes.
+
+        NOTES:
+        {text}
+        """
+        response = client.models.generate_content(
+            model=LLM_MODEL, contents=prompt, config=parse_config
+        )
+        found = json.loads(response.text)  # type: ignore
+        ingredients = [
+            {
+                "name": item.get("name", "").strip(),
+                "amount": item.get("amount", "").strip(),
+            }
+            for item in found.get("ingredients") or []
+        ]
+        return {
+            "title": (found.get("title") or "").strip(),
+            "servings": found.get("servings") or None,
+            "prep_time_minutes": found.get("prep_time_minutes") or None,
+            "ingredients": [item for item in ingredients if item["name"]],
+            "steps": [s.strip() for s in found.get("steps") or [] if s.strip()],
+            "notes": (found.get("notes") or "").strip(),
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Could not sort the text: {e}")

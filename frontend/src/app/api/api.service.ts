@@ -1,12 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Recipe } from './models/all.i';
-
-export interface Test {
-    groupName: string;
-    values: string;
-}
+import { CatalogGroup, Recipe, RecipeForm, SavedRecipe } from './models/all.i';
 
 @Injectable({
     providedIn: 'root'
@@ -26,22 +21,35 @@ export class RecipeService {
             refinement: refinement
         });
     }
-    saveRecipe(originalQuery: string, recipeData: Recipe): Observable<any> {
+    saveRecipe(originalQuery: string, recipeData: Recipe): Observable<unknown> {
         return this.http.post(`${this.apiUrl}/save`, {
             original_query: originalQuery,
             recipe_data: recipeData
         });
     }
 
-    getFavorites(): Observable<any> {
-        return this.http.get(`${this.apiUrl}/favorites`);
+    /** Sorts rough notes into the form's fields. Saves nothing. */
+    parseRecipe(text: string): Observable<RecipeForm> {
+        return this.http.post<RecipeForm>(`${this.apiUrl}/parse`, { text });
     }
 
-    deleteFavorite(id: number): Observable<any> {
+    createRecipe(recipe: RecipeForm): Observable<SavedRecipe> {
+        return this.http.post<SavedRecipe>(`${this.apiUrl}/own`, recipe);
+    }
+
+    updateRecipe(id: number, recipe: RecipeForm): Observable<SavedRecipe> {
+        return this.http.put<SavedRecipe>(`${this.apiUrl}/favorites/${id}`, recipe);
+    }
+
+    getFavorites(): Observable<{ favorites: SavedRecipe[] }> {
+        return this.http.get<{ favorites: SavedRecipe[] }>(`${this.apiUrl}/favorites`);
+    }
+
+    deleteFavorite(id: number): Observable<unknown> {
         return this.http.delete(`${this.apiUrl}/favorites/${id}`);
     }
 
-    getCatalog(): Observable<{catalog: Test[]}> {
-        return this.http.get<{catalog: Test[]}>(`${this.apiUrl}/catalog`);
+    getCatalog(): Observable<{ catalog: CatalogGroup[] }> {
+        return this.http.get<{ catalog: CatalogGroup[] }>(`${this.apiUrl}/catalog`);
     }
 }

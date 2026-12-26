@@ -177,3 +177,11 @@ body.dark-theme button:disabled {
 body.dark-theme .badge {
   border-color: transparent;
 }
+
+.badge.own {
+  background: var(--accent-emerald-glow);
+  color: var(--accent-emerald-dark);
+}
+body.dark-theme .badge.own {
+  color: var(--accent-emerald);
+}

@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 import { Recipe } from '../../api/models/all.i';
+import { Nutrition } from '../../api/models/nutrition.i';
 
 @Component({
     selector: 'app-card',
@@ -9,4 +10,6 @@ import { Recipe } from '../../api/models/all.i';
 })
 export class CardComponent {
     public recipe = input.required<Recipe>();
+    /** Calculated values; they replace the recipe's own AI estimate. */
+    public nutrition = input<Nutrition | null>(null);
 }

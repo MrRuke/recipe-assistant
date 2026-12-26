@@ -219,3 +219,7 @@ ol {
     flex: 1 1 40%;
   }
 }
+
+.notes {
+  white-space: pre-line;
+}

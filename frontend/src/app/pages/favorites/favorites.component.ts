@@ -1,9 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { RecipeService } from '../../api/api.service';
-import { Recipe, SavedRecipe } from '../../api/models/all.i';
+import { SavedRecipe } from '../../api/models/all.i';
 import { CardComponent } from '../../components/card.component/card.component';
+import { NutritionDetailsComponent } from '../../components/nutrition-details/nutrition-details.component';
+import { PortionsComponent } from '../../components/portions/portions.component';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
@@ -11,19 +14,22 @@ import { ToastService } from '../../services/toast.service';
     imports: [
         CommonModule,
         FormsModule,
+        RouterLink,
 
         CardComponent,
+        NutritionDetailsComponent,
+        PortionsComponent,
     ],
     templateUrl: './favorites.component.html',
     styleUrl: './favorites.component.css',
 })
-export class FavoritesComponent {
+export class FavoritesComponent implements OnInit {
     private recipeService = inject(RecipeService);
     private cdr = inject(ChangeDetectorRef);
-        private toastService = inject(ToastService);
+    private toastService = inject(ToastService);
 
     favorites: SavedRecipe[] = [];
-    selectedFavorite: Recipe | null = null;
+    selectedFavorite: SavedRecipe | null = null;
     showDeleteModal = false;
     recipeToDelete: SavedRecipe | null = null;
 
@@ -36,21 +42,27 @@ export class FavoritesComponent {
             next: (res) => {
                 this.favorites = res.favorites;
                 this.cdr.detectChanges();
-                this.toastService.show('Test');
             },
             error: (err) => {
                 console.error(err);
-                this.toastService.show('Test');
+                this.toastService.show('Could not load your recipes');
             }
         });
     }
 
-    protected viewFavoriteDetails(recipeData: Recipe): void {
-        this.selectedFavorite = recipeData;
+    protected viewFavoriteDetails(favorite: SavedRecipe): void {
+        this.selectedFavorite = favorite;
+    }
+
+    protected updateFavorite(changed: SavedRecipe): void {
+        this.selectedFavorite = changed;
+        this.favorites = this.favorites.map(favorite => favorite.id === changed.id ? changed : favorite);
     }
 
     protected closeFavoriteDetails(): void {
         this.selectedFavorite = null;
+        // A corrected food changes the calories of other recipes too.
+        this.loadFavorites();
     }
 
     protected confirmDelete(fav: SavedRecipe): void {
@@ -70,8 +82,12 @@ export class FavoritesComponent {
             next: () => {
                 this.loadFavorites();
                 this.closeDeleteModal();
+                this.toastService.show('Recipe removed');
             },
-            error: (err) => console.error(err)
+            error: (err) => {
+                console.error(err);
+                this.toastService.show('Could not remove the recipe');
+            }
         });
     }
 }

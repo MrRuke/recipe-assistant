@@ -1,0 +1,69 @@
+import { Recipe, SavedRecipe } from './api/models/all.i';
+import { Member, Nutrition } from './api/models/nutrition.i';
+
+/** An AI recipe as saved before own recipes existed. */
+export function makeRecipe(title = 'Test soup'): Recipe {
+    return {
+        title,
+        description: 'A soup',
+        macros: { calories: 341, protein_g: 26, fat_g: 21, carbs_g: 11 },
+        prep_time_minutes: 40,
+        ingredients: [{ name: 'Salmon', amount: '200g' }],
+        steps: ['Boil water'],
+        substitutions: ['Trout'],
+    };
+}
+
+/** A recipe the household wrote, with only some details filled in. */
+export function makeOwnRecipe(title = 'Our eggs'): Recipe {
+    return {
+        title,
+        description: '',
+        macros: null,
+        prep_time_minutes: null,
+        ingredients: [{ name: 'Egg', amount: '' }],
+        steps: [],
+        substitutions: [],
+        source: 'own',
+        servings: 2,
+        notes: 'Less salt',
+    };
+}
+
+/** 400 g of USDA salmon, two cloves of garlic guessed by AI, and beef without an amount. */
+export function makeNutrition(): Nutrition {
+    return {
+        macros: { calories: 847, protein_g: 82, fat_g: 54, carbs_g: 3 },
+        items: [
+            {
+                name: 'Salmon', amount: '400 g', grams: 400, grams_source: 'amount', kcal: 832,
+                food: {
+                    name: 'Salmon', source: 'usda', usda_name: 'Fish, salmon, Atlantic, farmed, raw',
+                    kcal: 208, protein_g: 20.4, fat_g: 13.4, carbs_g: 0,
+                },
+            },
+            {
+                name: 'Garlic', amount: '2 cloves', grams: 10, grams_source: 'ai', kcal: 15,
+                food: {
+                    name: 'Garlic', source: 'ai', usda_name: null,
+                    kcal: 149, protein_g: 6.4, fat_g: 0.5, carbs_g: 33,
+                },
+            },
+            { name: 'Beef', amount: '', grams: null, grams_source: 'missing', kcal: null, food: null },
+        ],
+    };
+}
+
+export function makeFavorite(changes: Partial<SavedRecipe> = {}): SavedRecipe {
+    return {
+        id: 7, original_query: 'soup', recipe_data: makeRecipe('Salmon soup'),
+        created_at: '2026-06-13', nutrition: makeNutrition(), ...changes,
+    };
+}
+
+export function makeMember(id: number, name: string): Member {
+    return {
+        id, name, height_cm: null, weight_kg: null, age: null, sex: null, activity: null, goal: null,
+        own_daily_kcal: 2000, daily_kcal: 2000,
+    };
+}

@@ -1,16 +1,30 @@
 @if(selectedFavorite) {
 <div class="recipe-card">
-    <button class="back-btn" (click)="closeFavoriteDetails()">Go back</button>
+    <div class="page-actions">
+        <button class="back-btn" (click)="closeFavoriteDetails()">Go back</button>
+        <a class="link-btn" [routerLink]="['/recipes', selectedFavorite.id, 'edit']">Edit</a>
+    </div>
 
-    <app-card [recipe]="selectedFavorite"></app-card>
+    <app-card [recipe]="selectedFavorite.recipe_data" [nutrition]="selectedFavorite.nutrition">
+        <div class="portions">
+            @if (selectedFavorite.nutrition) {
+            <app-portions [favorite]="selectedFavorite"></app-portions>
+            }
+            <app-nutrition-details [favorite]="selectedFavorite"
+                (changed)="updateFavorite($event)"></app-nutrition-details>
+        </div>
+    </app-card>
 </div>
 } @else {
 <div>
-    <h2 style="text-align: center;">Saved recipes</h2>
+    <div class="page-actions">
+        <h2>My recipes</h2>
+        <a class="link-btn" routerLink="/recipes/new">Write a recipe</a>
+    </div>
 
     @if(favorites.length === 0) {
     <p style="text-align: center; color: #7f8c8d;">
-        You do not have saved recipes
+        You do not have any recipes yet
     </p>
     }
 
@@ -20,13 +34,22 @@
             <h3>{{ fav.recipe_data.title }}</h3>
             <p class="description">{{ fav.recipe_data.description }}</p>
             <div class="macros-mini">
-                <span class="badge calories">{{ fav.recipe_data.macros.calories }} kcal</span>
-                <span class="badge mini-macro">Protein: {{ fav.recipe_data.macros.protein_g }}g</span>
-                <span class="badge mini-macro">Fat: {{ fav.recipe_data.macros.fat_g }}g</span>
-                <span class="badge mini-macro">Carbs: {{ fav.recipe_data.macros.carbs_g }}g</span>
+                @if (fav.recipe_data.source === 'own') {
+                <span class="badge own">Ours</span>
+                }
+                @if (fav.nutrition?.macros ?? fav.recipe_data.macros; as macros) {
+                <span class="badge calories">{{ macros.calories }} kcal {{ fav.nutrition ? 'in the whole dish' :
+                    '(AI estimate)' }}</span>
+                <span class="badge mini-macro">Protein: {{ macros.protein_g }}g</span>
+                <span class="badge mini-macro">Fat: {{ macros.fat_g }}g</span>
+                <span class="badge mini-macro">Carbs: {{ macros.carbs_g }}g</span>
+                } @else {
+                <span class="badge mini-macro">Calories not calculated yet</span>
+                }
             </div>
             <div class="card-actions">
-                <button class="view-btn" (click)="viewFavoriteDetails(fav.recipe_data)">Open details</button>
+                <button class="view-btn" (click)="viewFavoriteDetails(fav)">Open details</button>
+                <a class="link-btn" [routerLink]="['/recipes', fav.id, 'edit']">Edit</a>
                 <button class="delete-btn" (click)="confirmDelete(fav)" aria-label="Delete recipe">
                     <i class="fa-solid fa-trash"></i>
                 </button>
@@ -40,9 +63,8 @@
 @if(showDeleteModal && recipeToDelete) {
 <div class="modal-overlay" (click)="closeDeleteModal()">
     <div class="modal-content" (click)="$event.stopPropagation()">
-        <h3>Remove from favorites?</h3>
-        <p>Are you sure you want to remove <strong>{{ recipeToDelete.recipe_data.title }}</strong> from your favorites?
-        </p>
+        <h3>Remove this recipe?</h3>
+        <p>Are you sure you want to remove <strong>{{ recipeToDelete.recipe_data.title }}</strong>?</p>
         <div class="modal-buttons">
             <button class="cancel-btn" (click)="closeDeleteModal()">Cancel</button>
             <button class="confirm-btn" (click)="deleteRecipe()">Delete</button>

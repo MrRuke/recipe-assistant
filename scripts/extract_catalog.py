@@ -1,19 +1,18 @@
 import json
 import os
+import sys
 
 from dotenv import load_dotenv
 from google.genai import Client
 from pypdf import PdfReader
 
-from app.config import DATA_DIR
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-load_dotenv()
+from app.config import CATALOG_PATH, DATA_DIR, LLM_MODEL  # noqa: E402
 
-api_key = os.getenv("GEMINI_API_KEY")
-client = Client(api_key=api_key)
-
+# 0-based page indexes of each book's table of contents
 BOOKS_TOC = {
-    "data/book1.pdf": [4, 5, 6],
+    "book1.pdf": [4, 5, 6],
 }
 
 
@@ -56,23 +55,27 @@ def generate_catalog_json(text):
     Do not include any conversational text, explanations, or markdown formatting blocks. Return only the raw JSON.
     """
 
-    response = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
+    load_dotenv()
+    client = Client(api_key=os.getenv("GEMINI_API_KEY"))
+    response = client.models.generate_content(model=LLM_MODEL, contents=prompt)
 
     clean_text = response.text.replace("```json", "").replace("```", "").strip()  # type: ignore
     return json.loads(clean_text)
 
 
-if __name__ == "__main__":
+def main():
     all_entries = []
     for pdf_file, toc_pages in BOOKS_TOC.items():
         print(f"\n🔍 Extracting recipes from the table of contents: {pdf_file}")
         try:
-            toc_text = extract_toc_text(pdf_file, toc_pages)
+            toc_text = extract_toc_text(os.path.join(DATA_DIR, pdf_file), toc_pages)
             catalog_list = generate_catalog_json(toc_text)
             all_entries.extend(catalog_list)
             print(f"Added {len(catalog_list)} groups from this book.")
         except Exception as e:
-            print(f"❌ Error while processing {pdf_file}: {e}")
+            sys.exit(
+                f"❌ Error while processing {pdf_file}: {e}\nThe existing catalog was not changed."
+            )
 
     grouped_catalog = {}
 
@@ -92,10 +95,13 @@ if __name__ == "__main__":
             {"groupName": name, "values": sorted(list(grouped_catalog[name]))}
         )
 
-    target_path = os.path.join(DATA_DIR, "catalog.json")
-    with open("catalog.json", "w", encoding="utf-8") as f:
+    with open(CATALOG_PATH, "w", encoding="utf-8") as f:
         json.dump(master_catalog, f, ensure_ascii=False, indent=4)
 
     print(
-        f"\n✅ Done! A total of {len(master_catalog)} unique groups have been collected from all books. Saved in catalog.json"
+        f"\n✅ Done! A total of {len(master_catalog)} unique groups have been collected from all books. Saved in {CATALOG_PATH}"
     )
+
+
+if __name__ == "__main__":
+    main()

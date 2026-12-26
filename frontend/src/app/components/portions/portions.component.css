@@ -1,0 +1,72 @@
+h3 {
+    margin-top: 0;
+}
+
+.choices {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 14px;
+}
+
+.person,
+.weight {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--text-primary);
+}
+
+.person input,
+.meal,
+.cooked-weight {
+    width: auto;
+}
+
+.cooked-weight {
+    max-width: 120px;
+}
+
+.portion {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.4fr;
+    gap: 2px 12px;
+    align-items: baseline;
+    padding: 12px 0;
+    border-top: 1px solid var(--panel-border);
+}
+
+.portion .share {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--accent-emerald);
+}
+
+.portion > small {
+    grid-column: 1 / -1;
+}
+
+small,
+.hint,
+.leftover {
+    color: var(--text-secondary);
+}
+
+.leftover {
+    padding: 10px 0;
+    border-top: 1px solid var(--panel-border);
+}
+
+.weight {
+    margin-top: 14px;
+}
+
+.hint {
+    font-size: 0.88rem;
+}
+
+a {
+    color: var(--accent-blue);
+}

@@ -1,0 +1,74 @@
+summary {
+    cursor: pointer;
+    color: var(--accent-blue);
+}
+
+ul {
+    list-style: none;
+}
+
+.item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--panel-border);
+}
+
+.line {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.line strong {
+    flex: 1;
+}
+
+.line .amount {
+    flex: none;
+}
+
+.grams {
+    width: 90px;
+    padding: 6px 10px;
+}
+
+.kcal {
+    width: 80px;
+    text-align: right;
+}
+
+.hint {
+    margin: 4px 0 10px;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+}
+
+.warning {
+    font-size: 0.88rem;
+    color: var(--accent-amber);
+}
+
+.change-food {
+    padding: 0 4px;
+    background: none;
+    box-shadow: none;
+    color: var(--accent-blue);
+    font-size: 0.88rem;
+}
+
+.editor {
+    padding: 14px;
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+}
+
+.found {
+    display: block;
+    width: 100%;
+    margin-bottom: 6px;
+    text-align: left;
+    font-weight: 400;
+}
+
+.package {
+    margin-top: 8px;
+}

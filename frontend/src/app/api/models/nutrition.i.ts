@@ -1,0 +1,71 @@
+import { Macros } from './all.i';
+
+/** Values per 100 g. */
+export interface FoodValues {
+    kcal: number;
+    protein_g: number;
+    fat_g: number;
+    carbs_g: number;
+}
+
+export interface UsdaFood extends FoodValues {
+    id: number;
+    name: string;
+}
+
+export interface Food extends FoodValues {
+    name: string;
+    /** Where the values come from; 'own' is a correction by the household. */
+    source: 'usda' | 'ai' | 'own';
+    usda_name: string | null;
+}
+
+export type FoodCorrection = { name: string } & (FoodValues | { usda_id: number });
+
+export interface NutritionItem {
+    name: string;
+    amount: string;
+    /** Null when the recipe gives no amount. */
+    grams: number | null;
+    grams_source: 'amount' | 'ai' | 'own' | 'missing';
+    kcal: number | null;
+    food: Food | null;
+}
+
+/** Calculated for the whole dish. */
+export interface Nutrition {
+    macros: Macros;
+    items: NutritionItem[];
+}
+
+export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+
+export interface Portion {
+    member_id: number;
+    name: string;
+    target_kcal: number;
+    percent: number;
+    macros: Macros;
+    grams: number | null;
+}
+
+export interface Portions {
+    portions: Portion[];
+    leftover: { percent: number; calories: number; grams: number | null } | null;
+}
+
+export interface MemberForm {
+    name: string;
+    height_cm: number | null;
+    weight_kg: number | null;
+    age: number | null;
+    sex: 'male' | 'female' | null;
+    activity: 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active' | null;
+    goal: 'lose' | 'maintain' | 'gain' | null;
+    own_daily_kcal: number | null;
+}
+
+export interface Member extends MemberForm {
+    id: number;
+    daily_kcal: number;
+}

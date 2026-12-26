@@ -3,21 +3,38 @@
 <div class="recipe-card">
     <h2>{{ current.title }}</h2>
 
+    @if (current.description) {
     <p class="description">{{ current.description }}</p>
+    }
 
     <div class="meta-info">
-        <span class="badge time">⏱ {{ current.prep_time_minutes }} мин</span>
-
-        <span class="badge calories">🔥 {{ current.macros.calories }} ккал</span>
+        @if (current.source === 'own') {
+        <span class="badge own">Ours</span>
+        }
+        @if (current.servings) {
+        <span class="badge">👥 Feeds {{ current.servings }}</span>
+        }
+        @if (current.prep_time_minutes) {
+        <span class="badge time">⏱ {{ current.prep_time_minutes }} min</span>
+        }
+        @if (nutrition(); as counted) {
+        <span class="badge calories">🔥 {{ counted.macros.calories }} kcal in the whole dish</span>
+        } @else if (current.macros) {
+        <span class="badge calories">🔥 {{ current.macros.calories }} kcal (AI estimate)</span>
+        } @else {
+        <span class="badge">Calories not calculated yet</span>
+        }
     </div>
 
+    @if (nutrition()?.macros ?? current.macros; as macros) {
     <div class="macros-box">
-        <div><strong>Protein:</strong> {{ current.macros.protein_g }}g</div>
+        <div><strong>Protein:</strong> {{ macros.protein_g }}g</div>
 
-        <div><strong>Fat:</strong> {{ current.macros.fat_g }}g</div>
+        <div><strong>Fat:</strong> {{ macros.fat_g }}g</div>
 
-        <div><strong>Carbs:</strong> {{ current.macros.carbs_g }}g</div>
+        <div><strong>Carbs:</strong> {{ macros.carbs_g }}g</div>
     </div>
+    }
 
     <div class="recipe-content">
         <div class="column">
@@ -25,11 +42,12 @@
             <ul>
                 @for (item of current.ingredients; track $index) {
                 <li>
-                    <strong>{{ item.name }}</strong> — {{ item.amount }}
+                    <strong>{{ item.name }}</strong>@if (item.amount) { — {{ item.amount }}}
                 </li>
                 }
             </ul>
 
+            @if (current.substitutions.length) {
             <h3>🔄 Substitutions</h3>
             <ul class="substitutions">
 
@@ -37,15 +55,23 @@
                 <li>{{ sub }}</li>
                 }
             </ul>
+            }
         </div>
 
         <div class="column">
+            @if (current.steps.length) {
             <h3>👨‍🍳 How to cook</h3>
             <ol>
                 @for (step of current.steps; track $index) {
                 <li>{{ step }}</li>
                 }
             </ol>
+            }
+
+            @if (current.notes) {
+            <h3>📝 Notes</h3>
+            <p class="notes">{{ current.notes }}</p>
+            }
         </div>
     </div>
 

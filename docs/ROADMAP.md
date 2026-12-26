@@ -10,6 +10,7 @@ Phased plan from the current RAG recipe app to a household-aware, per-person por
 | **P1** | Household members CRUD | Persist and manage people at the table |
 | **P2** | Nutrition engine | Deterministic daily + meal kcal budgets |
 | **P3** | Personalized generate/refine | AI returns per-person grams/kcal |
+| **P3b** | Own recipes | Write a recipe by hand; adapt any saved recipe to people and calories |
 | **P4** | Later enhancements | Meal plans, shopping list, stronger RAG, optional auth |
 
 ```mermaid
@@ -17,88 +18,43 @@ flowchart LR
   P0[P0 Polish] --> P1[P1 Household]
   P1 --> P2[P2 Nutrition]
   P2 --> P3[P3 AI Portions]
-  P3 --> P4[P4 Later]
+  P3 --> P3b[P3b Own recipes]
+  P3b --> P4[P4 Later]
 ```
 
----
+## Open decisions
 
-## P0 — Polish existing app
+The owner needs to settle these. Ask before building the phase that depends on them.
 
-Stabilize what already ships before adding personalization.
-
-**Work**
-
-- Wire catalog tags → generator (prefill query / navigate with title)
-- Fix catalog write path: always save to `data/catalog.json` (API `CATALOG_PATH`); remove or sync root `catalog.json` confusion
-- Replace favorites `'Test'` toasts with real success/error copy
-- Fix nav typo (“My favories” → “My favorites”)
-- Align README with Angular 21 and `gemini-embedding-001`
-- Fix catalog TS type (`values: string[]`)
-- Decide fate of orphan settings WIP: leave unused until P1, or remove/stub cleanly to avoid broken imports
-
-**Done when**
-
-- Catalog click produces a generation path
-- Catalog file the API reads is the one the extract script writes
-- Obvious UX bugs above are gone
+| # | Question | Needed for | Suggestion |
+|---|----------|-----------|------------|
+| 1 | Should `data/book1.pdf` stay in the public GitHub repo? | Any time | Remove it unless its license allows redistribution; it also stays in git history until that is rewritten |
 
 ---
 
-## P1 — Household members CRUD
+## P0 — Polish existing app (done 2026-12-26)
 
-Replace the single-user settings sketch with multi-person household storage.
-
-**Work**
-
-- SQLite table `household_members` (see spec)
-- FastAPI router `/api/household/members` (list/create/update/delete)
-- Angular Household page (create/edit/delete members)
-- Nav + route entry
-- Retire or migrate orphan `settings` UI/router toward household members
-
-**Done when**
-
-- User can save multiple people with height, weight, age, sex, activity, goal
-- Data survives restart (SQLite)
+Tests, lint, catalog, favorites, error messages and scripts repaired; hidden recipes recovered. What remains is listed under [known defects](ARCHITECTURE.md#known-defects).
 
 ---
 
-## P2 — Nutrition engine
+## P1–P3 — People, calories and portions (done 2026-12-26)
 
-Compute calorie budgets in code; do not ask the LLM for BMR/TDEE.
-
-**Work**
-
-- Module e.g. `app/nutrition.py`: Mifflin–St Jeor → activity multiplier → goal offset → `daily_kcal`
-- Meal budget helper from `meal_type` (breakfast / lunch / dinner / snack percentages)
-- API or service helpers that return budgets for selected `member_ids`
-- Optional: show daily/meal kcal on the Household page for transparency
-
-**Done when**
-
-- Given member profiles + meal type, backend returns stable numeric meal budgets per person
-- Values are unit-tested for a few known profile fixtures
+Built as described in the [portions design](superpowers/specs/2026-12-26-portions-design.md): people with daily targets, calories calculated from ingredients, and each person's share of a saved recipe.
 
 ---
 
-## P3 — Personalized generate / refine
+## P3b — Own recipes
 
-Connect household + nutrition into RAG generation and the recipe card.
+**Writing and editing: done 2026-12-26** ([design](superpowers/specs/2026-12-26-own-recipes-design.md)).
 
-**Work**
+**Still to do: adapting.** The parts it needs (targets, calories) are built. Write a short spec first.
 
-- Extend `GenerateRequest` / refine flow with optional `member_ids[]` + `meal_type`
-- Extend Gemini JSON schema with `servings_total` + `portions[]`
-- Inject per-person meal budgets into generate/refine prompts
-- Prompt rules: portions must align with budgets; sum of portion macros ≈ total macros
-- Frontend: member multi-select + meal type on Generator
-- Frontend: card section listing each person’s grams + kcal (and macros)
-- Favorites store the personalized JSON as returned
+- "Adapt" action on any saved recipe: pick members and meal type, get new amounts, keep the original
 
 **Done when**
 
-- “Dinner with chicken” for two selected members returns distinct portion amounts and kcal (e.g. 300g/400kcal vs 500g/600kcal style output)
-- Refine keeps or recalculates portions when the dish changes
+- A hand-written recipe can be adapted for two people without changing the original
 
 ---
 
@@ -116,17 +72,6 @@ After the core personalization loop works:
 | Validate AI macros | Cross-check with a local nutrition table for staple foods |
 
 ---
-
-## Suggested implementation order (files)
-
-When coding starts (separate from this docs phase):
-
-1. `app/database.py` — `household_members`
-2. `app/schemas.py` + `app/routers/household.py` + mount in `main.py`
-3. Angular household page + API service methods
-4. `app/nutrition.py` + tests
-5. `app/ai_service.py` schema/prompt + `recipes` router request fields
-6. Generator UI + `CardComponent` portions display
 
 ## Related docs
 

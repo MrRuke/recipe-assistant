@@ -14,7 +14,7 @@
   backdrop-filter: blur(12px);
   display: flex;
   flex-direction: column;
-  height: 320px;
+  min-height: 320px;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   animation: slideUp 0.4s ease-out;
 }
@@ -47,8 +47,6 @@
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  max-height: 65px;
 }
 
 .macros-mini {
@@ -63,7 +61,6 @@
   background: var(--danger-glow);
   color: var(--danger);
   border: 1px solid rgba(239, 68, 68, 0.25);
-  width: auto;
 }
 
 .mini-macro {
@@ -101,9 +98,6 @@
   justify-content: center;
   padding: 0;
   font-size: 1.1rem;
-  border: none;
-  cursor: pointer;
-  transition: all 0.25s ease;
 }
 
 .delete-btn:hover {
@@ -232,4 +226,40 @@
     opacity: 1;
     transform: scale(1);
   }
+}
+
+.page-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.link-btn {
+  font-family: var(--font-header);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 10px 20px;
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  color: var(--text-primary);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.link-btn:hover {
+  border-color: var(--accent-blue);
+}
+
+.page-actions .back-btn {
+  margin-bottom: 0;
+}
+
+.portions {
+  display: grid;
+  gap: 25px;
+  margin-top: 25px;
+  padding-top: 25px;
+  border-top: 1px solid var(--panel-border);
 }

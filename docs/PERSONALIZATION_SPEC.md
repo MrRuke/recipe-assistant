@@ -10,6 +10,8 @@ Technical design for household members, deterministic nutrition budgets, and AI-
 
 AI invents the dish/steps from RAG; math owns calorie budgets.
 
+> **Superseded (2026-12-26)** by the [portions design](superpowers/specs/2026-12-26-portions-design.md). Kept for background: portions are calculated in code, not returned by Gemini.
+
 ## End-to-end flow
 
 ```mermaid
@@ -86,9 +88,9 @@ CREATE TABLE IF NOT EXISTS household_members (
 );
 ```
 
-### Migration from settings WIP
+### Migration from the old settings table
 
-Orphan single-row `user_settings` / Settings UI (if completed later) should be **replaced** by `household_members`. If any local settings data exists at implementation time, offer a one-time import into a member named “Me”; otherwise delete unused settings routes/components during P1.
+The settings code is gone, but the owner's database still has a `user_settings` table with one row (`height_cm`, `weight_kg`, `goal`). Offer a one-time import into a member; name, age, sex and activity must be asked for.
 
 ---
 
@@ -321,11 +323,6 @@ Optional post-check (P3+): if sum of portion calories drifts >15% from total, lo
 
 - Persist full recipe JSON including `portions`
 - Detail view reuses the same card
-
-### Settings WIP
-
-- Do not finish single-user settings as a parallel product surface
-- Remove or redirect Settings → Household during P1
 
 ---
 

@@ -1,0 +1,53 @@
+# AI Recipe Assistant
+
+Local app for a two-person household (the owner and their wife). It should:
+
+1. Give healthy recipes grounded in their own PDF cookbooks.
+2. Say how much of a shared dish **each person** eats, and the calories in that portion.
+3. Keep their recipes in one place, including ones they write themselves.
+4. Adapt a recipe they already have to different people or calorie targets.
+
+(1), (2) and (3) work today, (2) for saved recipes only. (4) is not built.
+
+## Where to look
+
+| Need | File |
+|---|---|
+| How the code works now, known defects | `docs/ARCHITECTURE.md` |
+| What the product should become | `docs/PRODUCT_VISION.md` |
+| What to build next, open decisions | `docs/ROADMAP.md` |
+| Agreed designs, with the reasons | `docs/superpowers/specs/` |
+
+Project skills: `run-app`, `add-cookbook`, `change-recipe-schema`.
+
+## Commands
+
+From the repo root, in Git Bash:
+
+```bash
+.venv/Scripts/python start_all.py                    # backend :8000 + frontend :4200, uses real data
+.venv/Scripts/python -m pytest -q                    # backend tests, about 45 s; needs requirements-dev.txt
+.venv/Scripts/ruff check app scripts tests           # backend lint
+(cd frontend && npx ng build)
+(cd frontend && npx ng test --watch=false)
+(cd frontend && npx ng lint)
+```
+
+Backend tests use temporary databases and never call Gemini. `tests/conftest.py` must redirect the paths in `app.config` before anything imports `app.database`.
+
+## Rules
+
+- **`data/` holds the only copy of the household's saved recipes, and git ignores it.** Test against a copy (`run-app` does this). Back up `data/pp_recipes.db` before changing its schema.
+- **Importing `app.database` opens the real SQLite and Chroma databases**, so any import of `app.main` or `app.ai_service` does too.
+- **Compute calories and portions in code, not in the prompt.** Gemini's macros are guesses and can contradict its own ingredient list.
+- **Corrections by the household always win.** AI may add foods and grams that are unknown, never replace existing ones.
+- **Never send people's names or body data to Gemini.**
+- **The GitHub repo is public.** Never commit `.env`, databases, body measurements or more cookbook PDFs.
+- `/generate`, `/refine`, `/parse` and `/favorites/{id}/nutrition` call the paid Gemini API. Use them sparingly in testing.
+- The current cookbook is in Russian. Recipes answer in the language of the query. New UI text is English.
+
+## Conventions
+
+- Backend: FastAPI routers in `app/routers/`, plain `sqlite3` without an ORM, paths and model names in `app/config.py`.
+- Frontend: Angular 21 standalone components, signals, `inject()`, `@if`/`@for`, 4-space indent. User-facing results and errors go through `ToastService`.
+- When a change makes a statement in `docs/` untrue, update that doc in the same change.

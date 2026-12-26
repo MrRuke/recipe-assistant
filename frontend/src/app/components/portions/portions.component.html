@@ -1,0 +1,44 @@
+<h3>🍽 Who eats how much</h3>
+
+@if (members(); as people) {
+@if (people.length === 0) {
+<p>Add the people you cook for, and the app will share the dish between them. <a routerLink="/people">Add people</a></p>
+} @else {
+<div class="choices">
+    @for (member of people; track member.id) {
+    <label class="person">
+        <input type="checkbox" [checked]="eating().includes(member.id)" (change)="toggle(member.id)">
+        {{ member.name }}
+    </label>
+    }
+    <select class="meal" #mealField aria-label="Meal" (change)="setMeal(mealField.value)">
+        @for (option of meals; track option) {
+        <option [value]="option" [selected]="option === meal()">{{ option }}</option>
+        }
+    </select>
+</div>
+
+@if (result(); as shared) {
+@for (portion of shared.portions; track portion.member_id) {
+<div class="portion">
+    <strong>{{ portion.name }}</strong>
+    <span class="share">{{ portion.grams === null ? portion.percent + '%' : portion.grams + ' g (' + portion.percent +
+        '%)' }}</span>
+    <span>{{ portion.macros.calories }} kcal <small>(target {{ portion.target_kcal }})</small></span>
+    <small>Protein {{ portion.macros.protein_g }}g, fat {{ portion.macros.fat_g }}g, carbs {{ portion.macros.carbs_g
+        }}g</small>
+</div>
+}
+@if (shared.leftover; as rest) {
+<p class="leftover">Left over: {{ rest.grams === null ? rest.percent + '%' : rest.grams + ' g' }}, {{ rest.calories }}
+    kcal</p>
+}
+}
+
+<label class="weight">
+    Cooked dish weighs
+    <input class="cooked-weight" type="number" min="1" #weight (input)="setWeight(weight.valueAsNumber)"> g
+</label>
+<p class="hint">Weigh the finished dish without the pot to see grams for each plate.</p>
+}
+}

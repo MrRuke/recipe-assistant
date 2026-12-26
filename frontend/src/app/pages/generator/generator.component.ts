@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { RecipeService } from '../../api/api.service';
 import { Recipe } from '../../api/models/all.i';
 import { CardComponent } from '../../components/card.component/card.component';
@@ -23,7 +24,7 @@ export class GeneratorComponent {
 
     protected currentRecipe = signal<Recipe | null>(null);
 
-    protected searchQuery = signal('');
+    protected searchQuery = signal(inject(ActivatedRoute).snapshot.queryParamMap.get('q') ?? '');
     protected refinementQuery= signal('');
     protected revisionsLeft = signal(2);
 
@@ -31,29 +32,29 @@ export class GeneratorComponent {
 
     private toastService = inject(ToastService);
 
-  protected generateRecipe(): void {
-    if (!this.searchQuery().trim()) return;
-    this.toastService.show('Generating recipe...');
-    this.isLoading.set(true);
-    this.currentRecipe.set(null);
-    this.isSaved.set(false);
-    this.revisionsLeft.set(2);
-    this.originalQuery.set(this.searchQuery());
+    protected generateRecipe(): void {
+        if (!this.searchQuery().trim()) return;
+        this.toastService.show('Generating recipe...');
+        this.isLoading.set(true);
+        this.currentRecipe.set(null);
+        this.isSaved.set(false);
+        this.revisionsLeft.set(2);
+        this.originalQuery.set(this.searchQuery());
 
-    this.recipeService.generateRecipe(this.searchQuery()).subscribe({
-      next: (recipe) => {
-        this.currentRecipe.set(recipe);
-        this.isLoading.set(false);
-        this.cdr.detectChanges();
-        this.toastService.show('Recipe generated!');
-      },
-      error: (err) => {
-        console.error('Error:', err);
-        this.isLoading.set(false);
-        this.toastService.show('Error generating recipe');
-      }
-    });
-  }
+        this.recipeService.generateRecipe(this.searchQuery()).subscribe({
+            next: (recipe) => {
+                this.currentRecipe.set(recipe);
+                this.isLoading.set(false);
+                this.cdr.detectChanges();
+                this.toastService.show('Recipe generated!');
+            },
+            error: (err) => {
+                console.error('Error:', err);
+                this.isLoading.set(false);
+                this.toastService.show('Error generating recipe');
+            }
+        });
+    }
 
     protected refineRecipe(): void {
         if (!this.refinementQuery().trim() || !this.currentRecipe() || this.revisionsLeft() <= 0) return;
@@ -69,6 +70,7 @@ export class GeneratorComponent {
             error: (err) => {
                 console.error('Error:', err);
                 this.isLoading.set(false);
+                this.toastService.show('Could not update the recipe');
             }
         });
     }
@@ -79,10 +81,11 @@ export class GeneratorComponent {
         this.recipeService.saveRecipe(this.originalQuery()!, this.currentRecipe()!).subscribe({
             next: () => {
                 this.isSaved.set(true);
-                alert('Saved!');
+                this.toastService.show('Recipe saved');
             },
             error: (err) => {
                 console.error('Error:', err);
+                this.toastService.show('Could not save the recipe');
             }
         });
     }
