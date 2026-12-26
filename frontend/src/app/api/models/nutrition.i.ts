@@ -66,6 +66,8 @@ export interface Eating {
 }
 
 export interface Portions {
+    /** The whole cooked dish; null when nobody weighed or estimated it. */
+    cooked: { grams: number; estimated: boolean } | null;
     portions: Portion[];
     leftover: { percent: number; calories: number; grams: number | null; portions?: number | null } | null;
 }

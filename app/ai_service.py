@@ -44,6 +44,7 @@ gemini_recipe_schema = {
         },
         "steps": {"type": "array", "items": {"type": "string"}},
         "substitutions": {"type": "array", "items": {"type": "string"}},
+        "cooked_weight_g": {"type": "integer"},
     },
     "required": [
         "title",
@@ -53,6 +54,7 @@ gemini_recipe_schema = {
         "ingredients",
         "steps",
         "substitutions",
+        "cooked_weight_g",
     ],
 }
 
@@ -69,7 +71,8 @@ RULES:
 2. Give the weight of every ingredient in grams, raw or dry, as it goes into the pot. Weigh oil too. Only salt, spices and herbs may be "to taste".
 3. Never mention amounts of ingredients in the steps: they may be adjusted later.
 4. macros are for the whole dish, all portions together.
-5. Write everything, including the units and "to taste", in the language of the request.
+5. cooked_weight_g is your estimate of what the whole finished dish weighs when served, all portions and sides together: meat and vegetables lose water, grains and pasta take it up, soup keeps its liquid.
+6. Write everything, including the units and "to taste", in the language of the request.
 """
 
 

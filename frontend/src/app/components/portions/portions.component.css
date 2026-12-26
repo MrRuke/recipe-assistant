@@ -51,13 +51,23 @@ app-eaters {
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-    margin: 20px 0 4px;
     color: var(--ink);
 }
 
 .cooked-weight {
     width: 120px;
     background: var(--panel);
+}
+
+.cooked {
+    margin-bottom: 16px;
+}
+
+.cooked-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
 }
 
 .adapted {
@@ -105,8 +115,15 @@ app-eaters {
 }
 
 @media (max-width: 640px) {
-    .adapt-btn,
-    .weight .cooked-weight {
+    .adapt-btn {
         width: 100%;
+    }
+
+    .cooked-buttons button {
+        flex: 1 1 auto;
+    }
+
+    .weight .cooked-weight {
+        flex: 1;
     }
 }

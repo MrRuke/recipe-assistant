@@ -45,6 +45,11 @@ describe('PortionsComponent', () => {
         return open[open.length - 1];
     }
 
+    async function click(selector: string): Promise<void> {
+        page.querySelector<HTMLElement>(selector)!.click();
+        await fixture.whenStable();
+    }
+
     async function answer(portions: Portions): Promise<void> {
         asked().flush(portions);
         await fixture.whenStable();
@@ -71,7 +76,7 @@ describe('PortionsComponent', () => {
         await show(people);
         const request = asked();
         expect(request.request.params.toString()).toBe('member_ids=1&member_ids=2&meal=dinner&day=2026-12-26');
-        request.flush({ portions: [portion('Anna', 57, 571), portion('Boris', 43, 429)], leftover: null });
+        request.flush({ portions: [portion('Anna', 57, 571), portion('Boris', 43, 429)], leftover: null, cooked: null });
         await fixture.whenStable();
 
         const rows = [...page.querySelectorAll('.portion')].map(row => row.textContent);
@@ -83,18 +88,15 @@ describe('PortionsComponent', () => {
         expect(page.querySelector('.leftover')).toBeNull();
     });
 
-    it('asks again when the people, meal or weight change', async () => {
+    it('asks again when the people or meal change', async () => {
         await show(people);
         asked();
         page.querySelectorAll<HTMLInputElement>('.person input')[1].click();
         const meal = page.querySelector<HTMLSelectElement>('.meal')!;
         meal.value = 'lunch';
         meal.dispatchEvent(new Event('change'));
-        const weight = page.querySelector<HTMLInputElement>('.cooked-weight')!;
-        weight.value = '1600';
-        weight.dispatchEvent(new Event('input'));
         await fixture.whenStable();
-        expect(asked().request.params.toString()).toBe('member_ids=1&meal=lunch&day=2026-12-26&cooked_weight_g=1600');
+        expect(asked().request.params.toString()).toBe('member_ids=1&meal=lunch&day=2026-12-26');
     });
 
     it('can leave the diary out, for example when cooking for tomorrow', async () => {
@@ -102,7 +104,7 @@ describe('PortionsComponent', () => {
         asked();
         page.querySelector<HTMLInputElement>('.fit input')!.click();
         await fixture.whenStable();
-        await answer({ portions: [portion('Anna', 50, 700)], leftover: null });
+        await answer({ portions: [portion('Anna', 50, 700)], leftover: null, cooked: null });
         page.querySelector<HTMLElement>('.ate-btn')!.click();
         const url = '/api/diary/1/2026-12-26/portion';
         expect(http.expectOne(url).request.body.fit).toBe(false);
@@ -119,7 +121,7 @@ describe('PortionsComponent', () => {
         await show(people);
         await answer({
             portions: [today(480, 1520, 480), today(700, null, 2000), today(350, 1900, 100), today(1050, 410, 1590)],
-            leftover: null,
+            leftover: null, cooked: null,
         });
         const notes = [...page.querySelectorAll('.today')].map(note => note.textContent?.replace(/\s+/g, ' ').trim());
         expect(notes[0]).toBe('Eaten 1520 kcal, 480 left. Usually 700.');
@@ -132,23 +134,88 @@ describe('PortionsComponent', () => {
         await show(people);
         await answer({
             portions: [portion('Anna', 40, 400, 640)],
-            leftover: { percent: 60, calories: 600, grams: 960, portions: null },
+            leftover: { percent: 60, calories: 600, grams: 960, portions: null }, cooked: null,
         });
         expect(page.querySelector('.portion')?.textContent).toContain('640 g');
         expect(page.querySelector('.leftover')?.textContent).toContain('960 g');
         expect(page.querySelector('.leftover')?.textContent).toContain('600 kcal');
     });
 
+    describe('grams on the plate', () => {
+        const url = '/api/recipes/favorites/7/cooked-weight';
+        const anna = (grams: number | null, cooked: Portions['cooked']): Portions =>
+            ({ cooked, portions: [portion('Anna', 35, 350, grams)], leftover: null });
+        const text = (selector: string) => page.querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim();
+
+        it('are marked as an estimate until the dish is weighed', async () => {
+            await show(people);
+            await answer(anna(340, { grams: 970, estimated: true }));
+            expect(text('.share')).toBe('about 340 g (35%)');
+            expect(text('.cooked')).toContain('The cooked dish: about 970 g');
+
+            await click('.weigh-btn');
+            const field = page.querySelector<HTMLInputElement>('.cooked-weight')!;
+            expect(field.value).toBe('');
+            field.value = '1000';
+            await click('.save-weight');
+            const request = http.expectOne({ method: 'PUT', url });
+            expect(request.request.body).toEqual({ grams: 1000 });
+            request.flush(makeFavorite());
+            await fixture.whenStable();
+            await answer(anna(350, { grams: 1000, estimated: false }));
+            expect(text('.share')).toBe('350 g (35%)');
+            expect(text('.cooked')).toContain('The cooked dish: 1,000 g');
+            expect(page.querySelector('.cooked-weight')).toBeNull();
+        });
+
+        it('can be estimated for a recipe without a weight', async () => {
+            await show(people);
+            await answer(anna(null, null));
+            expect(text('.share')).toBe('35%');
+            await click('.estimate-btn');
+            http.expectOne({ method: 'POST', url }).flush(makeFavorite());
+            await fixture.whenStable();
+            await answer(anna(340, { grams: 970, estimated: true }));
+            expect(page.querySelector('.estimate-btn')).toBeNull();
+        });
+
+        it('starts the field with the last weighed number, and ignores nonsense', async () => {
+            await show(people);
+            await answer(anna(350, { grams: 1000, estimated: false }));
+            await click('.weigh-btn');
+            const field = page.querySelector<HTMLInputElement>('.cooked-weight')!;
+            expect(field.value).toBe('1000');
+            field.value = '0';
+            await click('.save-weight');
+            http.expectNone({ method: 'PUT' });
+        });
+
+        it('keep a portion in the diary marked after weighing', async () => {
+            await show(people);
+            await answer(anna(340, { grams: 970, estimated: true }));
+            await click('.ate-btn');
+            http.expectOne('/api/diary/1/2026-12-26/portion').flush(makeEntry());
+            await fixture.whenStable();
+            await click('.weigh-btn');
+            page.querySelector<HTMLInputElement>('.cooked-weight')!.value = '1000';
+            await click('.save-weight');
+            http.expectOne({ method: 'PUT', url }).flush(makeFavorite());
+            await fixture.whenStable();
+            await answer(anna(350, { grams: 1000, estimated: false }));
+            expect(page.querySelector<HTMLButtonElement>('.ate-btn')!.disabled).toBe(true);
+        });
+    });
+
     it('shows nothing when nobody is selected', async () => {
         await show(people.slice(0, 1));
-        await answer({ portions: [portion('Anna', 100, 847)], leftover: null });
+        await answer({ portions: [portion('Anna', 100, 847)], leftover: null, cooked: null });
         page.querySelector<HTMLInputElement>('.person input')!.click();
         await fixture.whenStable();
         expect(page.querySelector('.portion')).toBeNull();
         expect(asked()).toBeUndefined();
     });
 
-    const small: Portions = { portions: [portion('Anna', 40, 340), portion('Boris', 60, 507)], leftover: null };
+    const small: Portions = { portions: [portion('Anna', 40, 340), portion('Boris', 60, 507)], leftover: null, cooked: null };
     const preview: AdaptedPreview = {
         factor: 1.65, target_kcal: 1400, calories: 1398,
         ingredients: [
@@ -202,13 +269,13 @@ describe('PortionsComponent', () => {
 
     it('does not offer adapting when the dish already fits', async () => {
         await show(people);
-        await answer({ portions: [portion('Anna', 50, 699), portion('Boris', 50, 699)], leftover: null });
+        await answer({ portions: [portion('Anna', 50, 699), portion('Boris', 50, 699)], leftover: null, cooked: null });
         expect(page.querySelector('.adapt-btn')).toBeNull();
     });
 
     it('offers adapting when food is left over', async () => {
         await show(people);
-        await answer({ portions: [portion('Anna', 50, 700)], leftover: { percent: 50, calories: 700, grams: null, portions: null } });
+        await answer({ portions: [portion('Anna', 50, 700)], leftover: { percent: 50, calories: 700, grams: null, portions: null }, cooked: null });
         expect(page.querySelector('.adapt-btn')).not.toBeNull();
     });
 
@@ -222,7 +289,7 @@ describe('PortionsComponent', () => {
 
     it('adds a portion to the diary once', async () => {
         await show(people);
-        await answer({ portions: [portion('Anna', 50, 699)], leftover: null });
+        await answer({ portions: [portion('Anna', 50, 699)], leftover: null, cooked: null });
         page.querySelector<HTMLElement>('.ate-btn')!.click();
         const [request] = http.match(r => /^\/api\/diary\/1\/\d{4}-\d\d-\d\d\/portion$/.test(r.url));
         expect(request.request.body).toEqual({ recipe_id: 7, member_ids: [1, 2], meal: 'dinner', fit: true });
@@ -236,7 +303,8 @@ describe('PortionsComponent', () => {
     describe('counting portions', () => {
         const batch = (changes = {}) => makeFavorite({ recipe_data: { ...makeRecipe(), servings: 10, ...changes } });
         const shared: Portions = {
-            portions: [portion('Anna', 10, 85), { ...portion('Boris', 10, 85), member_id: 2 }],
+            cooked: { grams: 1700, estimated: true },
+            portions: [portion('Anna', 10, 85, 170), { ...portion('Boris', 10, 85), member_id: 2 }],
             leftover: { percent: 80, calories: 678, grams: null, portions: 8 },
         };
         const counts = () => [...page.querySelectorAll('.count')].map(count => count.textContent?.trim());
@@ -269,6 +337,7 @@ describe('PortionsComponent', () => {
             expect(page.querySelector('.makes')?.textContent).toContain('10');
             expect(page.querySelector('.makes')?.textContent).toContain('85 kcal');
             expect(counts()).toEqual(['1', '1']);
+            expect(page.querySelector('.portion-grams')?.textContent).toContain('about 170 g');
             expect(page.querySelector('.leftover')?.textContent).toContain('8');
             expect(page.querySelector('.adapt-btn')).toBeNull();
             expect(page.querySelector('.fit')).toBeNull();

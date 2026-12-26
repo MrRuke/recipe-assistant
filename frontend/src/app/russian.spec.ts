@@ -15,6 +15,7 @@ describe('Russian interface', () => {
     const data = /Culina|USDA|EN|RU|Fish, salmon, Atlantic, farmed, raw|2 cloves|Anna|Salmon soup|manage_users\.py add/g;
 
     const portions = {
+        cooked: { grams: 700, estimated: true },
         portions: [{
             member_id: 1, name: 'Anna', target_kcal: 700, percent: 50, grams: 300,
             today: { eaten_kcal: 1900, left_kcal: 100, usual_kcal: 700 },
@@ -92,6 +93,7 @@ describe('Russian interface', () => {
         ['my recipes', '/favorites', []],
         ['delete question', '/favorites', ['.delete-btn']],
         ['recipe with portions', '/favorites', ['.view-btn', '.change-food', '.adapt-btn']],
+        ['weighing the dish', '/favorites', ['.view-btn', '.weigh-btn']],
         ['recipe with counted portions', '/favorites', ['.view-btn', '.sharing input']],
         ['new recipe', '/recipes/new', []],
         ['edit recipe', '/recipes/7/edit', []],

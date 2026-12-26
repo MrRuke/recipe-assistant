@@ -76,6 +76,10 @@ class GramsInput(BaseModel):
     grams: float = Field(ge=0, le=50_000)
 
 
+class CookedWeightInput(BaseModel):
+    grams: float = Field(gt=0, le=50_000)
+
+
 class FoodInput(BaseModel):
     """A correction: either another USDA entry, or all four values per 100 g."""
 
@@ -189,6 +193,9 @@ class RecipeSchema(BaseModel):
     servings: int | None = None
     # How many portions each person last ate, by person id.
     eaten_portions: dict[int, float] | None = None
+    # The whole cooked dish: estimated by AI, or weighed by the household ("own").
+    cooked_weight_g: int | None = None
+    cooked_weight_source: str | None = None
     notes: str = ""
 
 

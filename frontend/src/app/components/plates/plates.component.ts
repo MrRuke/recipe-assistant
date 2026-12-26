@@ -24,6 +24,11 @@ export class PlatesComponent {
     canAddMore = input(false);
     countChanged = output<{ person: number; by: number }>();
 
+    /** "about 340 g" while the weight of the dish is a guess. */
+    protected grams(value: number): string {
+        return this.t(this.portions().cooked?.estimated ? 'about {n} g' : '{n} g', { n: this.number(value) });
+    }
+
     protected number(value: number): string {
         return value.toLocaleString(this.language.language());
     }

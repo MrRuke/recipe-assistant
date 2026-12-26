@@ -34,7 +34,7 @@ Two people cook one dish and cannot tell who should eat how much. Saved AI calor
 
 **Meal target.** Breakfast 25%, lunch 30%, dinner 35%, snack 10%.
 
-**Sharing.** If the dish covers all targets, each person gets their target and the rest is leftover. Otherwise it is shared in proportion to the targets. Grams on the plate appear only when the weight of the cooked dish is entered, because cooking changes weight.
+**Sharing.** If the dish covers all targets, each person gets their target and the rest is leftover. Otherwise it is shared in proportion to the targets. Grams on the plate need the weight of the cooked dish, because cooking changes weight; since the [cooked weight design](2026-12-26-cooked-weight-design.md) it is estimated until somebody weighs it.
 
 **Privacy.** People are stored in SQLite and never sent to Gemini.
 
@@ -51,7 +51,7 @@ Two people cook one dish and cannot tell who should eat how much. Saved AI calor
 |---|---|---|
 | `POST` | `/api/recipes/favorites/{id}/nutrition` | Find missing grams and foods, using AI if needed |
 | `PUT` | `/api/recipes/favorites/{id}/grams` | Correct one ingredient's grams |
-| `GET` | `/api/recipes/favorites/{id}/portions` | `member_ids`, `meal`, optional `cooked_weight_g` |
+| `GET` | `/api/recipes/favorites/{id}/portions` | `member_ids`, `meal` |
 | `PUT` | `/api/foods` | Correct a food, by values or by `usda_id` |
 | `GET` | `/api/foods/usda?q=` | Search the USDA list |
 | `GET POST PUT DELETE` | `/api/household/members` | People |

@@ -71,7 +71,7 @@ describe('FavoritesComponent', () => {
         http.expectOne('/api/household/members').flush({ members: [makeMember(1, 'Anna')] });
         await fixture.whenStable();
         http.expectOne(r => r.url.endsWith('/7/portions')).flush({
-            portions: [], leftover: { percent: 50, calories: 400, grams: null },
+            portions: [], leftover: { percent: 50, calories: 400, grams: null }, cooked: null,
         });
         await fixture.whenStable();
         await click('.adapt-btn');

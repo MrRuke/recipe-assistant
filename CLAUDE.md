@@ -48,7 +48,7 @@ Backend tests use temporary databases and never call Gemini. `tests/conftest.py`
 - **Never send people's names or body data to Gemini.** It may know the number of people and one calorie total for the meal, and gets the words or photo of a meal for the diary, without saying whose it is.
 - **Every `/api` route needs a login, except logging in.** `app/main.py` adds this to each router. One installation is one family: every login sees everything.
 - **The GitHub repo is public.** Never commit `.env`, databases, body measurements or cookbook PDFs.
-- `/generate`, `/refine`, `/parse`, `/favorites/{id}/nutrition` and `/api/diary/read` call the paid Gemini API. Use them sparingly in testing.
+- `/generate`, `/refine`, `/parse`, `/favorites/{id}/nutrition`, `/favorites/{id}/cooked-weight` (POST) and `/api/diary/read` call the paid Gemini API. Use them sparingly in testing.
 - Recipes answer in the language of the query. UI text is written in English as `t('...')`, with its Russian in `frontend/src/app/services/russian.ts`; a missing translation does not compile.
 
 ## Conventions

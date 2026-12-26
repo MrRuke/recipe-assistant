@@ -27,6 +27,9 @@ export interface Recipe {
     servings?: number | null;
     /** How many portions each person ate last time, by person id. */
     eaten_portions?: Record<number, number>;
+    /** What the whole cooked dish weighs, and whether AI guessed it or the household weighed it. */
+    cooked_weight_g?: number;
+    cooked_weight_source?: 'ai' | 'own';
     /** The meal whose targets set the amounts; absent when the recipe was not adapted. */
     adapted?: Meal;
     notes?: string;

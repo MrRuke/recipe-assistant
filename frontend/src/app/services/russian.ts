@@ -178,8 +178,23 @@ export const RUSSIAN = {
     'This goes over the daily calories.': 'Это больше дневной нормы калорий.',
     'Could not remember the portions': 'Не удалось запомнить порции',
     'Cooked dish weighs': 'Вес готового блюда',
-    'Weigh the finished dish without the pot to see grams for each plate.':
-        'Взвесьте готовое блюдо без кастрюли, чтобы увидеть граммы на каждую тарелку.',
+    'Weigh the finished dish without the pot. The recipe remembers it.':
+        'Взвесьте готовое блюдо без посуды. Рецепт запомнит вес.',
+    'The cooked dish: about {n} g': 'Готовое блюдо: примерно {n} г',
+    'The cooked dish: {n} g': 'Готовое блюдо: {n} г',
+    'AI estimate, easily 10–20% off': 'оценка ИИ, ошибка легко 10–20%',
+    'weighed by you': 'вы взвесили',
+    'How many grams each person gets depends on the weight of the cooked dish.':
+        'Сколько граммов достанется каждому, зависит от веса готового блюда.',
+    'Estimate the grams': 'Оценить граммы',
+    'Estimating...': 'Оцениваю...',
+    'I weighed it': 'Я взвесил(а) блюдо',
+    'Change the weight': 'Изменить вес',
+    'about {n} g': 'примерно {n} г',
+    '{n} g': '{n} г',
+    'Could not estimate the weight': 'Не удалось оценить вес',
+    'Could not save the weight': 'Не удалось сохранить вес',
+    'Enter the weight in grams, up to 50,000': 'Введите вес в граммах, до 50 000',
     'Could not work out the portions': 'Не удалось рассчитать порции',
     'Could not load the people': 'Не удалось загрузить список людей',
 

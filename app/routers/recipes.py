@@ -14,17 +14,21 @@ from ..ai_service import (
 )
 from ..database import sqlite_conn
 from ..eaters import find_eaters
-from ..food_ai import fill_grams, find_grams_and_foods
+from ..food_ai import estimate_cooked_weight, fill_grams, find_grams_and_foods
 from ..food_db import load_foods
 from ..nutrition import (
     adapt_recipe,
     count_shares,
+    raw_weight,
     recipe_nutrition,
+    scale_cooked_weight,
     scale_macros,
     split_dish,
+    with_estimated_weight,
 )
 from ..recipe_edits import apply_edit, new_own_recipe
 from ..schemas import (
+    CookedWeightInput,
     GenerateRequest,
     GramsInput,
     Meal,
@@ -55,8 +59,10 @@ def portion_recipe(
     """Counts a new recipe, scales it to the total and shares it. Does not save it."""
     if members:
         recipe = {**recipe, "servings": len(members)}
+    cooked_weight = recipe.pop("cooked_weight_g", None)
     try:
         recipe = fill_grams(recipe, find_grams_and_foods(recipe))
+        recipe = with_estimated_weight(recipe, cooked_weight)
     except Exception:
         # The recipe is still useful; its calories stay marked as an AI estimate.
         logger.exception("Could not count the calories of a new recipe")
@@ -73,7 +79,7 @@ def portion_recipe(
     return {
         "recipe_data": recipe,
         "nutrition": nutrition,
-        "portions": share_dish(nutrition["macros"], members)  # type: ignore
+        "portions": share_dish(nutrition["macros"], recipe, members)  # type: ignore
         if members
         else None,
     }
@@ -169,7 +175,48 @@ def calculate_nutrition(recipe_id: int):
         raise HTTPException(status_code=500, detail=f"Could not calculate: {e}")
     # Read again: the recipe may have been edited while Gemini was working.
     recipe = find_favorite(recipe_id)["recipe_data"]
-    return store_recipe(recipe_id, fill_grams(recipe, estimates))
+    counted = store_recipe(recipe_id, fill_grams(recipe, estimates))
+    try:
+        return add_estimated_weight(counted)
+    except Exception:
+        # The calories are what was asked for; the grams can be estimated later.
+        logger.exception("Could not estimate the cooked weight")
+        return find_favorite(recipe_id)
+
+
+def add_estimated_weight(favorite: dict) -> dict:
+    """Asks AI what the cooked dish weighs, unless that is known already."""
+    asked = favorite["recipe_data"]
+    if asked.get("cooked_weight_g") or not raw_weight(asked):
+        return favorite
+    grams = estimate_cooked_weight(asked)
+    current = find_favorite(favorite["id"])
+    recipe = current["recipe_data"]
+    # Edited or weighed while Gemini was working.
+    if recipe["ingredients"] != asked["ingredients"] or recipe.get("cooked_weight_g"):
+        return current
+    return store_recipe(favorite["id"], with_estimated_weight(recipe, grams))
+
+
+# A plain function, so FastAPI runs the slow Gemini call off the event loop.
+@router.post("/favorites/{recipe_id}/cooked-weight")
+def estimate_weight(recipe_id: int):
+    favorite = find_favorite(recipe_id)
+    counted_macros(favorite)
+    try:
+        favorite = add_estimated_weight(favorite)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Could not estimate: {e}")
+    if not favorite["recipe_data"].get("cooked_weight_g"):
+        raise HTTPException(status_code=500, detail="No likely estimate")
+    return favorite
+
+
+@router.put("/favorites/{recipe_id}/cooked-weight")
+async def save_weight(recipe_id: int, form: CookedWeightInput):
+    recipe = find_favorite(recipe_id)["recipe_data"]
+    weighed = {"cooked_weight_g": form.grams, "cooked_weight_source": "own"}
+    return store_recipe(recipe_id, {**recipe, **weighed})
 
 
 @router.put("/favorites/{recipe_id}/grams")
@@ -179,7 +226,10 @@ async def correct_grams(recipe_id: int, correction: GramsInput):
     index = correction.index
     if index >= len(rows) or rows[index]["name"] != correction.name:
         raise HTTPException(status_code=409, detail="The recipe has changed")
+    before = raw_weight(recipe)
     rows[index].update(grams=correction.grams, grams_source="own")
+    if recipe.get("cooked_weight_source") == "ai" and before:
+        recipe = scale_cooked_weight(recipe, raw_weight(recipe) / before)
     return store_recipe(recipe_id, recipe)
 
 
@@ -204,19 +254,26 @@ def counted_shares(recipe: dict, counts: list[float]) -> tuple[list[float], floa
 
 def share_dish(
     macros: dict,
+    recipe: dict,
     members: list[dict],
-    cooked_weight_g: float | None = None,
     counted: tuple[list[float], float] | None = None,
-    servings: int | None = None,
 ) -> dict:
     """Shares by the people's targets, or by portions they counted themselves."""
     targets = [member["target_kcal"] for member in members]
     shares, leftover = counted or split_dish(macros["calories"], targets)
 
+    servings = recipe.get("servings")
+    cooked = recipe.get("cooked_weight_g")
+    estimated = recipe.get("cooked_weight_source") == "ai"
+
     def grams(share: float) -> int | None:
-        return round(cooked_weight_g * share) if cooked_weight_g else None
+        if not cooked:
+            return None
+        # A guess must not look exact.
+        return round(cooked * share / 10) * 10 if estimated else round(cooked * share)
 
     return {
+        "cooked": {"grams": round(cooked), "estimated": estimated} if cooked else None,
         "portions": [
             {
                 "member_id": member["id"],
@@ -291,7 +348,6 @@ async def get_portions(
     member_ids: MemberIds,
     meal: Meal,
     day: date | None = None,
-    cooked_weight_g: Annotated[float | None, Query(gt=0, le=50_000)] = None,
     counts: Annotated[list[Annotated[float, Field(ge=0)]] | None, Query()] = None,
 ):
     """`counts` holds the portions each of `member_ids` eats, in the same order."""
@@ -299,11 +355,11 @@ async def get_portions(
     macros, recipe = counted_macros(favorite), favorite["recipe_data"]
     members = find_eaters(member_ids, meal, day)
     if counts is None:
-        return share_dish(macros, members, cooked_weight_g)
+        return share_dish(macros, recipe, members)
     if len(counts) != len(members):
         raise HTTPException(status_code=422, detail="Give one number per person")
     counted = counted_shares(recipe, counts)
-    return share_dish(macros, members, cooked_weight_g, counted, recipe["servings"])
+    return share_dish(macros, recipe, members, counted)
 
 
 @router.put("/favorites/{recipe_id}/servings")

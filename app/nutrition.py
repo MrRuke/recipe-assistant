@@ -137,12 +137,46 @@ def count_shares(counts: list[float], servings: int) -> tuple[list[float], float
     return [count / servings for count in counts], (servings - sum(counts)) / servings
 
 
+def raw_weight(recipe: dict) -> float:
+    return sum(row.get("grams") or 0 for row in recipe["ingredients"])
+
+
+def with_estimated_weight(recipe: dict, grams: object) -> dict:
+    """Adds AI's guess of the cooked weight, unless it cannot be right."""
+    raw = raw_weight(recipe)
+    # Meat loses water; soup and grains take up water that is often not listed.
+    likely = isinstance(grams, (int, float)) and raw * 0.4 <= grams <= raw * 4
+    if not likely or not grams:
+        return without_cooked_weight(recipe)
+    return {**recipe, "cooked_weight_g": round(grams), "cooked_weight_source": "ai"}
+
+
+def without_cooked_weight(recipe: dict) -> dict:
+    return {
+        name: value
+        for name, value in recipe.items()
+        if name not in ("cooked_weight_g", "cooked_weight_source")
+    }
+
+
+def scale_cooked_weight(recipe: dict, factor: float) -> dict:
+    """The weight of another amount of the same dish; no longer a weighed one."""
+    grams = round(recipe.get("cooked_weight_g", 0) * factor)
+    if not grams:
+        return without_cooked_weight(recipe)
+    return {**recipe, "cooked_weight_g": grams, "cooked_weight_source": "ai"}
+
+
 def adapt_recipe(recipe: dict, factor: float) -> dict:
     """The recipe with every calculated ingredient multiplied by the factor."""
     unit = "г" if _CYRILLIC.search(recipe["title"]) else "g"
     rows = [_adapt_row(row, factor, unit) for row in recipe["ingredients"]]
     # The recipe's own macros were an estimate for the old amounts.
-    return {**recipe, "ingredients": rows, "macros": None}
+    return {
+        **scale_cooked_weight(recipe, factor),
+        "ingredients": rows,
+        "macros": None,
+    }
 
 
 def _adapt_row(row: dict, factor: float, unit: str) -> dict:

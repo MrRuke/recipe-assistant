@@ -55,6 +55,7 @@ describe('GeneratorComponent', () => {
 
     const people = [makeMember(1, 'Anna'), makeMember(2, 'Boris')];
     const portions: Portions = {
+        cooked: { grams: 700, estimated: true },
         portions: [{
             member_id: 1, name: 'Anna', target_kcal: 350, percent: 33, grams: null, today: null,
             macros: { calories: 349, protein_g: 40, fat_g: 20, carbs_g: 10 },

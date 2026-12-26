@@ -25,6 +25,10 @@ small {
     font-size: 0.9rem;
 }
 
+.portion-grams {
+    font-size: 1.15rem;
+}
+
 .leftover {
     margin-top: 14px;
     font-weight: 700;

@@ -16,6 +16,35 @@
 }
 }
 @if (result(); as shared) {
+<div class="cooked">
+    @if (weighing()) {
+    <label class="weight">
+        {{ t('Cooked dish weighs') }}
+        <input class="cooked-weight" type="number" inputmode="numeric" min="1" max="50000" #weight
+            [value]="shared.cooked?.estimated === false ? shared.cooked?.grams : ''" (keydown.enter)="saveWeight(weight.valueAsNumber)"> {{ t('g') }}
+    </label>
+    <p class="hint">{{ t('Weigh the finished dish without the pot. The recipe remembers it.') }}</p>
+    <div class="cooked-buttons">
+        <button type="button" class="plain-btn" (click)="weighing.set(false)">{{ t('Cancel') }}</button>
+        <button type="button" class="save-weight" [disabled]="busy()" (click)="saveWeight(weight.valueAsNumber)">{{ t('Save') }}</button>
+    </div>
+    } @else {
+    @if (shared.cooked; as cooked) {
+    <p><strong>{{ t(cooked.estimated ? 'The cooked dish: about {n} g' : 'The cooked dish: {n} g', { n: number(cooked.grams) }) }}</strong>
+        <small> {{ t(cooked.estimated ? 'AI estimate, easily 10–20% off' : 'weighed by you') }}</small></p>
+    } @else {
+    <p>{{ t('How many grams each person gets depends on the weight of the cooked dish.') }}</p>
+    }
+    <div class="cooked-buttons">
+        @if (!shared.cooked) {
+        <button type="button" class="estimate-btn" [disabled]="busy()" (click)="estimateWeight()">
+            {{ t(busy() ? 'Estimating...' : 'Estimate the grams') }}</button>
+        }
+        <button type="button" class="plain-btn weigh-btn" [disabled]="busy()" (click)="weighing.set(true)">
+            {{ t(shared.cooked?.estimated === false ? 'Change the weight' : 'I weighed it') }}</button>
+    </div>
+    }
+</div>
 <app-plates [portions]="shared" [logged]="logged()" (ate)="addToDiary($event)"
     [counts]="counting() ? counts() : null" [canAddMore]="canAddMore()" (countChanged)="changeCount($event.person, $event.by)" />
 }
@@ -48,11 +77,5 @@
 } @else if (canAdapt()) {
 <button type="button" class="adapt-btn" [disabled]="busy()" (click)="showAdapted()">{{ t('Adapt the amounts to these people') }}</button>
 }
-
-<label class="weight">
-    {{ t('Cooked dish weighs') }}
-    <input class="cooked-weight" type="number" min="1" #weight (input)="setWeight(weight.valueAsNumber)"> {{ t('g') }}
-</label>
-<p class="hint">{{ t('Weigh the finished dish without the pot to see grams for each plate.') }}</p>
 }
 }

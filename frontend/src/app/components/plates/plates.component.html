@@ -7,11 +7,11 @@
     @if (counts(); as counted) {
     <app-stepper [value]="counted[portion.member_id]" [canAdd]="canAddMore()" [name]="portion.name"
         (changed)="countChanged.emit({ person: portion.member_id, by: $event })">
-        @if (portion.grams !== null) { <strong>{{ portion.grams }} {{ t('g') }}</strong> }
+        @if (portion.grams !== null) { <strong class="portion-grams">{{ grams(portion.grams) }}</strong> }
     </app-stepper>
     } @else {
-    <span class="share">{{ portion.grams === null ? portion.percent + '%' : portion.grams + ' ' + t('g') + ' (' +
-        portion.percent + '%)' }}</span>
+    <span class="share">@if (portion.grams === null) { {{ portion.percent }}% } @else {
+        {{ grams(portion.grams) }} <small>({{ portion.percent }}%)</small> }</span>
     }
     <span>{{ portion.macros.calories }} {{ t('kcal') }} <small>({{ t('target {n}', { n: portion.target_kcal }) }})</small></span>
     <small>{{ t('Protein') }} {{ portion.macros.protein_g }} {{ t('g') }}, {{ t('Fat') }} {{ portion.macros.fat_g }} {{ t('g') }},
@@ -47,6 +47,6 @@
 </div>
 @if (shared.leftover; as rest) {
 <p class="leftover">{{ t('Left over:') }} {{ rest.portions ? t('{n} portions', { n: number(rest.portions) }) + ',' : '' }}
-    {{ rest.grams !== null ? rest.grams + ' ' + t('g') + ',' : rest.portions ? '' : rest.percent + '%,' }}
+    {{ rest.grams !== null ? grams(rest.grams) + ',' : rest.portions ? '' : rest.percent + '%,' }}
     {{ rest.calories }} {{ t('kcal') }}</p>
 }

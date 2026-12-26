@@ -18,13 +18,21 @@ export class NutritionService {
         return this.http.put<SavedRecipe>(`${this.recipes}/${recipeId}/grams`, { index, name, grams });
     }
 
-    getPortions(recipeId: number, eating: Eating, cookedWeight: number | null): Observable<Portions> {
+    getPortions(recipeId: number, eating: Eating): Observable<Portions> {
         const params = {
             ...this.params(eating),
-            ...(cookedWeight ? { cooked_weight_g: cookedWeight } : {}),
             ...(eating.counts ? { counts: eating.counts } : {}),
         };
         return this.http.get<Portions>(`${this.recipes}/${recipeId}/portions`, { params });
+    }
+
+    /** Asks AI how much the cooked dish weighs. */
+    estimateWeight(recipeId: number): Observable<SavedRecipe> {
+        return this.http.post<SavedRecipe>(`${this.recipes}/${recipeId}/cooked-weight`, {});
+    }
+
+    saveWeight(recipeId: number, grams: number): Observable<SavedRecipe> {
+        return this.http.put<SavedRecipe>(`${this.recipes}/${recipeId}/cooked-weight`, { grams });
     }
 
     /** Sets how many portions the dish makes. */

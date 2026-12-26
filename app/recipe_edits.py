@@ -1,5 +1,6 @@
 """Rules for recipes the household writes or edits itself."""
 
+from .nutrition import without_cooked_weight
 from .schemas import RecipeInput
 
 
@@ -23,8 +24,8 @@ def apply_edit(stored: dict, form: RecipeInput) -> dict:
         for row in edited["ingredients"]
     ]
     if _amounts(edited) != _amounts(stored):
-        # The old calories described the old ingredients.
-        edited["macros"] = None
+        # The old calories and weight described the old ingredients.
+        edited = {**without_cooked_weight(edited), "macros": None}
     return edited
 
 

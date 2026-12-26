@@ -29,6 +29,8 @@ class FakeGemini:
         self.prompts = []
 
     def generate_content(self, model, contents, config):
+        if config.response_schema["type"] == "object":
+            raise RuntimeError("The cooked weight has its own tests")
         self.prompts.append(contents)
         asked = json.loads(contents[contents.index("[") :])
         if self.on_ask:
@@ -324,7 +326,8 @@ def dinner(api, gemini):
 
 
 def test_portions_share_the_dish(api, dinner):
-    params = {"member_ids": dinner.ids, "meal": "dinner", "cooked_weight_g": 1400}
+    api.put(dinner.url.replace("portions", "cooked-weight"), json={"grams": 1400})
+    params = {"member_ids": dinner.ids, "meal": "dinner"}
     result = api.get(dinner.url, params=params).json()
 
     first, second = result["portions"]

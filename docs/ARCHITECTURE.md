@@ -116,6 +116,7 @@ Prefix: `/api/recipes`
 | `GET` | `/favorites/{id}/portions` | Share the dish between people for a meal, by their targets or by `counts` of portions |
 | `PUT` | `/favorites/{id}/servings` | Set how many portions the dish makes |
 | `PUT` | `/favorites/{id}/eaten-portions` | Remember how many portions each person eats |
+| `POST` `PUT` | `/favorites/{id}/cooked-weight` | Ask Gemini what the cooked dish weighs, or save the weighed one |
 | `GET` `POST` | `/favorites/{id}/adapted` | Preview new amounts for people and a meal; save them as a new recipe |
 | `DELETE` | `/favorites/{id}` | Delete favorite |
 
@@ -147,6 +148,8 @@ saved_recipes (
 - `diary_entries`: one row per meal, with `member_id`, `day` (local date), `meal` and `meal_json`. The JSON has the same shape as a recipe (`title`, `ingredients` with grams), so `recipe_nutrition` counts it on every read. Deleted together with the person.
 
 Ingredients in `recipe_json` gain `grams` and `grams_source` once calculated. Totals are not stored: `recipe_nutrition` works them out on every read, so a corrected food updates every recipe. See the [design](superpowers/specs/2026-12-26-portions-design.md).
+
+`cooked_weight_g` and `cooked_weight_source` (`ai` or `own`) say what the whole cooked dish weighs; both are absent when unknown. They turn shares into grams on the plate ([design](superpowers/specs/2026-12-26-cooked-weight-design.md)).
 
 The household's `data/pp_recipes.db` also holds two tables that no code uses:
 

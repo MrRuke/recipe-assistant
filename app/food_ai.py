@@ -42,6 +42,15 @@ _match_config = types.GenerateContentConfig(
     },
     temperature=0,
 )
+_weigh_config = types.GenerateContentConfig(
+    response_mime_type="application/json",
+    response_schema={
+        "type": "object",
+        "properties": {"cooked_weight_g": {"type": "integer"}},
+        "required": ["cooked_weight_g"],
+    },
+    temperature=0,
+)
 
 DESCRIBE = """
 For each cooking ingredient below give:
@@ -57,6 +66,11 @@ Assume raw or dry unless the name says otherwise. Prefer plain, unbranded, unsal
 If an ingredient names a fat percentage, the option must be close to it.
 When the options are varieties of the same food, such as wild and farmed fish, pick the one most often sold in shops.
 Return null when no option is really the same food. A similar food is not good enough, and neither is the same plant in another form: sprouts are not dry seeds.
+
+"""
+WEIGH = """
+Estimate how many grams this whole dish weighs when it is ready to be served, all portions together, without the pot.
+Go through the ingredients: meat, fish and vegetables lose water when fried or baked; grains, pasta and legumes take water up; a soup or stew keeps its liquid, including water that only the steps mention. Leave out liquid that is poured away.
 
 """
 
@@ -128,6 +142,24 @@ def find_grams_and_foods(recipe: dict) -> dict[tuple[str, str], float]:
     for row in new_foods.values():
         save_match(row["name"], found[row["n"]], described[row["n"]])
     return {(row["name"], row["amount"]): described[row["n"]]["grams"] for row in rows}
+
+
+def estimate_cooked_weight(recipe: dict) -> object:
+    """AI's guess for the whole cooked dish; the caller checks whether it is likely."""
+    dish = {
+        "title": recipe["title"],
+        "ingredients": [
+            {"name": row["name"], "amount": row["amount"], "grams": row.get("grams")}
+            for row in recipe["ingredients"]
+        ],
+        "steps": recipe.get("steps", []),
+    }
+    response = ai_service.client.models.generate_content(
+        model=LLM_MODEL,
+        contents=WEIGH + json.dumps(dish, ensure_ascii=False),
+        config=_weigh_config,
+    )
+    return json.loads(response.text)["cooked_weight_g"]  # type: ignore
 
 
 def save_match(name: str, usda_id: int | None, estimate: dict) -> None:

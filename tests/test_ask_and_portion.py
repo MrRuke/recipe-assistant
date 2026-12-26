@@ -21,6 +21,7 @@ WRITTEN = {
     ],
     "steps": ["Сварить рис"],
     "substitutions": [],
+    "cooked_weight_g": 600,
 }
 
 
@@ -93,6 +94,10 @@ def test_recipe_is_counted_scaled_and_shared(api, people, gemini):
         (p["name"], p["macros"]["calories"]) for p in answer["portions"]["portions"]
     ] == [("Anna", 350), ("Boris", 700)]
     assert answer["portions"]["leftover"] is None
+    # 600 g, made 1050/800 times larger.
+    assert answer["portions"]["cooked"] == {"grams": 788, "estimated": True}
+    assert [p["grams"] for p in answer["portions"]["portions"]] == [260, 530]
+    assert recipe["cooked_weight_source"] == "ai"
     assert api.get(f"{API}/favorites").json() == {"favorites": []}
 
 

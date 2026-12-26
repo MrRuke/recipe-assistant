@@ -292,7 +292,8 @@ def test_sharing_by_counted_portions(api, anna, gemini):
     boris, recipe = add_person(api, "Boris", 4000), save_batch(api)
     url = f"/api/recipes/favorites/{recipe}/portions"
     params = {"member_ids": [anna, boris], "meal": "dinner", "counts": [1, 2]}
-    shared = api.get(url, params={**params, "cooked_weight_g": 1500}).json()
+    api.put(url.replace("portions", "cooked-weight"), json={"grams": 1500})
+    shared = api.get(url, params=params).json()
     assert [p["macros"]["calories"] for p in shared["portions"]] == [210, 420]
     assert [p["grams"] for p in shared["portions"]] == [150, 300]
     assert [p["target_kcal"] for p in shared["portions"]] == [700, 1400]

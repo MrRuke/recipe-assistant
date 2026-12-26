@@ -25,7 +25,8 @@ export class PortionsComponent implements OnInit {
     private diaryService = inject(DiaryService);
     private toastService = inject(ToastService);
 
-    protected t = inject(LanguageService).t;
+    private language = inject(LanguageService);
+    protected t = this.language.t;
     favorite = input.required<SavedRecipe>();
     /** Who eats at first; everyone when not given. */
     eaters = input<number[] | null>(null);
@@ -44,7 +45,10 @@ export class PortionsComponent implements OnInit {
     protected countMode = signal(false);
     private chosen = signal<Record<number, number>>({});
     private changedCounts = new Subject<{ recipeId: number; counts: Record<number, number> }>();
-    protected cookedWeight = signal<number | null>(null);
+    /** Whether the field for the weighed dish is open. */
+    protected weighing = signal(false);
+    /** Grows when the stored weight changes, so that the portions are asked for again. */
+    private weightChanges = signal(0);
     protected result = signal<Portions | null>(null);
 
     protected preview = signal<AdaptedPreview | null>(null);
@@ -83,23 +87,23 @@ export class PortionsComponent implements OnInit {
             day: this.fit() || this.counting() ? toDay() : null,
             ...(this.counting() ? { counts: this.eating().map(person => this.counts()[person]) } : {}),
         },
-        weight: this.cookedWeight(),
+        weight: this.weightChanges(),
     }));
 
     constructor() {
-        let last: { recipe: SavedRecipe; eating: Eating } | null = null;
+        let last: { recipe: SavedRecipe; eating: Eating; weight: number } | null = null;
         // switchMap drops answers to questions that are no longer current.
         toObservable(this.question).pipe(
-            tap(({ recipe, eating }) => {
+            tap(({ recipe, eating, weight }) => {
                 this.preview.set(null);
-                // Changing one person's number leaves what the others already logged.
-                const same = !!eating.counts && !!last?.eating.counts && last.recipe === recipe
-                    && last.eating.people === eating.people && last.eating.meal === eating.meal;
+                // Changing one person's number or weighing the dish leaves what was already logged.
+                const same = last?.recipe === recipe && last.eating.people === eating.people && last.eating.meal === eating.meal
+                    && (last.weight !== weight || (!!eating.counts && !!last.eating.counts));
                 if (!same) this.logged.set([]);
-                last = { recipe, eating };
+                last = { recipe, eating, weight };
             }),
-            switchMap(({ recipe, eating, weight }) => eating.people.length
-                ? this.nutritionService.getPortions(recipe.id, eating, weight).pipe(
+            switchMap(({ recipe, eating }) => eating.people.length
+                ? this.nutritionService.getPortions(recipe.id, eating).pipe(
                     catchError((err) => this.report(err, 'Could not work out the portions')))
                 : of(null)),
             takeUntilDestroyed(),
@@ -127,8 +131,31 @@ export class PortionsComponent implements OnInit {
         });
     }
 
-    protected setWeight(grams: number): void {
-        this.cookedWeight.set(grams > 0 ? grams : null);
+    protected estimateWeight(): void {
+        this.ask(
+            this.nutritionService.estimateWeight(this.favorite().id),
+            'Could not estimate the weight',
+            () => this.weightChanges.update(n => n + 1),
+        );
+    }
+
+    protected saveWeight(grams: number): void {
+        if (!(grams >= 1 && grams <= 50_000)) {
+            this.toastService.show(this.t('Enter the weight in grams, up to 50,000'), 'error');
+            return;
+        }
+        this.ask(
+            this.nutritionService.saveWeight(this.favorite().id, grams),
+            'Could not save the weight',
+            () => {
+                this.weighing.set(false);
+                this.weightChanges.update(n => n + 1);
+            },
+        );
+    }
+
+    protected number(value: number): string {
+        return value.toLocaleString(this.language.language());
     }
 
     protected changeCount(person: number, by: number): void {
