@@ -17,3 +17,11 @@ form {
 form input {
     margin-bottom: 14px;
 }
+
+@media (max-width: 640px) {
+    .login button,
+    form button {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+}

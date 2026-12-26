@@ -74,7 +74,7 @@ describe('GeneratorComponent', () => {
 
     async function generate(changes: Partial<PortionedRecipe> = {}): Promise<void> {
         await start();
-        await type('.search-box input', 'soup');
+        await type('.search-box textarea', 'soup');
         await click('.search-box button');
         const request = http.expectOne('/api/recipes/generate');
         expect(request.request.body).toEqual({ query: 'soup', member_ids: [1, 2], meal: 'dinner', day: toDay() });
@@ -86,7 +86,7 @@ describe('GeneratorComponent', () => {
     it('invites to add people when there are none, and still writes recipes', async () => {
         await start([]);
         expect(page.querySelector('.for-whom a')?.getAttribute('href')).toBe('/people');
-        await type('.search-box input', 'soup');
+        await type('.search-box textarea', 'soup');
         await click('.search-box button');
         expect(http.expectOne('/api/recipes/generate').request.body.member_ids).toEqual([]);
     });
@@ -95,7 +95,7 @@ describe('GeneratorComponent', () => {
         await start();
         await click('.person input');
         await choose('.meal', 'lunch');
-        await type('.search-box input', 'soup');
+        await type('.search-box textarea', 'soup');
         await click('.search-box button');
         expect(http.expectOne('/api/recipes/generate').request.body)
             .toEqual({ query: 'soup', member_ids: [2], meal: 'lunch', day: toDay() });
@@ -104,7 +104,7 @@ describe('GeneratorComponent', () => {
     it('can write a recipe for another day', async () => {
         await start();
         await click('.fit input');
-        await type('.search-box input', 'soup');
+        await type('.search-box textarea', 'soup');
         await click('.search-box button');
         expect(http.expectOne('/api/recipes/generate').request.body.day).toBeNull();
     });
@@ -112,7 +112,7 @@ describe('GeneratorComponent', () => {
     it('fills in an idea without generating', async () => {
         await start();
         await click('.idea');
-        expect(page.querySelector<HTMLInputElement>('.search-box input')!.value).toBe('Chicken with vegetables');
+        expect(page.querySelector<HTMLTextAreaElement>('.search-box textarea')!.value).toBe('Chicken with vegetables');
         http.expectNone('/api/recipes/generate');
     });
 
@@ -136,7 +136,7 @@ describe('GeneratorComponent', () => {
     it('changes the recipe for the people chosen now', async () => {
         await generate();
         await choose('.meal', 'lunch');
-        await type('.refine-box input', 'less salt');
+        await type('.refine-box textarea', 'less salt');
         await click('.refine-box button');
         const request = http.expectOne('/api/recipes/refine');
         expect(request.request.body).toEqual({
@@ -150,7 +150,7 @@ describe('GeneratorComponent', () => {
 
     it('keeps the recipe and reports a failed refine', async () => {
         await generate();
-        await type('.refine-box input', 'less salt');
+        await type('.refine-box textarea', 'less salt');
         await click('.refine-box button');
         http.expectOne('/api/recipes/refine').flush('', failure);
         await harness.fixture.whenStable();
@@ -163,7 +163,7 @@ describe('GeneratorComponent', () => {
         await start();
         await click('.person input');
         await choose('.meal', 'lunch');
-        await type('.search-box input', 'soup');
+        await type('.search-box textarea', 'soup');
         await click('.search-box button');
         http.expectOne('/api/recipes/generate').flush(answer());
         await harness.fixture.whenStable();

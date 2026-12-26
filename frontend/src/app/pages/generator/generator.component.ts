@@ -6,6 +6,7 @@ import { Meal, Member } from '../../api/models/nutrition.i';
 import { NutritionService } from '../../api/nutrition.service';
 import { CardComponent } from '../../components/card.component/card.component';
 import { EatersComponent } from '../../components/eaters/eaters.component';
+import { GrowDirective } from '../../components/grow.directive';
 import { IconComponent } from '../../components/icon/icon.component';
 import { NutritionDetailsComponent } from '../../components/nutrition-details/nutrition-details.component';
 import { PlatesComponent } from '../../components/plates/plates.component';
@@ -19,6 +20,7 @@ import { Text } from '../../services/russian';
 @Component({
     selector: 'app-generator',
     imports: [
+        GrowDirective,
         FormsModule,
         CardComponent,
         EatersComponent,

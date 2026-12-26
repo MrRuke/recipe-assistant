@@ -19,6 +19,7 @@
     --on-plum: #ffffff;
     --link: #8a3f66;
     --focus: #d07898;
+    --edge: #9c7886;
 
     --apricot: #ffd4b8;
     --peach: #ffe9dc;
@@ -59,6 +60,7 @@ body.dark-theme {
     --on-plum: #3a2430;
     --link: #ffb9cc;
     --focus: #ffb9cc;
+    --edge: #9a7f8d;
 
     --apricot: #573a35;
     --peach: #45302f;
@@ -84,6 +86,7 @@ body.dark-theme {
 
 body {
     min-height: 100vh;
+    min-height: 100svh;
     background: var(--ground);
     color: var(--ink);
     font-family: var(--font);
@@ -185,8 +188,9 @@ select,
 textarea {
     width: 100%;
     min-width: 0;
-    padding: 11px 18px;
-    border: 2px solid transparent;
+    min-height: 50px;
+    padding: 11px 16px;
+    border: 1px solid var(--edge);
     border-radius: var(--radius-s);
     background: var(--field);
     color: var(--ink);
@@ -199,11 +203,32 @@ select {
     cursor: pointer;
 }
 
+/* Grows with its text; components/grow.directive.ts does the same for older browsers. */
+textarea {
+    field-sizing: content;
+    display: block;
+}
+
+/* A growing field ignores its rows, so the starting height is set here. */
+textarea[rows='2'] {
+    min-height: 72px;
+}
+
+textarea[rows='4'] {
+    min-height: 120px;
+}
+
+/* Safari draws its own narrow date field otherwise. */
+input[type='date'] {
+    appearance: none;
+}
+
 input:focus,
 select:focus,
 textarea:focus {
     border-color: var(--focus);
     outline: none;
+    box-shadow: 0 0 0 2px var(--focus);
 }
 
 ::placeholder {
@@ -216,6 +241,7 @@ input[type='radio'] {
     flex: none;
     width: 20px;
     height: 20px;
+    min-height: 0;
     padding: 0;
     accent-color: var(--plum);
     cursor: pointer;
@@ -256,6 +282,20 @@ input[type='radio']:focus-visible {
 .hint {
     color: var(--ink-soft);
     font-size: 0.92rem;
+}
+
+/*
+  On a phone the page itself is the panel, so that boxes and fields get the whole width.
+  Quiet surfaces turn white there, because they now lie on the page colour.
+*/
+@media (max-width: 640px) {
+    .panel {
+        --field: var(--panel);
+        padding: 0;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

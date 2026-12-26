@@ -168,3 +168,18 @@ ul {
 .answers .plain-btn {
     background: var(--panel);
 }
+
+@media (max-width: 640px) {
+    .entry label {
+        flex: 1 0 100%;
+        margin: 0;
+    }
+
+    .weight-input {
+        flex: 1;
+    }
+
+    .answers button {
+        flex: 1 1 auto;
+    }
+}

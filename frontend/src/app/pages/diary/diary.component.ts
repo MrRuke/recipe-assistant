@@ -36,6 +36,8 @@ export class DiaryComponent implements OnInit {
     protected person = signal<number | null>(null);
     protected day = signal(toDay());
     protected shown = signal<DiaryDay | null>(null);
+    /** Another day or person is on its way. */
+    protected waiting = signal(false);
     /** The form for a new or changed meal; a new number starts it afresh. */
     protected form = signal<{ id: number; entry: DiaryEntry | null }>({ id: 0, entry: null });
     protected saving = signal(false);
@@ -67,7 +69,8 @@ export class DiaryComponent implements OnInit {
     protected show(person: number, day: string): void {
         if (!day || day > this.today()) return;
         if (person !== this.person() || day !== this.day()) {
-            this.shown.set(null);
+            // The old day stays until the new one arrives, so the page does not jump.
+            this.waiting.set(true);
             if (this.form().entry) this.resetForm();
         }
         this.person.set(person);
@@ -75,8 +78,15 @@ export class DiaryComponent implements OnInit {
         localStorage.setItem(LAST_PERSON, String(person));
         this.loading?.unsubscribe();
         this.loading = this.diaryService.getDay(person, day).subscribe({
-            next: (shown) => this.shown.set(shown),
-            error: (err) => this.report(err, 'Could not load the diary'),
+            next: (shown) => {
+                this.waiting.set(false);
+                this.shown.set(shown);
+            },
+            error: (err) => {
+                if (this.waiting()) this.shown.set(null);
+                this.waiting.set(false);
+                this.report(err, 'Could not load the diary');
+            },
         });
     }
 

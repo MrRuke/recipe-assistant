@@ -75,6 +75,18 @@ describe('WeightComponent', () => {
         expect(changes).toBe(1);
     });
 
+    it('does not carry a typed weight or another person over', async () => {
+        await show({}, []);
+        page.querySelector<HTMLInputElement>('.weight-input')!.value = '80';
+        fixture.componentRef.setInput('day', '2026-12-24');
+        await fixture.whenStable();
+        expect(page.querySelector<HTMLInputElement>('.weight-input')!.value).toBe('');
+        fixture.componentRef.setInput('memberId', 2);
+        await fixture.whenStable();
+        expect(page.querySelector('.advice')).toBeNull();
+        http.expectOne('/api/weight/2?day=2026-12-26');
+    });
+
     it('refuses impossible weights', async () => {
         await show();
         for (const value of ['', '20', '814']) await save(value);

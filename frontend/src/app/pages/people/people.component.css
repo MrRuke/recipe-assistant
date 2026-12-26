@@ -69,3 +69,13 @@ form .hint {
     color: var(--link);
     text-decoration: underline;
 }
+
+@media (max-width: 640px) {
+    .person button:not(.undo-target) {
+        flex: 1;
+    }
+
+    .add-person {
+        width: 100%;
+    }
+}

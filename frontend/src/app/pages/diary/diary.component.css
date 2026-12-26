@@ -120,7 +120,30 @@ h3 {
     font-size: 0.9rem;
 }
 
+/* The day before, until the new one arrives. */
+.waiting {
+    opacity: 0.55;
+}
+
 @media (max-width: 640px) {
+    .who,
+    .days {
+        width: 100%;
+    }
+
+    .who button,
+    .days .date {
+        flex: 1;
+    }
+
+    .entry-actions {
+        flex: 1 0 100%;
+    }
+
+    .entry-actions button:not(.icon-btn) {
+        flex: 1;
+    }
+
     .entry-actions button:not(.icon-btn) {
         padding: 10px 14px;
     }

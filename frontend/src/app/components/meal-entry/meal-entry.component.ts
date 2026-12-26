@@ -8,6 +8,7 @@ import { PhotoService } from '../../services/photo.service';
 import { Text } from '../../services/russian';
 import { ToastService } from '../../services/toast.service';
 import { FoodPickerComponent } from '../food-picker/food-picker.component';
+import { GrowDirective } from '../grow.directive';
 import { IconComponent } from '../icon/icon.component';
 
 type DraftFood = EatenFood & { food: Food };
@@ -21,7 +22,7 @@ export function toEaten(items: NutritionItem[]): DraftFood[] {
 /** Reads a meal from words or a photo and lets the person check it. Emits it; does not store it. */
 @Component({
     selector: 'app-meal-entry',
-    imports: [FoodPickerComponent, IconComponent],
+    imports: [GrowDirective, FoodPickerComponent, IconComponent],
     templateUrl: './meal-entry.component.html',
     styleUrls: ['../../forms.css', './meal-entry.component.css'],
 })

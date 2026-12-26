@@ -35,3 +35,14 @@
     color: var(--ink);
     cursor: pointer;
 }
+
+@media (max-width: 640px) {
+    .person,
+    .meal {
+        flex: 1 1 calc(50% - 5px);
+    }
+
+    .fit {
+        margin-left: 0;
+    }
+}

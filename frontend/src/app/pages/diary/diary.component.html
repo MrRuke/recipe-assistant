@@ -24,7 +24,7 @@
 
 <div class="panel">
     @if (shown(); as current) {
-    <div class="summary">
+    <div class="summary" [class.waiting]="waiting()">
         <div>
             <p class="eaten"><strong>{{ current.macros.calories }}</strong> {{ t('of {n} kcal', { n: current.target_kcal }) }}</p>
             <div class="meter" aria-hidden="true"><span [style.width.%]="filled()"></span></div>
@@ -39,6 +39,7 @@
     }
 
     @if (shown(); as current) {
+    <div class="day-content" [class.waiting]="waiting()" [attr.inert]="waiting() ? '' : null">
     @for (entry of current.entries; track entry.id) {
     <div class="entry">
         <div class="dish">
@@ -65,6 +66,7 @@
             <strong>{{ past.calories ?? '—' }}</strong>
         </button>
         }
+    </div>
     </div>
     <app-weight [memberId]="person()!" [day]="day()" (changed)="reload()" />
     <p class="hint">{{ t('A guide for cooking, not medical advice. It does not fit pregnancy or illness.') }}</p>

@@ -19,9 +19,9 @@
     </svg>
 
     <div class="search-box">
-        <input type="text" [(ngModel)]="searchQuery" (keydown.enter)="generateRecipe()"
+        <textarea rows="1" enterkeyhint="go" [(ngModel)]="searchQuery" (keydown.enter)="$event.preventDefault(); generateRecipe()"
             [attr.aria-label]="t('What shall we cook today?')"
-            [placeholder]="t('For example: chicken with vegetables')" [disabled]="isLoading()">
+            [placeholder]="t('For example: chicken with vegetables')" [disabled]="isLoading()"></textarea>
 
         <button (click)="generateRecipe()" [disabled]="isLoading() || !searchQuery()">
             {{ t(isLoading() ? 'Generating...' : 'Create recipe') }}
@@ -76,8 +76,8 @@
         <label for="refine">{{ t('Edits remaining:') }} <strong>{{ revisionsLeft() }}</strong></label>
 
         <div class="refine-input-group">
-            <input id="refine" type="text" [(ngModel)]="refinementQuery"
-                [placeholder]="t('What would you change? (For example: replace chicken with turkey)')">
+            <textarea id="refine" rows="1" [(ngModel)]="refinementQuery"
+                [placeholder]="t('What would you change? (For example: replace chicken with turkey)')"></textarea>
 
             <button class="plain-btn" (click)="refineRecipe()" [disabled]="!refinementQuery()">{{ t('Update recipe') }}</button>
         </div>

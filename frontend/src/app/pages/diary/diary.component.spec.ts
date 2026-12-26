@@ -84,6 +84,28 @@ describe('DiaryComponent', () => {
         await answer('/api/diary/2/2026-12-26');
     });
 
+    it('keeps the page in place while another day or person loads', async () => {
+        await open();
+        await answer('/api/diary/1/2026-12-26');
+        http.match(request => request.url.startsWith('/api/weight'));
+        await click('.previous-day');
+        const old = page.querySelector<HTMLElement>('.day-content')!;
+        expect(old.textContent).toContain('Fish');
+        expect(old.hasAttribute('inert')).toBe(true);
+        await answer('/api/diary/1/2026-12-25', makeDay({ day: '2026-12-25', entries: [] }));
+        expect(page.querySelector('.day-content')!.hasAttribute('inert')).toBe(false);
+        expect(page.querySelector('.dish')).toBeNull();
+    });
+
+    it('does not leave another day on the page when loading fails', async () => {
+        await open();
+        await answer('/api/diary/1/2026-12-26');
+        await click('.previous-day');
+        http.expectOne('/api/diary/1/2026-12-25').flush('', { status: 500, statusText: 'x' });
+        await fixture.whenStable();
+        expect(page.querySelector('.dish')).toBeNull();
+    });
+
     it('opens on the person who logged in', async () => {
         await open(people, 'boris');
         await answer('/api/diary/2/2026-12-26');

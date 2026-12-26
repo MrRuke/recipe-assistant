@@ -141,3 +141,13 @@
 .modal-buttons button {
     flex: 1;
 }
+
+@media (max-width: 640px) {
+    .write-btn {
+        width: 100%;
+    }
+
+    .fav-card {
+        padding: 22px 18px;
+    }
+}

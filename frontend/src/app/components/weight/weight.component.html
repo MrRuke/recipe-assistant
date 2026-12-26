@@ -1,10 +1,12 @@
 <h3>{{ t('Weight') }}</h3>
+@for (shownFor of [memberId() + day()]; track shownFor) {
 <form class="entry" (submit)="$event.preventDefault(); save(field)">
     <label for="weight">{{ t('Weight on {day}, kg', { day: date(day()) }) }}</label>
     <input id="weight" class="weight-input" type="number" step="0.1" inputmode="decimal" #field
         [value]="today()?.weight_kg ?? ''">
     <button type="submit" class="plain-btn save-weight" [disabled]="busy()">{{ t('Save') }}</button>
 </form>
+}
 
 @if (log(); as current) {
 @if (chart(); as drawn) {

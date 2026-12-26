@@ -44,6 +44,12 @@ h3 label {
     margin-top: 10px;
 }
 
+/* A round button beside a tall field keeps its shape. */
+.row .icon-btn {
+    align-self: flex-start;
+    margin-top: 2px;
+}
+
 .row {
     display: flex;
     gap: 10px;
@@ -65,4 +71,26 @@ h3 label {
 
 .actions button {
     flex: 1;
+}
+
+@media (max-width: 640px) {
+    .rough {
+        padding: 18px 16px;
+    }
+
+    .rough button,
+    form > button,
+    fieldset > button,
+    .add-ingredient,
+    .add-step {
+        width: 100%;
+    }
+
+    .amount {
+        flex-basis: 34%;
+    }
+
+    .row input {
+        padding-inline: 12px;
+    }
 }

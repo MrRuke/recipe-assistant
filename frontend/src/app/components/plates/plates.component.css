@@ -43,3 +43,9 @@ small {
     display: block;
     color: var(--warning);
 }
+
+@media (max-width: 640px) {
+    .ate-btn {
+        justify-self: stretch;
+    }
+}

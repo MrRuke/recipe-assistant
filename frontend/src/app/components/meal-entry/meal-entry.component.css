@@ -118,3 +118,26 @@ ul {
 .actions button {
     flex: 1;
 }
+
+@media (max-width: 640px) {
+    .ways > * {
+        flex: 1 1 100%;
+    }
+
+    .head {
+        flex-wrap: wrap;
+    }
+
+    .head > *,
+    .line strong {
+        flex: 1 1 100%;
+    }
+
+    .line .kcal {
+        flex: 1;
+    }
+
+    .photo img {
+        max-width: 100%;
+    }
+}

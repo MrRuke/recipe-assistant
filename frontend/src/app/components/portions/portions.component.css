@@ -82,3 +82,10 @@ app-eaters {
     color: var(--warning);
     font-weight: 600;
 }
+
+@media (max-width: 640px) {
+    .adapt-btn,
+    .weight .cooked-weight {
+        width: 100%;
+    }
+}

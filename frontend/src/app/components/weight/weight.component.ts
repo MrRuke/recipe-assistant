@@ -48,6 +48,7 @@ export class WeightComponent {
     protected pointed = signal<WeighIn | null>(null);
     private postponed = signal(false);
     private asked = signal(0);
+    private shownMember: number | null = null;
 
     protected today = computed(() => this.log()?.weights.find(entry => entry.day === this.day()));
     protected newestFirst = computed(() => [...this.log()?.weights ?? []].reverse());
@@ -82,6 +83,8 @@ export class WeightComponent {
         const question = computed(() => ({ member: this.memberId(), asked: this.asked() }));
         toObservable(question).pipe(
             switchMap(({ member }) => {
+                if (member !== this.shownMember) this.log.set(null);
+                this.shownMember = member;
                 this.postponed.set((localStorage.getItem(this.laterKey()) ?? '') > shiftDay(toDay(), -LATER_DAYS));
                 return this.weightService.get(member, toDay()).pipe(
                     catchError(err => this.report(err, 'Could not load the weight')));
