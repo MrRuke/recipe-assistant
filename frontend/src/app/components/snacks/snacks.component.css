@@ -43,6 +43,10 @@ form {
     --field: var(--panel);
 }
 
+form label[for='snack-piece'] {
+    margin-top: 18px;
+}
+
 form .plain-btn {
     background: var(--panel);
 }

@@ -31,8 +31,21 @@ def find_snack(snack_id: int) -> dict:
     return snack
 
 
+def complete_macros(form: SnackInput, snack: dict | None) -> dict:
+    """The macros of the form. Missing ones stay as they were while the calories
+    are the same, and are estimated otherwise."""
+    macros = {name: getattr(form, name) for name in MACROS}
+    if None not in macros.values():
+        return macros
+    if snack and snack["kcal"] == form.kcal and snack["protein_g"] is not None:
+        known = {name: snack[name] for name in MACROS}
+    else:
+        known = estimate_macros(form.name, form.kcal) or dict.fromkeys(MACROS)
+    return {n: known[n] if value is None else value for n, value in macros.items()}
+
+
 def store(form: SnackInput, snack: dict | None) -> dict:
-    macros = estimate_macros(form.name, form.kcal) or dict.fromkeys(MACROS)
+    macros = complete_macros(form, snack)
     values = (food_key(form.name), form.name, form.kcal, *macros.values(), form.count)
     with sqlite_conn:
         if snack is None:

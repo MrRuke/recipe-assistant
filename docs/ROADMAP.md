@@ -20,6 +20,7 @@ Phased plan to a household-aware, per-person portion assistant. See [PRODUCT_VIS
 | **P3i** | Shopping list | One shared list from recipes and by hand, ticked off in the shop |
 | **P3j** | Products and snacks | Label values for foods the household buys; a snack fridge in the diary |
 | **P3k** | Usual meals | Meals prepared in advance and picked in the diary |
+| **P3l** | Label photo | Product and snack forms filled from a photo of the package |
 | **P4** | Later enhancements | Better cookbooks, meal plans |
 
 ```mermaid
@@ -37,7 +38,8 @@ flowchart LR
   P3h --> P3i[P3i Shopping]
   P3i --> P3j[P3j Products]
   P3j --> P3k[P3k Usual meals]
-  P3k --> P4[P4 Later]
+  P3k --> P3l[P3l Label photo]
+  P3l --> P4[P4 Later]
 ```
 
 ## Open decisions
@@ -120,6 +122,12 @@ Label values win over the USDA database in recipes and the diary, and snacks at 
 ## P3k — Usual meals (done 2026-12-26)
 
 A recipe with its sides, or something small like coffee with milk, is prepared once and then picked in the diary with each person's own amounts ([design](superpowers/specs/2026-12-26-usual-meals-design.md)).
+
+---
+
+## P3l — Label from a photo (done 2026-12-26)
+
+A photo of a package fills the product or snack form, which is then checked and saved by hand ([design](superpowers/specs/2026-12-26-label-photo-design.md)).
 
 ---
 

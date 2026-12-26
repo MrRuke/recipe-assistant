@@ -386,6 +386,21 @@ export const RUSSIAN = {
     'Save as usual': 'В наши блюда',
     'Prepare usual meals': 'Подготовить наши блюда',
 
+    // Photo of a label
+    'Photograph the label': 'Сфотографировать этикетку',
+    'Photograph the other side too': 'Сфотографировать другую сторону',
+    'Reading the label...': 'Читаю этикетку...',
+    'AI reads the photo and fills in the form. The photo is not kept.': 'ИИ прочитает фото и заполнит форму. Фото не сохраняется.',
+    'Check the numbers against the package. Nothing is saved yet.': 'Сверьте цифры с упаковкой. Пока ничего не сохранено.',
+    'No calories found. Photograph the nutrition table, or type them in.':
+        'Калории не найдены. Сфотографируйте таблицу пищевой ценности или введите их сами.',
+    'The calories do not fit protein, fat and carbs. One number may have been misread.':
+        'Калории не сходятся с белками, жирами и углеводами. Возможно, одна цифра прочитана неверно.',
+    'The label is for 100 ml, counted here as 100 g. That is fine for milk or juice, but not for oil.':
+        'На этикетке значения на 100 мл, здесь они считаются как на 100 г. Для молока и сока это подходит, для масла — нет.',
+    'Could not read the label. Try again in a moment.': 'Не удалось прочитать этикетку. Попробуйте чуть позже.',
+    'Weight of one piece, in grams': 'Вес одной штуки, в граммах',
+
     // Our products
     'Our products': 'Наши продукты',
     'Our product': 'Наш продукт',

@@ -1,3 +1,5 @@
+import { ComponentFixture } from '@angular/core/testing';
+import { Label } from './api/models/label.i';
 import { Recipe, SavedRecipe } from './api/models/all.i';
 import { DiaryChoices, DiaryDay, DiaryEntry } from './api/models/diary.i';
 import { Member, Nutrition } from './api/models/nutrition.i';
@@ -148,6 +150,14 @@ export function makeProduct(changes: Partial<Product> = {}): Product {
 }
 
 /** The last one is eaten up. */
+/** Reads as 264 kcal in 100 g, with 30 g in one piece. */
+export function makeLabel(changes: Partial<Label> = {}): Label {
+    return {
+        name: 'Light cheese', kcal: 264, per_g: 100, protein_g: 30, fat_g: 16, carbs_g: 0.5,
+        words: ['cheese', 'grated cheese'], piece_g: 30, per_ml: false, doubtful: false, ...changes,
+    };
+}
+
 export function makeSnacks(): Snack[] {
     return [
         { id: 1, name: 'Protein bar', kcal: 190, count: 2 },
@@ -155,4 +165,13 @@ export function makeSnacks(): Snack[] {
         { id: 3, name: 'Yoghurt', kcal: 120, count: 1 },
         { id: 4, name: 'Cookies', kcal: 90, count: 0 },
     ];
+}
+
+/** Chooses a picture in the file field, as the camera of a phone does. */
+export async function pickPhoto(fixture: ComponentFixture<unknown>): Promise<void> {
+    const field = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('input[type=file]')!;
+    Object.defineProperty(field, 'files', { value: [new File(['x'], 'photo.jpg')], configurable: true });
+    field.dispatchEvent(new Event('change'));
+    await new Promise(done => setTimeout(done));
+    await fixture.whenStable();
 }

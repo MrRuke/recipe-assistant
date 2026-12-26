@@ -1,0 +1,24 @@
+@if (canAdd()) {
+<label class="link-btn photo-btn" [class.busy]="reading()">
+    <app-icon name="camera" />
+    {{ t(reading() ? 'Reading the label...' : label() ? 'Photograph the other side too' : 'Photograph the label') }}
+    <input type="file" accept="image/*" #file [disabled]="reading()" (change)="add(file)">
+</label>
+}
+<div aria-live="polite">
+    @if (label(); as found) {
+    @if (found.kcal === null) {
+    <p class="warning">{{ t('No calories found. Photograph the nutrition table, or type them in.') }}</p>
+    } @else {
+    @if (found.doubtful) {
+    <p class="warning">{{ t('The calories do not fit protein, fat and carbs. One number may have been misread.') }}</p>
+    }
+    <p>{{ t('Check the numbers against the package. Nothing is saved yet.') }}</p>
+    @if (found.per_ml) {
+    <p>{{ t('The label is for 100 ml, counted here as 100 g. That is fine for milk or juice, but not for oil.') }}</p>
+    }
+    }
+    } @else {
+    <p>{{ t('AI reads the photo and fills in the form. The photo is not kept.') }}</p>
+    }
+</div>

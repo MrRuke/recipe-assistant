@@ -1,8 +1,9 @@
 from fastapi import APIRouter, HTTPException
 
 from ..food_db import MACROS, find_product, load_products
+from ..label_reader import read_label
 from ..products import complete_values, remove_product, store_product
-from ..schemas import ProductInput
+from ..schemas import LabelToRead, ProductInput
 
 router = APIRouter(prefix="/api/products", tags=["Products"])
 
@@ -30,6 +31,15 @@ async def get_products():
 @router.post("")
 def add_product(form: ProductInput):
     return save(form)
+
+
+@router.post("/read-label")
+def read_product_label(form: LabelToRead):
+    """Turns photos of a package into values to check. Saves nothing."""
+    try:
+        return read_label(form.photo_bytes(), form.language)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Could not read the label: {e}")
 
 
 @router.put("/{product_id}")

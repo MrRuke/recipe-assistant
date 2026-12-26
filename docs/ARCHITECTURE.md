@@ -61,6 +61,7 @@ See the [design](superpowers/specs/2026-12-26-ask-and-portion-design.md).
 | [`app/eaters.py`](../app/eaters.py) | Each person's calories for a meal, fitted to what the diary leaves of the day ([design](superpowers/specs/2026-12-26-fit-to-day-design.md)) |
 | [`app/weight.py`](../app/weight.py), [`app/routers/weight.py`](../app/routers/weight.py) | Weight log, smoothed trend, suggested change to the daily calories ([design](superpowers/specs/2026-12-26-weight-design.md)) |
 | [`app/shopping.py`](../app/shopping.py), [`app/routers/shopping.py`](../app/routers/shopping.py) | The family's shopping list; adds up amounts when that is certain ([design](superpowers/specs/2026-12-26-shopping-list-design.md)) |
+| [`app/label_reader.py`](../app/label_reader.py) | Gemini: photos of a package to label values, checked in code ([design](superpowers/specs/2026-12-26-label-photo-design.md)) |
 | [`app/meal_reader.py`](../app/meal_reader.py) | Gemini: a described or photographed meal to foods and grams |
 | [`app/routers/diary.py`](../app/routers/diary.py) | What each person ate, per day |
 | [`app/routers/household.py`](../app/routers/household.py) | People and their daily targets |
@@ -86,6 +87,7 @@ See the [design](superpowers/specs/2026-12-26-ask-and-portion-design.md).
 | [`pages/products/`](../frontend/src/app/pages/products/) | "Our products": label values and the words they stand for |
 | [`pages/usual-meals/`](../frontend/src/app/pages/usual-meals/) | Prepare usual meals; uses the meal entry of the diary for the foods |
 | [`components/recipe-setup/`](../frontend/src/app/components/recipe-setup/) | Asks for the calories or number of portions a recipe still lacks |
+| [`components/label-photo/`](../frontend/src/app/components/label-photo/) | Reads a package from one or two photos for the product and the snack form |
 | [`components/snacks/`](../frontend/src/app/components/snacks/) | The snack fridge, on the Diary page |
 | [`components/nutrition-details/`](../frontend/src/app/components/nutrition-details/) | Calculate calories, show where they come from, correct them |
 | [`components/eaters/`](../frontend/src/app/components/eaters/), [`components/plates/`](../frontend/src/app/components/plates/) | Choose people and meal; show each portion |
@@ -128,7 +130,7 @@ Prefix: `/api/recipes`
 | `GET` `POST` | `/favorites/{id}/adapted` | Preview new amounts for people and a meal; save them as a new recipe |
 | `DELETE` | `/favorites/{id}` | Delete favorite |
 
-Outside that prefix: `GET POST PUT DELETE /api/products` and `/api/snacks` (with `POST /api/snacks/{id}/eat`), the same for `/api/usual-meals` (with `POST /{id}/eat`), `GET /api/foods/usda?q=`, `PUT /api/foods`, `GET POST PUT DELETE /api/household/members`, and the diary under `/api/diary` (see its [design](superpowers/specs/2026-12-26-food-diary-design.md), and [picking a dish](superpowers/specs/2026-12-26-pick-in-diary-design.md) for `/{member_id}/choices`).
+Outside that prefix: `GET POST PUT DELETE /api/products` (with `POST /api/products/read-label`, which saves nothing) and `/api/snacks` (with `POST /api/snacks/{id}/eat`), the same for `/api/usual-meals` (with `POST /{id}/eat`), `GET /api/foods/usda?q=`, `PUT /api/foods`, `GET POST PUT DELETE /api/household/members`, and the diary under `/api/diary` (see its [design](superpowers/specs/2026-12-26-food-diary-design.md), and [picking a dish](superpowers/specs/2026-12-26-pick-in-diary-design.md) for `/{member_id}/choices`).
 
 Health: `GET /` → `{"message": "API works"}`.
 
@@ -209,6 +211,7 @@ Notes:
 | `/generate` and `/refine` with live Gemini | OK, about 5-15 s including the calories; within 2 kcal of the target |
 | `/save`, `DELETE /favorites/{id}` | OK |
 | Calorie calculation with live Gemini, all 8 saved recipes | OK, about 2-10 s each; 36 of 39 foods matched to USDA |
+| `/api/products/read-label` with live Gemini | OK, about 4 s, on drawn labels only; no real package was tried |
 | `/api/diary/read` with live Gemini | OK, 3-7 s for typed meals. For photos only a drawn picture was tried, no real food photo |
 | `pytest` | 213 pass, about 20 s |
 | `ruff check` | Clean |

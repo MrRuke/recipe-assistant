@@ -124,10 +124,13 @@ class ProductInput(BaseModel):
 
 
 class SnackInput(BaseModel):
-    """Calories are for one piece."""
+    """Values are for one piece. Missing macros are estimated."""
 
     name: RequiredText = Field(max_length=200)
     kcal: float = Field(ge=0, le=5000)
+    protein_g: float | None = Field(None, ge=0, le=1000)
+    fat_g: float | None = Field(None, ge=0, le=1000)
+    carbs_g: float | None = Field(None, ge=0, le=1000)
     count: int = Field(1, ge=0, le=999)
 
 
@@ -163,11 +166,40 @@ class MemberInput(BaseModel):
         return self
 
 
+def jpeg_bytes(photo: str) -> bytes:
+    """Decodes a JPEG photo sent as base64."""
+    try:
+        data = base64.b64decode(photo, validate=True)
+    except binascii.Error:
+        raise ValueError("The photo is damaged")
+    if not data.startswith(b"\xff\xd8\xff"):
+        raise ValueError("The photo must be a JPEG")
+    return data
+
+
+Photo = Annotated[str, StringConstraints(max_length=8_000_000)]
+
+
+class LabelToRead(BaseModel):
+    """One package, photographed from one or two sides."""
+
+    photos: list[Photo] = Field(min_length=1, max_length=2)
+    language: Literal["en", "ru"] = "en"
+
+    @model_validator(mode="after")
+    def check_photos(self) -> Self:
+        self.photo_bytes()
+        return self
+
+    def photo_bytes(self) -> list[bytes]:
+        return [jpeg_bytes(photo) for photo in self.photos]
+
+
 class MealToRead(BaseModel):
     """A meal described in words, shown on a JPEG photo (base64), or both."""
 
     text: Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)] = ""
-    photo: Annotated[str, StringConstraints(max_length=8_000_000)] | None = None
+    photo: Photo | None = None
     language: Literal["en", "ru"] = "en"
 
     @model_validator(mode="after")
@@ -175,17 +207,10 @@ class MealToRead(BaseModel):
         photo = self.photo_bytes()
         if not self.text and not photo:
             raise ValueError("Describe the meal or add a photo")
-        if photo and not photo.startswith(b"\xff\xd8\xff"):
-            raise ValueError("The photo must be a JPEG")
         return self
 
     def photo_bytes(self) -> bytes | None:
-        if not self.photo:
-            return None
-        try:
-            return base64.b64decode(self.photo, validate=True)
-        except binascii.Error:
-            raise ValueError("The photo is damaged")
+        return jpeg_bytes(self.photo) if self.photo else None
 
 
 class FoodValues(BaseModel):

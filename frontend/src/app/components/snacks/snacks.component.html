@@ -17,8 +17,15 @@
 
 @if (editing(); as id) {
 <form [formGroup]="form" (ngSubmit)="save()">
+    <!-- A new one for each snack, so that it forgets the label of the last. -->
+    @for (open of [id]; track open) { <app-label-photo (read)="fill($event)" /> }
     <label for="snack-name">{{ t('Snack') }}</label>
     <input id="snack-name" data-field="name" formControlName="name" maxlength="200" [placeholder]="t('For example: protein bar')">
+    @if (label()) {
+    <label for="snack-piece">{{ t('Weight of one piece, in grams') }}</label>
+    <input id="snack-piece" data-field="piece_g" type="number" min="0" max="5000" step="any" #piece
+        [value]="pieceG() ?? ''" (input)="weigh(piece.valueAsNumber || null)">
+    }
     <div class="row">
         <div class="short">
             <label for="snack-kcal">{{ t('kcal in one piece') }}</label>

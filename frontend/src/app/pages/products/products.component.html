@@ -5,6 +5,7 @@
     @if (editing() !== null) {
     <form [formGroup]="form" (ngSubmit)="save()">
         <h3>{{ t(editing() === 'new' ? 'New product' : 'Edit product') }}</h3>
+        <app-label-photo (read)="fill($event)" />
         <label for="product-name">{{ t('Product name') }}</label>
         <input id="product-name" data-field="name" formControlName="name" maxlength="200"
             [placeholder]="t('For example: light cheese 35%')">

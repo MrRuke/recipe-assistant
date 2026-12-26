@@ -2,17 +2,21 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormControl, NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
+import { Label } from '../../api/models/label.i';
 import { Product } from '../../api/models/product.i';
 import { ProductService } from '../../api/product.service';
 import { IconComponent } from '../../components/icon/icon.component';
+import { LabelPhotoComponent } from '../../components/label-photo/label-photo.component';
 import { LanguageService } from '../../services/language.service';
 import { Text } from '../../services/russian';
 import { ToastService } from '../../services/toast.service';
 
+const NUMBERS = ['kcal', 'protein_g', 'fat_g', 'carbs_g'] as const;
+
 /** Foods the household buys, with the calories from their labels. */
 @Component({
     selector: 'app-products',
-    imports: [ReactiveFormsModule, IconComponent],
+    imports: [ReactiveFormsModule, IconComponent, LabelPhotoComponent],
     templateUrl: './products.component.html',
     styleUrls: ['../../forms.css', './products.component.css'],
 })
@@ -55,6 +59,32 @@ export class ProductsComponent implements OnInit {
             });
         }
         this.editing.set(product?.id ?? 'new');
+    }
+
+    /** Fills the form from a label, except for what somebody typed. */
+    protected fill(label: Label): void {
+        const fields = this.form.controls;
+        const isNew = this.editing() === 'new';
+        if (fields.name.pristine && (isNew || !fields.name.value) && label.name) fields.name.setValue(label.name);
+        if (fields.words.pristine && (isNew || !fields.words.value)) fields.words.setValue(this.free(label.words).join(', '));
+        // The front of a package has no values, so those of the form stay.
+        if (NUMBERS.every(name => label[name] === null)) return;
+        const typed = fields.per_g.dirty || NUMBERS.some(name => fields[name].dirty);
+        if (!typed) fields.per_g.setValue(label.per_g);
+        // All values in the form are for one weight, also when part of them was typed.
+        const share = (fields.per_g.value || label.per_g) / label.per_g;
+        for (const name of NUMBERS) {
+            const value = label[name];
+            if (fields[name].pristine) fields[name].setValue(value === null ? null : Math.round(value * share * 10) / 10);
+        }
+    }
+
+    /** Leaves out words of other products: saving would take them away without a question. */
+    private free(words: string[]): string[] {
+        const key = (word: string) => word.toLowerCase().replaceAll('ё', 'е');
+        const others = (this.products() ?? []).filter(product => product.id !== this.editing());
+        const taken = new Set(others.flatMap(({ name, words }) => [name, ...words]).map(key));
+        return words.filter(word => !taken.has(key(word)));
     }
 
     protected save(): void {

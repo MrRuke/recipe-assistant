@@ -1,0 +1,47 @@
+:host {
+    display: block;
+    margin-bottom: 18px;
+}
+
+.photo-btn {
+    display: inline-flex;
+    margin: 0;
+    background: var(--panel);
+    cursor: pointer;
+}
+
+.photo-btn.busy {
+    cursor: progress;
+}
+
+.photo-btn:focus-within {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+}
+
+/* Hidden from view only, so that it can still be reached with the keyboard. */
+.photo-btn input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    opacity: 0;
+}
+
+p {
+    margin: 8px 0 0;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+}
+
+.warning {
+    color: var(--warning);
+    font-weight: 600;
+}
+
+@media (max-width: 640px) {
+    .photo-btn {
+        display: flex;
+        justify-content: center;
+    }
+}

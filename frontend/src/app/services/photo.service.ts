@@ -5,9 +5,9 @@ const LONGEST_SIDE = 1280;
 @Injectable({ providedIn: 'root' })
 export class PhotoService {
     /** Redraws a photo as a small JPEG in base64. This also drops the place and time stored in it. */
-    async shrink(file: File): Promise<string> {
+    async shrink(file: File, longestSide = LONGEST_SIDE): Promise<string> {
         const picture = await createImageBitmap(file);
-        const scale = Math.min(1, LONGEST_SIDE / Math.max(picture.width, picture.height));
+        const scale = Math.min(1, longestSide / Math.max(picture.width, picture.height));
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(picture.width * scale);
         canvas.height = Math.round(picture.height * scale);

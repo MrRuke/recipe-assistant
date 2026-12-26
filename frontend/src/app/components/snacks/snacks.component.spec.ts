@@ -1,9 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Label } from '../../api/models/label.i';
 import { Snack } from '../../api/models/snack.i';
+import { PhotoService } from '../../services/photo.service';
 import { ToastService } from '../../services/toast.service';
-import { makeDay, makeSnacks } from '../../testing';
+import { makeDay, makeLabel, makeSnacks, pickPhoto } from '../../testing';
 import { SnacksComponent } from './snacks.component';
 
 describe('SnacksComponent', () => {
@@ -14,7 +16,7 @@ describe('SnacksComponent', () => {
     let changes: number;
 
     async function open(calories = 1700, snacks: Snack[] = makeSnacks()): Promise<void> {
-        TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+        TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), { provide: PhotoService, useValue: { shrink: async () => '/9j/abc' } }] });
         http = TestBed.inject(HttpTestingController);
         toasts = [];
         TestBed.inject(ToastService).getToast$().subscribe(toast => toasts.push(toast.msg));
@@ -113,6 +115,55 @@ describe('SnacksComponent', () => {
         await click('.save-btn');
         http.expectNone({ method: 'POST', url: '/api/snacks' });
         expect(toasts).toEqual(['Fill in the name, the calories and how many you have']);
+    });
+
+    async function photograph(changes: Partial<Label> = {}): Promise<void> {
+        await pickPhoto(fixture);
+        http.expectOne('/api/products/read-label').flush(makeLabel(changes));
+        await fixture.whenStable();
+    }
+
+    const value = (name: string) => page.querySelector<HTMLInputElement>(`[data-field="${name}"]`)!.value;
+
+    it('turns a label into the values of one piece', async () => {
+        await open(0, []);
+        await click('.add-snack');
+        expect(page.querySelector('[data-field="piece_g"]')).toBeNull();
+        await photograph({ kcal: 450, piece_g: 40 });
+        expect([value('name'), value('piece_g'), value('kcal')]).toEqual(['Light cheese', '40', '180']);
+        await click('.save-btn');
+        expect(http.expectOne({ method: 'POST', url: '/api/snacks' }).request.body)
+            .toEqual({ name: 'Light cheese', kcal: 180, count: 1, protein_g: 12, fat_g: 6.4, carbs_g: 0.2 });
+    });
+
+    it('asks for the weight of a piece that is not on the label', async () => {
+        await open(0, []);
+        await click('.add-snack');
+        await photograph({ piece_g: null });
+        expect([value('piece_g'), value('kcal')]).toEqual(['', '']);
+        type('piece_g', '50');
+        await fixture.whenStable();
+        expect(value('kcal')).toBe('132');
+    });
+
+    it('does not replace typed calories and leaves the rest to be estimated', async () => {
+        await open(0, []);
+        await click('.add-snack');
+        type('kcal', '99');
+        await photograph();
+        expect(value('kcal')).toBe('99');
+        await click('.save-btn');
+        expect(http.expectOne({ method: 'POST', url: '/api/snacks' }).request.body)
+            .toEqual({ name: 'Light cheese', kcal: 99, count: 1 });
+    });
+
+    it('starts without the label of the snack opened before', async () => {
+        await open();
+        await click('.edit-snack');
+        await photograph();
+        await click('.edit-snack', 1);
+        expect(page.querySelector('[data-field="piece_g"]')).toBeNull();
+        expect(page.textContent).not.toContain('Check the numbers against the package');
     });
 
     it('changes and removes a snack', async () => {
