@@ -56,6 +56,7 @@ See the [design](superpowers/specs/2026-12-26-ask-and-portion-design.md).
 | [`app/accounts.py`](../app/accounts.py), [`app/routers/auth.py`](../app/routers/auth.py) | Logins and sessions; `main.py` puts `current_user` in front of every other router |
 | [`app/eaters.py`](../app/eaters.py) | Each person's calories for a meal, fitted to what the diary leaves of the day ([design](superpowers/specs/2026-12-26-fit-to-day-design.md)) |
 | [`app/weight.py`](../app/weight.py), [`app/routers/weight.py`](../app/routers/weight.py) | Weight log, smoothed trend, suggested change to the daily calories ([design](superpowers/specs/2026-12-26-weight-design.md)) |
+| [`app/shopping.py`](../app/shopping.py), [`app/routers/shopping.py`](../app/routers/shopping.py) | The family's shopping list; adds up amounts when that is certain ([design](superpowers/specs/2026-12-26-shopping-list-design.md)) |
 | [`app/meal_reader.py`](../app/meal_reader.py) | Gemini: a described or photographed meal to foods and grams |
 | [`app/routers/diary.py`](../app/routers/diary.py) | What each person ate, per day |
 | [`app/routers/household.py`](../app/routers/household.py) | People and their daily targets |
@@ -73,6 +74,7 @@ See the [design](superpowers/specs/2026-12-26-ask-and-portion-design.md).
 | [`pages/recipe-form/`](../frontend/src/app/pages/recipe-form/) | Write a recipe, or edit any saved one |
 | [`services/session.service.ts`](../frontend/src/app/services/session.service.ts), [`components/login/`](../frontend/src/app/components/login/), [`components/account/`](../frontend/src/app/components/account/) | Logging in and out. A request refused with 401 waits for the login and is then sent again |
 | [`components/weight/`](../frontend/src/app/components/weight/) | Weight chart and suggestion, on the Diary page |
+| [`components/to-shopping/`](../frontend/src/app/components/to-shopping/), [`pages/shopping/`](../frontend/src/app/pages/shopping/) | Puts a recipe's ingredients on the shopping list; the list itself. `ShoppingService` keeps ticks made without a signal until they are sent |
 | [`pages/diary/`](../frontend/src/app/pages/diary/), [`components/meal-entry/`](../frontend/src/app/components/meal-entry/) | A person's day and week; read a meal from words or a photo and check it |
 | [`components/food-picker/`](../frontend/src/app/components/food-picker/) | Replace a food's values, from USDA or the package |
 | [`services/photo.service.ts`](../frontend/src/app/services/photo.service.ts) | Shrinks a photo and drops its location before it is sent |
@@ -141,6 +143,7 @@ saved_recipes (
 
 - `users`, `sessions`: logins of the one family. Only hashes of passwords and session tokens. Every login sees and changes everything ([design](superpowers/specs/2026-12-26-family-login-design.md)).
 - `weights`: one per person and day. Saving one writes the smoothed weight to `household_members.weight_kg`. An accepted suggestion is stored there as `adjustment_kcal`; `kcal_since` marks when the target, goal or activity last changed.
+- `shopping_items`: one list for the family. `amounts_json` holds the amounts as written; they are added up on reading
 - `diary_entries`: one row per meal, with `member_id`, `day` (local date), `meal` and `meal_json`. The JSON has the same shape as a recipe (`title`, `ingredients` with grams), so `recipe_nutrition` counts it on every read. Deleted together with the person.
 
 Ingredients in `recipe_json` gain `grams` and `grams_source` once calculated. Totals are not stored: `recipe_nutrition` works them out on every read, so a corrected food updates every recipe. See the [design](superpowers/specs/2026-12-26-portions-design.md).

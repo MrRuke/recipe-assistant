@@ -16,7 +16,9 @@ Phased plan to a household-aware, per-person portion assistant. See [PRODUCT_VIS
 | **P3e** | Family login and hosting | One login per person, everything shared; Docker setup with HTTPS and backups |
 | **P3f** | Fit a meal to the day | Portions follow what each person has left today |
 | **P3g** | Weight tracking | Weight trend checks the formula and suggests small changes |
-| **P4** | Later enhancements | Better cookbooks, meal plans, shopping list |
+| **P3h** | Pick a dish in the diary | Saved recipes and earlier meals added without AI |
+| **P3i** | Shopping list | One shared list from recipes and by hand, ticked off in the shop |
+| **P4** | Later enhancements | Better cookbooks, meal plans |
 
 ```mermaid
 flowchart LR
@@ -29,7 +31,9 @@ flowchart LR
   P3d --> P3e[P3e Login]
   P3e --> P3f[P3f Fit to day]
   P3f --> P3g[P3g Weight]
-  P3g --> P4[P4 Later]
+  P3g --> P3h[P3h Pick a dish]
+  P3h --> P3i[P3i Shopping]
+  P3i --> P4[P4 Later]
 ```
 
 ## Open decisions
@@ -97,6 +101,12 @@ One list of saved recipes and earlier meals, added by portions without AI ([desi
 
 ---
 
+## P3i — Shopping list (done 2026-12-26)
+
+One list for the family, filled from recipes or by hand ([design](superpowers/specs/2026-12-26-shopping-list-design.md)). Sorting by shop department would be the most useful addition.
+
+---
+
 ## P4 — Later
 
 After the core personalization loop works:
@@ -105,7 +115,6 @@ After the core personalization loop works:
 |------|--------|
 | Lighter versions | Change a dish's balance (less oil, more protein) instead of only its size |
 | Multi-day meal plans | Use daily budgets across breakfast/lunch/dinner |
-| Shopping list | Aggregate ingredients from one or more recipes |
 | Better cookbooks | Load new books and ground recipes in them. The old loader split by PDF page, not by recipe; do that better. It is in git history before this change |
 | Macro targets beyond kcal | Protein-focused goals, simple macro splits |
 

@@ -1,0 +1,80 @@
+h2 {
+    margin-bottom: 20px;
+}
+
+.add {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.offline {
+    margin-bottom: 20px;
+    padding: 12px 18px;
+    border-radius: var(--radius-s);
+    background: var(--butter);
+}
+
+ul {
+    list-style: none;
+}
+
+.item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding-right: 6px;
+    border-radius: var(--radius-s);
+    background: var(--pistachio);
+}
+
+/* The whole line is the target: one hand is on the trolley. */
+.item label {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 58px;
+    padding: 10px 0 10px 16px;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.text {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    min-width: 0;
+}
+
+.name {
+    flex: 1 1 0;
+    min-width: 45%;
+    overflow-wrap: anywhere;
+}
+
+.item .icon-btn {
+    background: none;
+}
+
+.done {
+    background: var(--field);
+}
+
+.done label {
+    color: var(--ink-soft);
+    text-decoration: line-through;
+}
+
+.clear-btn {
+    margin-top: 12px;
+}
+
+@media (max-width: 640px) {
+    .clear-btn {
+        width: 100%;
+    }
+}

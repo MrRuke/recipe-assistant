@@ -1,0 +1,62 @@
+:host {
+    display: block;
+    margin: 16px 0 28px;
+}
+
+.to-shopping-btn {
+    width: 100%;
+    background: var(--panel);
+    color: var(--ink);
+}
+
+.to-shopping-btn:hover {
+    background: var(--rose);
+}
+
+fieldset {
+    min-width: 0;
+    padding: 16px;
+    border: none;
+    border-radius: var(--radius-s);
+    background: var(--panel);
+}
+
+legend {
+    float: left;
+    width: 100%;
+    margin-bottom: 6px;
+    font-weight: 700;
+}
+
+label {
+    display: flex;
+    clear: both;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+label span {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+label strong {
+    max-width: 50%;
+    text-align: right;
+}
+
+.actions {
+    --field: var(--tint);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.actions button {
+    flex: 1 1 auto;
+}

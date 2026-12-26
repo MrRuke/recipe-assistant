@@ -9,6 +9,7 @@ import { IconComponent } from '../../components/icon/icon.component';
 import { MacrosComponent } from '../../components/macros/macros.component';
 import { NutritionDetailsComponent } from '../../components/nutrition-details/nutrition-details.component';
 import { PortionsComponent } from '../../components/portions/portions.component';
+import { ToShoppingComponent } from '../../components/to-shopping/to-shopping.component';
 import { ToastService } from '../../services/toast.service';
 import { LanguageService } from '../../services/language.service';
 
@@ -24,6 +25,7 @@ import { LanguageService } from '../../services/language.service';
         MacrosComponent,
         NutritionDetailsComponent,
         PortionsComponent,
+        ToShoppingComponent,
     ],
     templateUrl: './favorites.component.html',
     styleUrl: './favorites.component.css',

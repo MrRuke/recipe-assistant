@@ -80,6 +80,17 @@ def init_sqlite():
             PRIMARY KEY (member_id, day)
         )
     """)
+    # One list for the family. Amounts stay as written and are added up on reading.
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS shopping_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name_key TEXT NOT NULL,
+            name TEXT NOT NULL,
+            amounts_json TEXT NOT NULL,
+            ticked INTEGER NOT NULL DEFAULT 0,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
     # What the weight trend added to the formula, and since when the target holds.
     present = {row[1] for row in cursor.execute("PRAGMA table_info(household_members)")}
     for column in ("adjustment_kcal INTEGER NOT NULL DEFAULT 0", "kcal_since TEXT"):

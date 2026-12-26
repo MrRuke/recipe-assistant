@@ -1,6 +1,7 @@
 import { Recipe, SavedRecipe } from './api/models/all.i';
 import { DiaryChoices, DiaryDay, DiaryEntry } from './api/models/diary.i';
 import { Member, Nutrition } from './api/models/nutrition.i';
+import { ShoppingItem } from './api/models/shopping.i';
 import { WeightLog } from './api/models/weight.i';
 
 /** An AI recipe as saved before own recipes existed. */
@@ -112,4 +113,12 @@ export function makeChoices(): DiaryChoices {
             title: 'Porridge', meal: 'breakfast', calories: 230, items: [{ name: 'Oats', grams: 60, grams_source: 'own' }],
         }],
     };
+}
+
+export function makeShopping(): ShoppingItem[] {
+    return [
+        { id: 1, name: 'Chicken fillet', amount: '700 g', ticked: false },
+        { id: 2, name: 'Milk', amount: '', ticked: false },
+        { id: 3, name: 'Bread', amount: '', ticked: true },
+    ];
 }

@@ -1,7 +1,7 @@
 from fastapi import Depends, FastAPI
 
 from .accounts import current_user
-from .routers import auth, diary, foods, household, recipes, weight
+from .routers import auth, diary, foods, household, recipes, shopping, weight
 
 app = FastAPI(title="PP Recipes AI API", version="1.0.0")
 
@@ -12,6 +12,7 @@ for router in (
     household.router,
     diary.router,
     weight.router,
+    shopping.router,
 ):
     app.include_router(router, dependencies=[Depends(current_user)])
 

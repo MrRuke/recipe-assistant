@@ -51,6 +51,7 @@ describe('Russian interface', () => {
                 recipe_data: favorite().recipe_data, nutrition: counted ? favorite().nutrition : null, portions: counted ? portions : null,
             }));
             http.match('/api/diary/read').forEach(r => r.flush({ title: 'Обед', items: favorite().nutrition!.items.slice(0, 2) }));
+            http.match('/api/shopping').forEach(r => r.flush({ items: [{ id: 1, name: 'Еда', amount: '5 г', ticked: true }] }));
             const choices = makeChoices();
             [...choices.recipes, ...choices.meals].forEach(choice => choice.title = 'Еда');
             http.match('/api/diary/1/choices').forEach(r => r.flush(choices));
@@ -94,6 +95,8 @@ describe('Russian interface', () => {
         ['recipe with counted portions', '/favorites', ['.view-btn', '.sharing input']],
         ['new recipe', '/recipes/new', []],
         ['edit recipe', '/recipes/7/edit', []],
+        ['shopping list', '/shopping', []],
+        ['ingredients to buy', '/favorites', ['.view-btn', '.to-shopping-btn']],
         ['people', '/people', []],
         ['new person', '/people', ['.add-person']],
         ['person with own number', '/people', ['.edit-person']],

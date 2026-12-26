@@ -8,8 +8,9 @@ App for a two-person household (the owner and their wife). It should:
 4. Adapt a recipe they already have to different people or calorie targets.
 5. Keep a food diary: read a meal from words or a photo, and add up each person's day.
 6. Log weight and suggest small changes to the daily calories. Safety limits are in `app/weight.py`; do not loosen them without asking.
+7. Keep one shared shopping list, filled from recipes or by hand.
 
-All six work today. Adapting scales the whole dish; it does not change its balance.
+All seven work today. Adapting scales the whole dish; it does not change its balance.
 
 ## Where to look
 

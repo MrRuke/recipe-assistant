@@ -1,0 +1,39 @@
+<div class="panel">
+    <h2>{{ t('Shopping list') }}</h2>
+
+    <form class="add" (submit)="$event.preventDefault(); add(text)">
+        <input class="new-item" #text maxlength="200" autocomplete="off" enterkeyhint="done"
+            [placeholder]="t('For example: coffee, 2 packs')" [attr.aria-label]="t('What to buy')">
+        <button type="submit" class="add-btn" [disabled]="busy()">{{ t('Add') }}</button>
+    </form>
+
+    @if (offline()) {
+    <p class="offline" role="status">{{ t('No connection. What you tick off is kept and sent as soon as it is back.') }}</p>
+    }
+
+    @if (items(); as list) {
+    <ul>
+        @for (item of list; track item.id) {
+        <li class="item" [class.done]="item.ticked">
+            <label>
+                <input type="checkbox" [checked]="item.ticked" (change)="tick(item)">
+                <span class="text">
+                    <span class="name">{{ item.name }}</span>
+                    @if (item.amount) { <strong>{{ item.amount }}</strong> }
+                </span>
+            </label>
+            <button type="button" class="plain-btn icon-btn remove-item" [disabled]="busy()" (click)="remove(item)"
+                [attr.aria-label]="t('Remove {name}', { name: item.name })"><app-icon name="close" /></button>
+        </li>
+        } @empty {
+        <li class="hint">{{ t('Nothing to buy. Open a recipe to add its ingredients, or write something above.') }}</li>
+        }
+    </ul>
+    @if (hasTicked()) {
+    <button type="button" class="plain-btn clear-btn" [disabled]="busy()" (click)="removeTicked()">
+        <app-icon name="trash" /> {{ t('Remove ticked items') }}</button>
+    }
+    } @else if (!offline()) {
+    <p class="hint">{{ t('Loading...') }}</p>
+    }
+</div>

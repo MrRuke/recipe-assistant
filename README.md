@@ -2,7 +2,7 @@
 
 Ask for a dish and get a recipe already sized for the people eating it, with calories calculated from the ingredients and a portion for each person.
 
-**Next direction:** shopping lists and meal plans — see [docs/](docs/).
+**Next direction:** meal plans — see [docs/](docs/).
 
 ## Documentation
 - [Architecture (as-is)](docs/ARCHITECTURE.md)
@@ -17,6 +17,7 @@ Ask for a dish and get a recipe already sized for the people eating it, with cal
 - **Food diary:** Write or photograph what you ate, check the foods and weights, and see the day's calories against your target.
 - **Fits your day:** Portions follow what each person has already eaten today.
 - **Weight:** Log your weight, see the trend, and get small suggested changes to your daily calories.
+- **Shopping list:** Collect ingredients from your recipes or add things by hand; both phones see the same list.
 - **Changes:** Ask for a change ("no onion") and the calories and portions are worked out again.
 - **My recipes**: Save generated recipes, write your own, and edit any of them.
 - **Adapting**: A saved recipe's amounts can be scaled to the people eating; the original is kept.

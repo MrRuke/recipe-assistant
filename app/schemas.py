@@ -190,3 +190,16 @@ class RecipeSchema(BaseModel):
     # How many portions each person last ate, by person id.
     eaten_portions: dict[int, float] | None = None
     notes: str = ""
+
+
+class ShoppingItemInput(BaseModel):
+    name: RequiredText
+    amount: str = Field("", max_length=200)
+
+
+class ShoppingInput(BaseModel):
+    items: list[ShoppingItemInput] = Field(min_length=1, max_length=200)
+
+
+class TickInput(BaseModel):
+    ticked: bool

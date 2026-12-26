@@ -45,6 +45,7 @@
                 <li><span>{{ item.name }}</span>@if (item.amount) { <strong>{{ item.amount }}</strong>}</li>
                 }
             </ul>
+            <ng-content select="app-to-shopping"></ng-content>
 
             @if (current.substitutions.length) {
             <h3><app-icon name="swap" /> {{ t('Substitutions') }}</h3>

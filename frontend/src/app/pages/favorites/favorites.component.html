@@ -5,6 +5,7 @@
 </div>
 
 <app-card [recipe]="selectedFavorite.recipe_data" [nutrition]="selectedFavorite.nutrition">
+    <app-to-shopping [recipe]="selectedFavorite.recipe_data" />
     <div class="portions">
         @if (selectedFavorite.nutrition) {
         <app-portions [favorite]="selectedFavorite" (adapted)="openAdapted($event)"></app-portions>

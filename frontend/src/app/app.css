@@ -48,8 +48,12 @@ h1 svg {
     stroke-linecap: round;
 }
 
+/* A row of its own: five tabs do not fit beside the logo in Russian. */
 .nav-tabs {
     display: flex;
+    order: 1;
+    flex: 1 0 100%;
+    justify-content: center;
     gap: 4px;
 }
 
@@ -86,14 +90,6 @@ h1 svg {
     padding: 8px 12px;
     border-radius: 999px;
     font-weight: 700;
-}
-
-@media (max-width: 900px) {
-    .nav-tabs {
-        order: 1;
-        flex: 1 0 100%;
-        justify-content: center;
-    }
 }
 
 /* On a phone the navigation sits under the thumb. */

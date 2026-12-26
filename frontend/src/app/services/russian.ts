@@ -255,6 +255,23 @@ export const RUSSIAN = {
     'Could not save the meal': 'Не удалось сохранить еду',
     'Could not remove the meal': 'Не удалось удалить еду',
 
+    // Shopping list
+    'Shopping': 'Покупки',
+    'Shopping list': 'Список покупок',
+    'What to buy': 'Что купить',
+    'Add': 'Добавить',
+    'For example: coffee, 2 packs': 'Например: кофе, 2 пачки',
+    'No connection. What you tick off is kept and sent as soon as it is back.':
+        'Нет связи. Отметки сохранятся и отправятся, когда она появится.',
+    'Nothing to buy. Open a recipe to add its ingredients, or write something above.':
+        'Покупать нечего. Откройте рецепт, чтобы добавить его ингредиенты, или впишите что-нибудь выше.',
+    'Remove ticked items': 'Убрать отмеченное',
+    'Add to the shopping list': 'Добавить в список покупок',
+    'What do you need to buy?': 'Что нужно купить?',
+    'Add to the list: {n}': 'Добавить в список: {n}',
+    'Added to the shopping list': 'Добавлено в список покупок',
+    'Could not change the shopping list': 'Не удалось изменить список покупок',
+
     // Weight
     'Weight': 'Вес',
     'Weight on {day}, kg': 'Вес на {day}, кг',

@@ -1,0 +1,20 @@
+@if (!open()) {
+<button type="button" class="to-shopping-btn" (click)="open.set(true)">
+    <app-icon name="basket" /> {{ t('Add to the shopping list') }}</button>
+} @else {
+<fieldset>
+    <legend>{{ t('What do you need to buy?') }}</legend>
+    @for (item of recipe().ingredients; track $index) {
+    <label>
+        <input type="checkbox" [checked]="wanted()[$index]" (change)="toggle($index)">
+        <span>{{ item.name }}</span>
+        @if (item.amount) { <strong>{{ item.amount }}</strong> }
+    </label>
+    }
+    <div class="actions">
+        <button type="button" class="plain-btn" (click)="open.set(false)">{{ t('Cancel') }}</button>
+        <button type="button" class="send-btn" [disabled]="busy() || !count()" (click)="send()">
+            {{ t('Add to the list: {n}', { n: count() }) }}</button>
+    </div>
+</fieldset>
+}
