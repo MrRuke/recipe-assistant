@@ -12,6 +12,15 @@ RequiredText = Annotated[str, StringConstraints(strip_whitespace=True, min_lengt
 Meal = Literal["breakfast", "lunch", "dinner", "snack"]
 
 
+class WeightInput(BaseModel):
+    weight_kg: float = Field(ge=30, le=300)
+
+
+class TargetInput(BaseModel):
+    kcal: int
+    day: date
+
+
 class LoginInput(BaseModel):
     name: str = Field(max_length=100)
     password: str = Field(max_length=1000)

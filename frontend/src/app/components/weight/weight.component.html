@@ -1,0 +1,79 @@
+<h3>{{ t('Weight') }}</h3>
+<form class="entry" (submit)="$event.preventDefault(); save(field)">
+    <label for="weight">{{ t('Weight on {day}, kg', { day: date(day()) }) }}</label>
+    <input id="weight" class="weight-input" type="number" step="0.1" inputmode="decimal" #field
+        [value]="today()?.weight_kg ?? ''">
+    <button type="submit" class="plain-btn save-weight" [disabled]="busy()">{{ t('Save') }}</button>
+</form>
+
+@if (log(); as current) {
+@if (chart(); as drawn) {
+<figure>
+    <figcaption>
+        @if (pointed(); as entry) {
+        {{ date(entry.day) }}: <strong>{{ kg(entry.weight_kg) }} {{ t('kg') }}</strong>, {{ t('smoothed') }} {{ kg(entry.trend_kg) }}
+        } @else {
+        <span class="key-line"></span>{{ t('smoothed') }} <span class="key-dot"></span>{{ t('weighed') }}
+        }
+    </figcaption>
+    <div class="chart">
+        <span class="scale high">{{ kg(drawn.high) }}</span>
+        <span class="scale low">{{ kg(drawn.low) }}</span>
+        <div class="plot" #plot (pointermove)="point($event, plot)" (pointerdown)="point($event, plot)" (pointerleave)="pointed.set(null)">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <polyline [attr.points]="drawn.line" />
+            </svg>
+            @for (dot of drawn.dots; track dot.entry.day) {
+            <span class="dot" [class.pointed]="dot.entry === pointed()" [style.left.%]="dot.x" [style.top.%]="dot.y"></span>
+            }
+        </div>
+        <span class="first-day">{{ date(current.weights[0].day) }}</span>
+        @if (current.weights.length > 1) {
+        <span class="last-day">{{ date(current.weights[current.weights.length - 1].day) }}</span>
+        }
+    </div>
+</figure>
+<details>
+    <summary>{{ t('All weigh-ins') }}</summary>
+    <ul>
+        @for (entry of newestFirst(); track entry.day) {
+        <li class="weigh-in">
+            <span>{{ date(entry.day) }}</span>
+            <strong>{{ kg(entry.weight_kg) }} {{ t('kg') }}</strong>
+            <button type="button" class="plain-btn icon-btn remove-weight" [disabled]="busy()" (click)="remove(entry)"
+                [attr.aria-label]="t('Remove {name}', { name: date(entry.day) })"><app-icon name="trash" /></button>
+        </li>
+        }
+    </ul>
+</details>
+}
+
+@let advice = current.advice;
+<div class="advice">
+    @if (advice.rate_kg_week !== null) {
+    <p>
+        <strong>{{ t('Trend') }}: {{ rate(advice.rate_kg_week) }}</strong>
+        @if (advice.goal_kg_week !== null) { <br>{{ t('Goal') }}: {{ rate(advice.goal_kg_week) }} }
+    </p>
+    }
+    @if (advice.too_fast) { <p class="warning">{{ t('You are losing weight fast. Eating more is safer.') }}</p> }
+    @if (advice.see_doctor) { <p class="warning">{{ t('If this weight loss was not planned, please talk to a doctor.') }}</p> }
+
+    @if (advice.status === 'collecting') {
+    <p>{{ t('For a trend the app still needs weigh-ins: {n}, days: {days}. Two or three a week are enough.', { n: advice.weigh_ins_left, days: advice.days_left }) }}</p>
+    }
+    @if (explanation(); as reason) {
+    <p>{{ t(reason) }} @if (advice.status === 'no_goal') { <a routerLink="/people">{{ t('People') }}</a> }</p>
+    }
+    @if (offers()) {
+    <p class="offer">{{ t('Suggestion') }}: <strong>{{ advice.daily_kcal }} → {{ advice.suggested_kcal }} {{ t('kcal a day') }}</strong></p>
+    @if (patchyDiary()) {
+    <p>{{ t('The diary has something on {n} of {all} days, so the app cannot tell whether you follow the target now.', { n: advice.diary_days, all: advice.period_days }) }}</p>
+    }
+    <div class="answers">
+        <button type="button" class="use-target" [disabled]="busy()" (click)="useTarget(advice.suggested_kcal!)">{{ t('Use {n} kcal', { n: advice.suggested_kcal! }) }}</button>
+        <button type="button" class="plain-btn later" (click)="postpone()">{{ t('Not now') }}</button>
+    </div>
+    }
+</div>
+}

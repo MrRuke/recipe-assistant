@@ -1,6 +1,7 @@
 import { Recipe, SavedRecipe } from './api/models/all.i';
 import { DiaryDay, DiaryEntry } from './api/models/diary.i';
 import { Member, Nutrition } from './api/models/nutrition.i';
+import { WeightLog } from './api/models/weight.i';
 
 /** An AI recipe as saved before own recipes existed. */
 export function makeRecipe(title = 'Test soup'): Recipe {
@@ -82,6 +83,20 @@ export function makeDay(changes: Partial<DiaryDay> = {}): DiaryDay {
 export function makeMember(id: number, name: string): Member {
     return {
         id, name, height_cm: null, weight_kg: null, age: null, sex: null, activity: null, goal: null,
-        own_daily_kcal: 2000, daily_kcal: 2000,
+        own_daily_kcal: 2000, daily_kcal: 2000, adjustment_kcal: 0,
+    };
+}
+
+export function makeWeightLog(): WeightLog {
+    return {
+        weights: [
+            { day: '2026-12-05', weight_kg: 80.8, trend_kg: 80.8 },
+            { day: '2026-12-15', weight_kg: 81, trend_kg: 80.9 },
+            { day: '2026-12-26', weight_kg: 80.2, trend_kg: 80.3 },
+        ],
+        advice: {
+            status: 'suggestion', daily_kcal: 2000, suggested_kcal: 1850, rate_kg_week: -0.1, goal_kg_week: -0.36,
+            weigh_ins_left: 0, days_left: 0, diary_days: 25, period_days: 27, too_fast: false, see_doctor: false,
+        },
     };
 }

@@ -6,7 +6,7 @@ import { SavedRecipe } from './api/models/all.i';
 import { App } from './app';
 import { routes } from './routes';
 import { LanguageService } from './services/language.service';
-import { makeDay, makeEntry, makeFavorite, makeMember, makeNutrition } from './testing';
+import { makeDay, makeEntry, makeFavorite, makeMember, makeNutrition, makeWeightLog } from './testing';
 
 /** Every screen must be fully Russian; only names from the test data may stay in Latin letters. */
 describe('Russian interface', () => {
@@ -54,8 +54,13 @@ describe('Russian interface', () => {
             http.match(r => /^\/api\/diary\/1\//.test(r.url)).forEach(r => r.flush(makeDay({
                 entries: [makeEntry({ title: 'Обед', items: favorite().nutrition!.items.slice(0, 2) })],
             })));
+            const log = makeWeightLog();
+            Object.assign(log.advice, { too_fast: true, see_doctor: true, diary_days: 5 });
+            http.match(r => r.url === '/api/weight/1').forEach(r => r.flush(log));
             http.match('/api/recipes/save').forEach(r => r.flush(favorite()));
-            http.match('/api/household/members').forEach(r => r.flush({ members: [makeMember(1, 'Anna')] }));
+            http.match('/api/household/members').forEach(r => r.flush({ members: [
+                makeMember(1, 'Anna'), { ...makeMember(2, 'Anna'), own_daily_kcal: null, adjustment_kcal: -150 },
+            ] }));
             http.match(r => r.url.endsWith('/portions')).forEach(r => r.flush(portions));
             http.match(r => r.url.endsWith('/adapted')).forEach(r => r.flush({
                 factor: 3, target_kcal: 700, calories: 700, ingredients: [{ name: 'Еда', before: '1 г', after: '3 г' }],

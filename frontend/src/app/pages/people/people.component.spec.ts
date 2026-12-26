@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { toDay } from '../../services/day';
 import { ToastService } from '../../services/toast.service';
 import { makeMember } from '../../testing';
 import { PeopleComponent } from './people.component';
@@ -41,6 +42,19 @@ describe('PeopleComponent', () => {
     it('lists people with their daily target', () => {
         expect(page.querySelector('.person')?.textContent).toContain('Anna');
         expect(page.querySelector('.person')?.textContent).toContain('2000 kcal a day');
+    });
+
+    it('shows what the weight trend changed, and can undo it', async () => {
+        expect(page.querySelector('.undo-target')).toBeNull();
+        fixture.componentInstance['load']();
+        http.expectOne(url).flush({ members: [{ ...makeMember(1, 'Anna'), own_daily_kcal: null, adjustment_kcal: -150 }] });
+        await fixture.whenStable();
+        expect(page.querySelector('.person')?.textContent).toContain('-150 kcal because of the weight trend');
+        await click('.undo-target');
+        http.expectOne({ method: 'DELETE', url: `/api/weight/1/target?day=${toDay()}` }).flush({});
+        http.expectOne(url).flush({ members: [makeMember(1, 'Anna')] });
+        await fixture.whenStable();
+        expect(page.querySelector('.undo-target')).toBeNull();
     });
 
     it('adds a person from body data', async () => {

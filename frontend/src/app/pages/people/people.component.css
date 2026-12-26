@@ -55,3 +55,17 @@ form .hint {
     grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
     gap: 14px;
 }
+
+.who small {
+    display: block;
+    color: var(--ink-soft);
+}
+
+.undo-target,
+.undo-target:hover {
+    min-height: 32px;
+    padding: 0 6px;
+    background: none;
+    color: var(--link);
+    text-decoration: underline;
+}

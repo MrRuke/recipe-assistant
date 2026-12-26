@@ -16,7 +16,7 @@ ACTIVITY_FACTORS = {
     "very_active": 1.9,
 }
 GOAL_OFFSETS = {"lose": -400, "maintain": 0, "gain": 300}
-LOWEST_WEIGHT_LOSS_KCAL = 1200
+LOWEST_KCAL = 1200
 MEAL_FRACTIONS = {"breakfast": 0.25, "lunch": 0.30, "dinner": 0.35, "snack": 0.10}
 MAIN_MEALS = ["breakfast", "lunch", "dinner"]
 
@@ -82,20 +82,26 @@ def scale_macros(macros: dict, share: float) -> dict:
     return {name: round(value * share) for name, value in macros.items()}
 
 
-def daily_kcal(person: dict) -> int:
-    """The person's own number, or Mifflin-St Jeor adjusted for activity and goal."""
-    if person["own_daily_kcal"]:
-        return person["own_daily_kcal"]
+def formula_kcal(person: dict) -> float:
+    """Mifflin-St Jeor adjusted for activity and goal."""
     bmr = (
         10 * person["weight_kg"]
         + 6.25 * person["height_cm"]
         - 5 * person["age"]
         + (5 if person["sex"] == "male" else -161)
     )
-    kcal = bmr * ACTIVITY_FACTORS[person["activity"]] + GOAL_OFFSETS[person["goal"]]
-    if person["goal"] == "lose":
-        kcal = max(kcal, LOWEST_WEIGHT_LOSS_KCAL)
-    return round(kcal)
+    return bmr * ACTIVITY_FACTORS[person["activity"]] + GOAL_OFFSETS[person["goal"]]
+
+
+def daily_kcal(person: dict) -> int:
+    """The person's own number, or the formula corrected by what the scales showed."""
+    if person["own_daily_kcal"]:
+        return person["own_daily_kcal"]
+    adjustment = person.get("adjustment_kcal", 0)
+    kcal = round(formula_kcal(person)) + adjustment
+    if person["goal"] == "lose" or adjustment < 0:
+        kcal = max(kcal, LOWEST_KCAL)
+    return kcal
 
 
 def meal_target(daily: int, meal: str) -> int:

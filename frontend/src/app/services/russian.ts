@@ -234,6 +234,48 @@ export const RUSSIAN = {
     'Could not save the meal': 'Не удалось сохранить еду',
     'Could not remove the meal': 'Не удалось удалить еду',
 
+    // Weight
+    'Weight': 'Вес',
+    'Weight on {day}, kg': 'Вес на {day}, кг',
+    'kg': 'кг',
+    'smoothed': 'сглаженный',
+    'weighed': 'взвешивание',
+    'All weigh-ins': 'Все взвешивания',
+    'Weight saved': 'Вес сохранён',
+    'Weight removed': 'Запись удалена',
+    'The weight must be between 30 and 300 kg': 'Вес должен быть от 30 до 300 кг',
+    'Could not load the weight': 'Не удалось загрузить вес',
+    'Could not save the change': 'Не удалось сохранить изменение',
+    'Trend': 'Тенденция',
+    'no change': 'без изменений',
+    '{n} kg down a week': '−{n} кг в неделю',
+    '{n} kg up a week': '+{n} кг в неделю',
+    'For a trend the app still needs weigh-ins: {n}, days: {days}. Two or three a week are enough.':
+        'Чтобы увидеть тенденцию, нужно ещё взвешиваний: {n}, дней: {days}. Достаточно двух-трёх раз в неделю.',
+    'For suggestions, let the app calculate the daily calories: choose that on the People page.':
+        'Чтобы получать предложения, выберите расчёт дневных калорий приложением на странице «Люди».',
+    'This matches the goal, so nothing needs to change.': 'Это соответствует цели, менять ничего не нужно.',
+    'On most days you ate more than the target. Getting closer to it comes before changing it.':
+        'В большинство дней съедено больше цели. Сначала стоит приблизиться к ней, а потом её менять.',
+    'On most days you ate less than the target. Getting closer to it comes before changing it.':
+        'В большинство дней съедено меньше цели. Сначала стоит приблизиться к ней, а потом её менять.',
+    'This weight is already low, so the app does not suggest eating less. If the goal is to lose weight, please choose another one.':
+        'Вес уже низкий, поэтому приложение не предлагает есть меньше. Если цель — похудеть, выберите, пожалуйста, другую.',
+    'The target is already at 1200 kcal, and the app does not go lower.':
+        'Цель уже 1200 ккал, ниже приложение не опускается.',
+    'You are losing weight fast. Eating more is safer.': 'Вес снижается быстро. Безопаснее есть больше.',
+    'If this weight loss was not planned, please talk to a doctor.':
+        'Если вы не планировали худеть, пожалуйста, обратитесь к врачу.',
+    'Suggestion': 'Предложение',
+    'kcal a day': 'ккал в день',
+    'The diary has something on {n} of {all} days, so the app cannot tell whether you follow the target now.':
+        'В дневнике заполнено дней: {n} из {all}, поэтому приложение не знает, соблюдаете ли вы цель сейчас.',
+    'Use {n} kcal': 'Перейти на {n} ккал',
+    'Not now': 'Не сейчас',
+    'The daily calories were changed': 'Дневные калории изменены',
+    '{n} kcal because of the weight trend': '{n} ккал из-за динамики веса',
+    'Undo': 'Отменить',
+
     // People
     'The app uses this to share a dish between you. AI never sees these details: it only learns how many people eat and the calories of the whole meal.':
         'Приложение использует это, чтобы разделить блюдо между вами. ИИ не видит эти данные: он знает только, сколько человек едят и калорийность всей еды.',

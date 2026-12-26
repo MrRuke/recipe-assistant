@@ -15,6 +15,7 @@ Phased plan to a household-aware, per-person portion assistant. See [PRODUCT_VIS
 | **P3d** | Food diary | Read a meal from words or a photo; daily total and history per person |
 | **P3e** | Family login and hosting | One login per person, everything shared; Docker setup with HTTPS and backups |
 | **P3f** | Fit a meal to the day | Portions follow what each person has left today |
+| **P3g** | Weight tracking | Weight trend checks the formula and suggests small changes |
 | **P4** | Later enhancements | Better cookbooks, meal plans, shopping list |
 
 ```mermaid
@@ -27,7 +28,8 @@ flowchart LR
   P3c --> P3d[P3d Diary]
   P3d --> P3e[P3e Login]
   P3e --> P3f[P3f Fit to day]
-  P3f --> P4[P4 Later]
+  P3f --> P3g[P3g Weight]
+  P3g --> P4[P4 Later]
 ```
 
 ## Open decisions
@@ -80,6 +82,12 @@ One family per installation, one login per person ([design](superpowers/specs/20
 ## P3f — Fit a meal to the day (done 2026-12-26)
 
 Portions, new recipes and adapting use what each person's diary leaves of the day, within limits ([design](superpowers/specs/2026-12-26-fit-to-day-design.md)).
+
+---
+
+## P3g — Weight tracking (done 2026-12-26)
+
+A weight log with a smoothed trend, and careful suggestions for the daily calories ([design](superpowers/specs/2026-12-26-weight-design.md)).
 
 ---
 

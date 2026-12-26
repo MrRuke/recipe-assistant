@@ -47,3 +47,18 @@ def _eaten_at_other_meals(member_id: int, meal: str, day: date) -> int | None:
     foods = load_foods()
     counted = [recipe_nutrition(json.loads(row[0]), foods) for row in rows]
     return sum(eaten["macros"]["calories"] for eaten in counted if eaten)
+
+
+def eaten_by_day(member_id: int, first: date, last: date) -> dict[date, int]:
+    """Calories of each day with something in the diary."""
+    foods = load_foods()
+    days: dict[date, int] = {}
+    for day, eaten in sqlite_conn.execute(
+        "SELECT day, meal_json FROM diary_entries "
+        "WHERE member_id = ? AND day BETWEEN ? AND ?",
+        (member_id, first.isoformat(), last.isoformat()),
+    ).fetchall():
+        counted = recipe_nutrition(json.loads(eaten), foods)
+        kcal = counted["macros"]["calories"] if counted else 0
+        days[date.fromisoformat(day)] = days.get(date.fromisoformat(day), 0) + kcal
+    return days

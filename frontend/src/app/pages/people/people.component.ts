@@ -4,6 +4,8 @@ import { FormControl, FormGroup, NonNullableFormBuilder, ReactiveFormsModule, Va
 import { NutritionService } from '../../api/nutrition.service';
 import { Member, MemberForm } from '../../api/models/nutrition.i';
 import { AccountComponent } from '../../components/account/account.component';
+import { WeightService } from '../../api/weight.service';
+import { toDay } from '../../services/day';
 import { ToastService } from '../../services/toast.service';
 import { LanguageService } from '../../services/language.service';
 import { Text } from '../../services/russian';
@@ -19,6 +21,7 @@ type BodyControls = { [K in keyof Omit<MemberForm, 'name' | 'own_daily_kcal'>]: 
 })
 export class PeopleComponent implements OnInit {
     private nutritionService = inject(NutritionService);
+    private weightService = inject(WeightService);
     private toastService = inject(ToastService);
     private fb = inject(NonNullableFormBuilder);
 
@@ -95,6 +98,16 @@ export class PeopleComponent implements OnInit {
             error: (err) => {
                 console.error(err);
                 this.toastService.show(this.t('Could not remove this person'), 'error');
+            },
+        });
+    }
+
+    protected undoTarget(member: Member): void {
+        this.weightService.undoTarget(member.id, toDay()).subscribe({
+            next: () => this.load(),
+            error: (err) => {
+                console.error(err);
+                this.toastService.show(this.t('Could not save the change'), 'error');
             },
         });
     }

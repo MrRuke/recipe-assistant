@@ -71,6 +71,20 @@ def init_sqlite():
             expires_at REAL NOT NULL
         )
     """)
+    # One weight per person and day.
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS weights (
+            member_id INTEGER NOT NULL,
+            day TEXT NOT NULL,
+            weight_kg REAL NOT NULL,
+            PRIMARY KEY (member_id, day)
+        )
+    """)
+    # What the weight trend added to the formula, and since when the target holds.
+    present = {row[1] for row in cursor.execute("PRAGMA table_info(household_members)")}
+    for column in ("adjustment_kcal INTEGER NOT NULL DEFAULT 0", "kcal_since TEXT"):
+        if column.split()[0] not in present:
+            cursor.execute(f"ALTER TABLE household_members ADD COLUMN {column}")
     conn.commit()
     return conn
 

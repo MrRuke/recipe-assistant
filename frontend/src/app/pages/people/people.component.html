@@ -7,6 +7,10 @@
         <div class="who">
             <strong>{{ member.name }}</strong>
             {{ t('{n} kcal a day', { n: member.daily_kcal }) }}
+            @if (member.own_daily_kcal === null && member.adjustment_kcal) {
+            <small>{{ t('{n} kcal because of the weight trend', { n: (member.adjustment_kcal > 0 ? '+' : '') + member.adjustment_kcal }) }}
+                <button type="button" class="undo-target" (click)="undoTarget(member)">{{ t('Undo') }}</button></small>
+            }
         </div>
         <button type="button" class="plain-btn edit-person" (click)="edit(member)">{{ t('Edit') }}</button>
         <button type="button" class="plain-btn delete-person" (click)="remove(member)">{{ t('Remove') }}</button>

@@ -90,4 +90,6 @@ export interface MemberForm {
 export interface Member extends MemberForm {
     id: number;
     daily_kcal: number;
+    /** What the weight trend added to the formula. */
+    adjustment_kcal: number;
 }

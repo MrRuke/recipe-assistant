@@ -66,6 +66,7 @@
         </button>
         }
     </div>
+    <app-weight [memberId]="person()!" [day]="day()" (changed)="reload()" />
     <p class="hint">{{ t('A guide for cooking, not medical advice. It does not fit pregnancy or illness.') }}</p>
     }
 </div>

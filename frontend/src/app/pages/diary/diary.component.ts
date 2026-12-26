@@ -8,6 +8,7 @@ import { NutritionService } from '../../api/nutrition.service';
 import { IconComponent } from '../../components/icon/icon.component';
 import { MacrosComponent } from '../../components/macros/macros.component';
 import { MealEntryComponent, toEaten } from '../../components/meal-entry/meal-entry.component';
+import { WeightComponent } from '../../components/weight/weight.component';
 import { fromDay, mealNow, shiftDay, toDay } from '../../services/day';
 import { LanguageService } from '../../services/language.service';
 import { Text } from '../../services/russian';
@@ -19,7 +20,7 @@ const LAST_PERSON = 'diary-person';
 /** What each person ate, day by day. */
 @Component({
     selector: 'app-diary',
-    imports: [RouterLink, IconComponent, MacrosComponent, MealEntryComponent],
+    imports: [RouterLink, IconComponent, MacrosComponent, MealEntryComponent, WeightComponent],
     templateUrl: './diary.component.html',
     styleUrl: './diary.component.css',
 })
@@ -147,7 +148,7 @@ export class DiaryComponent implements OnInit {
         });
     }
 
-    private reload(): void {
+    protected reload(): void {
         this.show(this.person()!, this.day());
     }
 
