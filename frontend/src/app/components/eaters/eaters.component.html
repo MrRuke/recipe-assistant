@@ -14,4 +14,8 @@
         }
     </select>
 </div>
+<label class="fit">
+    <input type="checkbox" [checked]="fit()" (change)="fit.set(!fit())">
+    {{ t('Fit to what we ate today') }}
+</label>
 }

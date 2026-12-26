@@ -47,6 +47,20 @@ export interface Portion {
     percent: number;
     macros: Macros;
     grams: number | null;
+    /** What the target follows from; null when the diary was not used. */
+    today: {
+        /** Null when no other meal was written down. */
+        eaten_kcal: number | null;
+        left_kcal: number;
+        usual_kcal: number;
+    } | null;
+}
+
+/** Who eats which meal. The day is given to fit the meal to what is left of it. */
+export interface Eating {
+    people: number[];
+    meal: Meal;
+    day: string | null;
 }
 
 export interface Portions {

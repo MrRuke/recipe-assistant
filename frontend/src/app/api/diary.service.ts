@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { DiaryDay, DiaryEntry, DiaryMeal, MealToRead } from './models/diary.i';
-import { Meal, NutritionItem } from './models/nutrition.i';
+import { Eating, NutritionItem } from './models/nutrition.i';
 
 @Injectable({ providedIn: 'root' })
 export class DiaryService {
@@ -23,9 +23,9 @@ export class DiaryService {
     }
 
     /** Adds this person's share of a saved recipe. */
-    addPortion(memberId: number, day: string, recipeId: number, eaters: number[], meal: Meal): Observable<DiaryEntry> {
+    addPortion(memberId: number, day: string, recipeId: number, { people, meal, day: fitted }: Eating): Observable<DiaryEntry> {
         return this.http.post<DiaryEntry>(`${this.url}/${memberId}/${day}/portion`, {
-            recipe_id: recipeId, member_ids: eaters, meal,
+            recipe_id: recipeId, member_ids: people, meal, fit: fitted !== null,
         });
     }
 

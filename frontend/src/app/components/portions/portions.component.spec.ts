@@ -13,9 +13,15 @@ describe('PortionsComponent', () => {
     let page: HTMLElement;
     let http: HttpTestingController;
 
+    beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date(2026, 11, 26, 18, 0));
+    });
+    afterEach(() => vi.useRealTimers());
+
     function portion(name: string, percent: number, calories: number, grams: number | null = null): Portion {
         return {
-            member_id: 1, name, target_kcal: 700, percent, grams,
+            member_id: 1, name, target_kcal: 700, percent, grams, today: null,
             macros: { calories, protein_g: 40, fat_g: 20, carbs_g: 10 },
         };
     }
@@ -46,13 +52,13 @@ describe('PortionsComponent', () => {
 
     it('starts with the people and meal it is given', async () => {
         await show(people, { eaters: [2], startMeal: 'lunch' });
-        expect(asked().request.params.toString()).toBe('member_ids=2&meal=lunch');
+        expect(asked().request.params.toString()).toBe('member_ids=2&meal=lunch&day=2026-12-26');
     });
 
     it('starts with the meal the recipe was adapted to', async () => {
         const recipe = { ...makeRecipe(), adapted: 'breakfast' as const };
         await show(people, { favorite: makeFavorite({ recipe_data: recipe }) });
-        expect(asked().request.params.toString()).toBe('member_ids=1&member_ids=2&meal=breakfast');
+        expect(asked().request.params.toString()).toBe('member_ids=1&member_ids=2&meal=breakfast&day=2026-12-26');
     });
 
     it('invites to add people when there are none', async () => {
@@ -64,7 +70,7 @@ describe('PortionsComponent', () => {
     it('shares dinner between everyone at first', async () => {
         await show(people);
         const request = asked();
-        expect(request.request.params.toString()).toBe('member_ids=1&member_ids=2&meal=dinner');
+        expect(request.request.params.toString()).toBe('member_ids=1&member_ids=2&meal=dinner&day=2026-12-26');
         request.flush({ portions: [portion('Anna', 57, 571), portion('Boris', 43, 429)], leftover: null });
         await fixture.whenStable();
 
@@ -88,7 +94,38 @@ describe('PortionsComponent', () => {
         weight.value = '1600';
         weight.dispatchEvent(new Event('input'));
         await fixture.whenStable();
-        expect(asked().request.params.toString()).toBe('member_ids=1&meal=lunch&cooked_weight_g=1600');
+        expect(asked().request.params.toString()).toBe('member_ids=1&meal=lunch&day=2026-12-26&cooked_weight_g=1600');
+    });
+
+    it('can leave the diary out, for example when cooking for tomorrow', async () => {
+        await show(people);
+        asked();
+        page.querySelector<HTMLInputElement>('.fit input')!.click();
+        await fixture.whenStable();
+        await answer({ portions: [portion('Anna', 50, 700)], leftover: null });
+        page.querySelector<HTMLElement>('.ate-btn')!.click();
+        const url = '/api/diary/1/2026-12-26/portion';
+        expect(http.expectOne(url).request.body.fit).toBe(false);
+    });
+
+    it('starts without the diary when the recipe was written without it', async () => {
+        await show(people, { startFit: false });
+        expect(asked().request.params.has('day')).toBe(false);
+    });
+
+    it('explains how the diary changed a portion', async () => {
+        const today = (target_kcal: number, eaten_kcal: number | null, left_kcal: number) =>
+            ({ ...portion('Anna', 50, target_kcal), target_kcal, today: { eaten_kcal, left_kcal, usual_kcal: 700 } });
+        await show(people);
+        await answer({
+            portions: [today(480, 1520, 480), today(700, null, 2000), today(350, 1900, 100), today(1050, 410, 1590)],
+            leftover: null,
+        });
+        const notes = [...page.querySelectorAll('.today')].map(note => note.textContent?.replace(/\s+/g, ' ').trim());
+        expect(notes[0]).toBe('Eaten 1520 kcal, 480 left. Usually 700.');
+        expect(notes[1]).toBe('Nothing else in the diary today, so this is the usual portion.');
+        expect(notes[2]).toContain('A small meal, though it goes over the daily calories.');
+        expect(notes[3]).toContain('Is a meal missing from the diary?');
     });
 
     it('shows grams and leftovers', async () => {
@@ -119,7 +156,7 @@ describe('PortionsComponent', () => {
             { name: 'Salt', before: 'to taste', after: 'to taste' },
         ],
     };
-    const adaptedUrl = '/api/recipes/favorites/7/adapted?member_ids=1&member_ids=2&meal=dinner';
+    const adaptedUrl = '/api/recipes/favorites/7/adapted?member_ids=1&member_ids=2&meal=dinner&day=2026-12-26';
 
     async function openPreview(changes: Partial<AdaptedPreview> = {}): Promise<void> {
         await show(people);
@@ -188,7 +225,7 @@ describe('PortionsComponent', () => {
         await answer({ portions: [portion('Anna', 50, 699)], leftover: null });
         page.querySelector<HTMLElement>('.ate-btn')!.click();
         const [request] = http.match(r => /^\/api\/diary\/1\/\d{4}-\d\d-\d\d\/portion$/.test(r.url));
-        expect(request.request.body).toEqual({ recipe_id: 7, member_ids: [1, 2], meal: 'dinner' });
+        expect(request.request.body).toEqual({ recipe_id: 7, member_ids: [1, 2], meal: 'dinner', fit: true });
         request.flush(makeEntry());
         await fixture.whenStable();
         const button = page.querySelector<HTMLButtonElement>('.ate-btn')!;

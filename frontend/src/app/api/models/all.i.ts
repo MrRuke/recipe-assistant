@@ -52,6 +52,8 @@ export interface RecipeChoice {
     query: string;
     member_ids: number[];
     meal: Meal;
+    /** Fits the meal to what is left of this day; null for the usual portions. */
+    day: string | null;
 }
 
 export interface SavedRecipe {

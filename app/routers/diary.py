@@ -4,19 +4,19 @@ from datetime import date, timedelta
 from fastapi import APIRouter, HTTPException
 
 from ..database import sqlite_conn
+from ..eaters import find_eaters
 from ..food_ai import find_grams_and_foods
 from ..food_db import load_foods
 from ..meal_reader import read_meal
 from ..nutrition import (
     MEAL_FRACTIONS,
     NUTRIENTS,
-    meal_target,
     recipe_nutrition,
     split_dish,
 )
 from ..schemas import DiaryMealInput, DiaryPortionInput, MealToRead
 from .household import find_member
-from .recipes import counted_macros, find_eaters, find_favorite
+from .recipes import counted_macros, find_favorite
 
 router = APIRouter(prefix="/api/diary", tags=["Diary"])
 
@@ -130,8 +130,8 @@ async def add_portion(member_id: int, day: date, form: DiaryPortionInput):
     if member_id not in form.member_ids:
         raise HTTPException(status_code=422, detail="This person is not eating")
     favorite = find_favorite(form.recipe_id)
-    members = find_eaters(form.member_ids)
-    targets = [meal_target(member["daily_kcal"], form.meal) for member in members]
+    members = find_eaters(form.member_ids, form.meal, day if form.fit else None)
+    targets = [member["target_kcal"] for member in members]
     shares, _ = split_dish(counted_macros(favorite)["calories"], targets)
     share = next(s for m, s in zip(members, shares) if m["id"] == member_id)
     recipe = favorite["recipe_data"]

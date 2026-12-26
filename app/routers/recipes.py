@@ -1,6 +1,7 @@
 import json
 import logging
 import re
+from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query
@@ -11,11 +12,11 @@ from ..ai_service import (
     refine_recipe_with_ai,
 )
 from ..database import sqlite_conn
+from ..eaters import find_eaters
 from ..food_ai import fill_grams, find_grams_and_foods
 from ..food_db import load_foods
 from ..nutrition import (
     adapt_recipe,
-    meal_target,
     recipe_nutrition,
     scale_macros,
     split_dish,
@@ -30,7 +31,6 @@ from ..schemas import (
     RefineRequest,
     SaveRequest,
 )
-from .household import find_member
 
 router = APIRouter(prefix="/api/recipes", tags=["Recipes"])
 
@@ -40,11 +40,11 @@ logger = logging.getLogger(__name__)
 _NAMED_CALORIES = re.compile(r"\d\s*(ккал|калор|k?cal)", re.IGNORECASE)
 
 
-def recipe_total(request: str, members: list[dict], meal: str) -> int | None:
+def recipe_total(request: str, members: list[dict]) -> int | None:
     """The calories to aim for; None when the request names its own or nobody is chosen."""
     if not members or _NAMED_CALORIES.search(request):
         return None
-    return sum(meal_target(member["daily_kcal"], meal) for member in members)
+    return sum(member["target_kcal"] for member in members)
 
 
 def portion_recipe(
@@ -71,7 +71,7 @@ def portion_recipe(
     return {
         "recipe_data": recipe,
         "nutrition": nutrition,
-        "portions": share_dish(nutrition["macros"], members, meal)  # type: ignore
+        "portions": share_dish(nutrition["macros"], members)  # type: ignore
         if members
         else None,
     }
@@ -80,16 +80,16 @@ def portion_recipe(
 # Plain functions, so FastAPI runs the slow Gemini calls off the event loop.
 @router.post("/generate")
 def generate_recipe(req: GenerateRequest):
-    members = find_eaters(req.member_ids)
-    total = recipe_total(req.query, members, req.meal)
+    members = find_eaters(req.member_ids, req.meal, req.day)
+    total = recipe_total(req.query, members)
     recipe = generate_recipe_from_ai(req.query, len(members) or None, total)
     return portion_recipe(recipe, members, req.meal, total)
 
 
 @router.post("/refine")
 def refine_recipe(req: RefineRequest):
-    members = find_eaters(req.member_ids)
-    total = recipe_total(f"{req.query}\n{req.refinement}", members, req.meal)
+    members = find_eaters(req.member_ids, req.meal, req.day)
+    total = recipe_total(f"{req.query}\n{req.refinement}", members)
     recipe = refine_recipe_with_ai(
         req.current_recipe, req.refinement, len(members) or None, total
     )
@@ -191,14 +191,10 @@ def counted_macros(favorite: dict) -> dict:
     return nutrition["macros"]
 
 
-def find_eaters(member_ids: list[int]) -> list[dict]:
-    return [find_member(member_id) for member_id in dict.fromkeys(member_ids)]
-
-
 def share_dish(
-    macros: dict, members: list[dict], meal: str, cooked_weight_g: float | None = None
+    macros: dict, members: list[dict], cooked_weight_g: float | None = None
 ) -> dict:
-    targets = [meal_target(member["daily_kcal"], meal) for member in members]
+    targets = [member["target_kcal"] for member in members]
     shares, leftover = split_dish(macros["calories"], targets)
 
     def grams(share: float) -> int | None:
@@ -210,6 +206,7 @@ def share_dish(
                 "member_id": member["id"],
                 "name": member["name"],
                 "target_kcal": target,
+                "today": member["today"],
                 "percent": round(share * 100),
                 "macros": scale_macros(macros, share),
                 "grams": grams(share),
@@ -226,11 +223,13 @@ def share_dish(
     }
 
 
-def adapt_favorite(favorite: dict, member_ids: list[int], meal: str) -> dict:
+def adapt_favorite(
+    favorite: dict, member_ids: list[int], meal: str, day: date | None
+) -> dict:
     """The adapted recipe with the numbers behind it; nothing is stored."""
     calories = counted_macros(favorite)["calories"]
-    members = find_eaters(member_ids)
-    target = sum(meal_target(member["daily_kcal"], meal) for member in members)
+    members = find_eaters(member_ids, meal, day)
+    target = sum(member["target_kcal"] for member in members)
     recipe = adapt_recipe(favorite["recipe_data"], target / calories)
     return {
         "factor": target / calories,
@@ -240,9 +239,11 @@ def adapt_favorite(favorite: dict, member_ids: list[int], meal: str) -> dict:
 
 
 @router.get("/favorites/{recipe_id}/adapted")
-async def preview_adapted(recipe_id: int, member_ids: MemberIds, meal: Meal):
+async def preview_adapted(
+    recipe_id: int, member_ids: MemberIds, meal: Meal, day: date | None = None
+):
     favorite = find_favorite(recipe_id)
-    adapted = adapt_favorite(favorite, member_ids, meal)
+    adapted = adapt_favorite(favorite, member_ids, meal, day)
     nutrition = recipe_nutrition(adapted["recipe"], load_foods())
     return {
         "factor": round(adapted["factor"], 2),
@@ -258,9 +259,11 @@ async def preview_adapted(recipe_id: int, member_ids: MemberIds, meal: Meal):
 
 
 @router.post("/favorites/{recipe_id}/adapted")
-async def save_adapted(recipe_id: int, member_ids: MemberIds, meal: Meal):
+async def save_adapted(
+    recipe_id: int, member_ids: MemberIds, meal: Meal, day: date | None = None
+):
     favorite = find_favorite(recipe_id)
-    adapted = adapt_favorite(favorite, member_ids, meal)
+    adapted = adapt_favorite(favorite, member_ids, meal, day)
     return add_recipe(favorite["original_query"], adapted["recipe"])
 
 
@@ -269,10 +272,11 @@ async def get_portions(
     recipe_id: int,
     member_ids: MemberIds,
     meal: Meal,
+    day: date | None = None,
     cooked_weight_g: Annotated[float | None, Query(gt=0, le=50_000)] = None,
 ):
     macros = counted_macros(find_favorite(recipe_id))
-    return share_dish(macros, find_eaters(member_ids), meal, cooked_weight_g)
+    return share_dish(macros, find_eaters(member_ids, meal, day), cooked_weight_g)
 
 
 @router.get("/favorites")

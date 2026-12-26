@@ -8,6 +8,7 @@ import { PortionedRecipe } from '../../api/models/all.i';
 import { Member, Portions } from '../../api/models/nutrition.i';
 import { makeFavorite, makeMember, makeNutrition, makeRecipe } from '../../testing';
 import { GeneratorComponent } from './generator.component';
+import { toDay } from '../../services/day';
 
 describe('GeneratorComponent', () => {
     const failure = { status: 500, statusText: 'Error' };
@@ -55,7 +56,7 @@ describe('GeneratorComponent', () => {
     const people = [makeMember(1, 'Anna'), makeMember(2, 'Boris')];
     const portions: Portions = {
         portions: [{
-            member_id: 1, name: 'Anna', target_kcal: 350, percent: 33, grams: null,
+            member_id: 1, name: 'Anna', target_kcal: 350, percent: 33, grams: null, today: null,
             macros: { calories: 349, protein_g: 40, fat_g: 20, carbs_g: 10 },
         }],
         leftover: null,
@@ -76,7 +77,7 @@ describe('GeneratorComponent', () => {
         await type('.search-box input', 'soup');
         await click('.search-box button');
         const request = http.expectOne('/api/recipes/generate');
-        expect(request.request.body).toEqual({ query: 'soup', member_ids: [1, 2], meal: 'dinner' });
+        expect(request.request.body).toEqual({ query: 'soup', member_ids: [1, 2], meal: 'dinner', day: toDay() });
         request.flush(answer(changes));
         await harness.fixture.whenStable();
         toasts.length = 0;
@@ -97,7 +98,15 @@ describe('GeneratorComponent', () => {
         await type('.search-box input', 'soup');
         await click('.search-box button');
         expect(http.expectOne('/api/recipes/generate').request.body)
-            .toEqual({ query: 'soup', member_ids: [2], meal: 'lunch' });
+            .toEqual({ query: 'soup', member_ids: [2], meal: 'lunch', day: toDay() });
+    });
+
+    it('can write a recipe for another day', async () => {
+        await start();
+        await click('.fit input');
+        await type('.search-box input', 'soup');
+        await click('.search-box button');
+        expect(http.expectOne('/api/recipes/generate').request.body.day).toBeNull();
     });
 
     it('fills in an idea without generating', async () => {
@@ -132,7 +141,7 @@ describe('GeneratorComponent', () => {
         const request = http.expectOne('/api/recipes/refine');
         expect(request.request.body).toEqual({
             current_recipe: makeRecipe('Salmon soup'), refinement: 'less salt',
-            query: 'soup', member_ids: [1, 2], meal: 'lunch',
+            query: 'soup', member_ids: [1, 2], meal: 'lunch', day: toDay(),
         });
         request.flush(answer({ recipe_data: makeRecipe('Mild soup') }));
         await harness.fixture.whenStable();
@@ -173,7 +182,7 @@ describe('GeneratorComponent', () => {
         expect(page.querySelector('.refine-box')).toBeNull();
         expect(page.querySelector('app-nutrition-details')).not.toBeNull();
         const asked = http.match(r => r.url === '/api/recipes/favorites/7/portions');
-        expect(asked[asked.length - 1].request.params.toString()).toBe('member_ids=2&meal=lunch');
+        expect(asked[asked.length - 1].request.params.toString()).toBe('member_ids=2&meal=lunch&day=' + toDay());
     });
 
     it('allows another try and reports a failed save', async () => {

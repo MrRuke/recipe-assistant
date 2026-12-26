@@ -54,6 +54,7 @@ See the [design](superpowers/specs/2026-12-26-ask-and-portion-design.md).
 | [`app/food_ai.py`](../app/food_ai.py) | Gemini: amounts to grams, ingredient names to USDA entries |
 | [`app/routers/foods.py`](../app/routers/foods.py) | Food search and corrections |
 | [`app/accounts.py`](../app/accounts.py), [`app/routers/auth.py`](../app/routers/auth.py) | Logins and sessions; `main.py` puts `current_user` in front of every other router |
+| [`app/eaters.py`](../app/eaters.py) | Each person's calories for a meal, fitted to what the diary leaves of the day ([design](superpowers/specs/2026-12-26-fit-to-day-design.md)) |
 | [`app/meal_reader.py`](../app/meal_reader.py) | Gemini: a described or photographed meal to foods and grams |
 | [`app/routers/diary.py`](../app/routers/diary.py) | What each person ate, per day |
 | [`app/routers/household.py`](../app/routers/household.py) | People and their daily targets |
@@ -185,10 +186,10 @@ Notes:
 | `/save`, `DELETE /favorites/{id}` | OK |
 | Calorie calculation with live Gemini, all 8 saved recipes | OK, about 2-10 s each; 36 of 39 foods matched to USDA |
 | `/api/diary/read` with live Gemini | OK, 3-7 s for typed meals. For photos only a drawn picture was tried, no real food photo |
-| `pytest` | 162 pass, about 20 s |
+| `pytest` | 179 pass, about 20 s |
 | `ruff check` | Clean |
 | `ng build` | OK |
-| `ng test` | 128 pass |
+| `ng test` | 132 pass |
 | `ng lint` | Clean |
 | `start_all.py` | OK; the backend listens on this computer only |
 | Docker | The compose files are valid, but the images were never built or run here (the daemon was not running) |

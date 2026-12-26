@@ -31,12 +31,15 @@ export class PortionsComponent implements OnInit {
     eaters = input<number[] | null>(null);
     /** The first meal; otherwise the one the recipe was adapted to. */
     startMeal = input<Meal | null>(null);
+    /** Whether to start with portions that follow the diary. */
+    startFit = input(true);
     /** A new recipe was saved with amounts for these people. */
     adapted = output<SavedRecipe>();
 
     protected members = signal<Member[] | null>(null);
     protected eating = signal<number[]>([]);
     protected meal = signal<Meal>('dinner');
+    protected fit = signal(true);
     protected cookedWeight = signal<number | null>(null);
     protected result = signal<Portions | null>(null);
 
@@ -54,8 +57,7 @@ export class PortionsComponent implements OnInit {
 
     private question = computed(() => ({
         recipe: this.favorite(),
-        eating: this.eating(),
-        meal: this.meal(),
+        eating: { people: this.eating(), meal: this.meal(), day: this.fit() ? toDay() : null },
         weight: this.cookedWeight(),
     }));
 
@@ -66,8 +68,8 @@ export class PortionsComponent implements OnInit {
                 this.preview.set(null);
                 this.logged.set([]);
             }),
-            switchMap(({ recipe, eating, meal, weight }) => eating.length
-                ? this.nutritionService.getPortions(recipe.id, eating, meal, weight).pipe(
+            switchMap(({ recipe, eating, weight }) => eating.people.length
+                ? this.nutritionService.getPortions(recipe.id, eating, weight).pipe(
                     catchError((err) => this.report(err, 'Could not work out the portions')))
                 : of(null)),
             takeUntilDestroyed(),
@@ -76,6 +78,7 @@ export class PortionsComponent implements OnInit {
 
     ngOnInit(): void {
         this.meal.set(this.startMeal() ?? this.favorite().recipe_data.adapted ?? 'dinner');
+        this.fit.set(this.startFit());
         this.nutritionService.getMembers().subscribe({
             next: ({ members }) => {
                 this.members.set(members);
@@ -92,7 +95,7 @@ export class PortionsComponent implements OnInit {
     protected showAdapted(): void {
         const asked = this.question();
         this.ask(
-            this.nutritionService.previewAdapted(asked.recipe.id, asked.eating, asked.meal),
+            this.nutritionService.previewAdapted(asked.recipe.id, asked.eating),
             'Could not work out the new amounts',
             // The choice may have changed while the answer was on its way.
             (preview) => { if (asked === this.question()) this.preview.set(preview); },
@@ -102,7 +105,7 @@ export class PortionsComponent implements OnInit {
     protected addToDiary(memberId: number): void {
         const asked = this.question();
         this.ask(
-            this.diaryService.addPortion(memberId, toDay(), asked.recipe.id, asked.eating, asked.meal),
+            this.diaryService.addPortion(memberId, toDay(), asked.recipe.id, asked.eating),
             'Could not save the meal',
             () => {
                 if (asked === this.question()) this.logged.update(done => [...done, memberId]);
@@ -112,9 +115,9 @@ export class PortionsComponent implements OnInit {
     }
 
     protected saveAdapted(): void {
-        const { recipe, eating, meal } = this.question();
+        const { recipe, eating } = this.question();
         this.ask(
-            this.nutritionService.saveAdapted(recipe.id, eating, meal),
+            this.nutritionService.saveAdapted(recipe.id, eating),
             'Could not save the recipe',
             (saved) => {
                 this.toastService.show(this.t('Saved as a new recipe. The original is unchanged.'), 'success');

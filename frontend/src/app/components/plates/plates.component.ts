@@ -10,6 +10,7 @@ import { LanguageService } from '../../services/language.service';
 })
 export class PlatesComponent {
     protected t = inject(LanguageService).t;
+    protected readonly Math = Math;
     portions = input.required<Portions>();
     /** People whose portion is already in the diary; null hides the buttons. */
     logged = input<number[] | null>(null);

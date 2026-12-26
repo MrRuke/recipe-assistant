@@ -11,6 +11,7 @@ import { NutritionDetailsComponent } from '../../components/nutrition-details/nu
 import { PlatesComponent } from '../../components/plates/plates.component';
 import { PortionsComponent } from '../../components/portions/portions.component';
 import { ToastService } from '../../services/toast.service';
+import { toDay } from '../../services/day';
 import { LanguageService } from '../../services/language.service';
 import { Text } from '../../services/russian';
 
@@ -46,6 +47,8 @@ export class GeneratorComponent implements OnInit {
     protected eating = signal<number[]>([]);
     protected meal = signal<Meal>('dinner');
 
+    protected fit = signal(true);
+
     protected isLoading = signal(false);
     protected isSaving = signal(false);
     protected searchQuery = signal('');
@@ -56,7 +59,7 @@ export class GeneratorComponent implements OnInit {
     protected saved = signal<SavedRecipe | null>(null);
     protected current = computed(() => this.saved() ?? this.written());
     /** What the recipe on the page was written for; the boxes above may have changed since. */
-    protected writtenFor = signal<RecipeChoice>({ query: '', member_ids: [], meal: 'dinner' });
+    protected writtenFor = signal<RecipeChoice>({ query: '', member_ids: [], meal: 'dinner', day: null });
 
     ngOnInit(): void {
         this.nutritionService.getMembers().subscribe({
@@ -71,7 +74,7 @@ export class GeneratorComponent implements OnInit {
     protected generateRecipe(): void {
         const query = this.searchQuery().trim();
         if (!query || this.isLoading()) return;
-        const choice = { query, member_ids: this.eating(), meal: this.meal() };
+        const choice = { query, ...this.choice() };
         this.isLoading.set(true);
         this.written.set(null);
         this.saved.set(null);
@@ -87,7 +90,7 @@ export class GeneratorComponent implements OnInit {
         const written = this.written();
         const refinement = this.refinementQuery().trim();
         if (!written || !refinement || this.revisionsLeft() <= 0) return;
-        const choice = { query: this.writtenFor().query, member_ids: this.eating(), meal: this.meal() };
+        const choice = { query: this.writtenFor().query, ...this.choice() };
         this.isLoading.set(true);
 
         this.recipeService.refineRecipe(written.recipe_data, refinement, choice).subscribe({
@@ -114,6 +117,10 @@ export class GeneratorComponent implements OnInit {
             },
             error: (err) => this.report(err, 'Could not save the recipe'),
         });
+    }
+
+    private choice() {
+        return { member_ids: this.eating(), meal: this.meal(), day: this.fit() ? toDay() : null };
     }
 
     private show(recipe: PortionedRecipe, choice: RecipeChoice, message: Text): void {

@@ -29,7 +29,7 @@
     </div>
 
     @if (members(); as people) {
-    <app-eaters class="for-whom" [members]="people" [(eating)]="eating" [(meal)]="meal" />
+    <app-eaters class="for-whom" [members]="people" [(eating)]="eating" [(meal)]="meal" [(fit)]="fit" />
     }
 </section>
 
@@ -56,7 +56,7 @@
     @if (saved(); as recipe) {
     <div class="portions">
         @if (recipe.nutrition) {
-        <app-portions [favorite]="recipe" [eaters]="writtenFor().member_ids" [startMeal]="writtenFor().meal"
+        <app-portions [favorite]="recipe" [eaters]="writtenFor().member_ids" [startMeal]="writtenFor().meal" [startFit]="writtenFor().day !== null"
             (adapted)="saved.set($event)" />
         }
         <app-nutrition-details [favorite]="recipe" (changed)="saved.set($event)" />

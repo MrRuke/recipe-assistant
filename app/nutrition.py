@@ -18,6 +18,7 @@ ACTIVITY_FACTORS = {
 GOAL_OFFSETS = {"lose": -400, "maintain": 0, "gain": 300}
 LOWEST_WEIGHT_LOSS_KCAL = 1200
 MEAL_FRACTIONS = {"breakfast": 0.25, "lunch": 0.30, "dinner": 0.35, "snack": 0.10}
+MAIN_MEALS = ["breakfast", "lunch", "dinner"]
 
 _GRAMS = re.compile(
     r"^\s*(\d+(?:[.,]\d+)?)\s*(кг|kg|грамм(?:а|ов)?|гр|г|grams?|g)(?![^\W\d_])",
@@ -99,6 +100,23 @@ def daily_kcal(person: dict) -> int:
 
 def meal_target(daily: int, meal: str) -> int:
     return round(daily * MEAL_FRACTIONS[meal])
+
+
+def fitted_target(daily: int, meal: str, eaten: int | None) -> int:
+    """The meal's part of what is left of the day; the usual one if nothing was logged."""
+    usual = meal_target(daily, meal)
+    if eaten is None:
+        return usual
+    left = daily - eaten
+    if meal == "snack":
+        wanted = min(usual, left)
+    else:
+        coming = MAIN_MEALS[MAIN_MEALS.index(meal) :]
+        wanted = (
+            left * MEAL_FRACTIONS[meal] / sum(MEAL_FRACTIONS[later] for later in coming)
+        )
+    # A forgotten entry must not double a meal, and nobody should skip one.
+    return round(min(max(wanted, usual * 0.5), usual * 1.5))
 
 
 def split_dish(dish_kcal: float, targets: list[int]) -> tuple[list[float], float]:

@@ -15,6 +15,8 @@ export class EatersComponent {
     members = input.required<Member[]>();
     eating = model.required<number[]>();
     meal = model.required<Meal>();
+    /** Whether portions follow what each person has eaten today. */
+    fit = model.required<boolean>();
 
     protected readonly meals: Meal[] = ['breakfast', 'lunch', 'dinner', 'snack'];
 

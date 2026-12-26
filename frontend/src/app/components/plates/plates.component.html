@@ -9,6 +9,20 @@
     <span>{{ portion.macros.calories }} {{ t('kcal') }} <small>({{ t('target {n}', { n: portion.target_kcal }) }})</small></span>
     <small>{{ t('Protein') }} {{ portion.macros.protein_g }} {{ t('g') }}, {{ t('Fat') }} {{ portion.macros.fat_g }} {{ t('g') }},
         {{ t('Carbs') }} {{ portion.macros.carbs_g }} {{ t('g') }}</small>
+    @if (portion.today; as today) {
+    <p class="today">
+        @if (today.eaten_kcal === null) {
+        {{ t('Nothing else in the diary today, so this is the usual portion.') }}
+        } @else {
+        {{ t('Eaten {eaten} kcal, {left} left. Usually {usual}.', { eaten: today.eaten_kcal, left: Math.max(0, today.left_kcal), usual: today.usual_kcal }) }}
+        @if (portion.target_kcal > today.left_kcal) {
+        <strong>{{ t('A small meal, though it goes over the daily calories.') }}</strong>
+        } @else if (portion.target_kcal < today.left_kcal && portion.target_kcal >= today.usual_kcal * 1.49) {
+        <strong>{{ t('Is a meal missing from the diary?') }}</strong>
+        }
+        }
+    </p>
+    }
     @if (logged(); as done) {
     <button type="button" class="plain-btn ate-btn" [disabled]="done.includes(portion.member_id)" (click)="ate.emit(portion.member_id)">
         {{ t(done.includes(portion.member_id) ? 'In the diary' : 'I ate this') }}

@@ -17,6 +17,7 @@ describe('Russian interface', () => {
     const portions = {
         portions: [{
             member_id: 1, name: 'Anna', target_kcal: 700, percent: 50, grams: 300,
+            today: { eaten_kcal: 1900, left_kcal: 100, usual_kcal: 700 },
             macros: { calories: 423, protein_g: 41, fat_g: 27, carbs_g: 2 },
         }],
         leftover: { percent: 50, calories: 424, grams: 300 },

@@ -1,5 +1,6 @@
 import base64
 import binascii
+from datetime import date
 from typing import Annotated, List, Literal, Self
 
 from pydantic import BaseModel, Field, StringConstraints, model_validator
@@ -25,6 +26,8 @@ class GenerateRequest(BaseModel):
     query: RequiredText
     member_ids: list[int] = []
     meal: Meal = "dinner"
+    # Fits the meal to what is left of this day; None for the usual portions.
+    day: date | None = None
 
 
 class RefineRequest(BaseModel):
@@ -34,6 +37,7 @@ class RefineRequest(BaseModel):
     query: str = ""
     member_ids: list[int] = []
     meal: Meal = "dinner"
+    day: date | None = None
 
 
 class SaveRequest(BaseModel):
@@ -149,6 +153,8 @@ class DiaryPortionInput(BaseModel):
     recipe_id: int
     member_ids: list[int] = Field(min_length=1)
     meal: Meal
+    # Whether the portions were fitted to the day.
+    fit: bool = False
 
 
 class ParseRequest(BaseModel):

@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { SavedRecipe } from './models/all.i';
-import { AdaptedPreview, Food, FoodCorrection, Meal, Member, MemberForm, Portions, UsdaFood } from './models/nutrition.i';
+import { AdaptedPreview, Eating, Food, FoodCorrection, Member, MemberForm, Portions, UsdaFood } from './models/nutrition.i';
 
 @Injectable({ providedIn: 'root' })
 export class NutritionService {
@@ -18,19 +18,23 @@ export class NutritionService {
         return this.http.put<SavedRecipe>(`${this.recipes}/${recipeId}/grams`, { index, name, grams });
     }
 
-    getPortions(recipeId: number, memberIds: number[], meal: Meal, cookedWeight: number | null): Observable<Portions> {
-        const params = { member_ids: memberIds, meal, ...(cookedWeight ? { cooked_weight_g: cookedWeight } : {}) };
+    getPortions(recipeId: number, eating: Eating, cookedWeight: number | null): Observable<Portions> {
+        const params = { ...this.params(eating), ...(cookedWeight ? { cooked_weight_g: cookedWeight } : {}) };
         return this.http.get<Portions>(`${this.recipes}/${recipeId}/portions`, { params });
     }
 
-    previewAdapted(recipeId: number, memberIds: number[], meal: Meal): Observable<AdaptedPreview> {
-        const params = { member_ids: memberIds, meal };
+    previewAdapted(recipeId: number, eating: Eating): Observable<AdaptedPreview> {
+        const params = this.params(eating);
         return this.http.get<AdaptedPreview>(`${this.recipes}/${recipeId}/adapted`, { params });
     }
 
-    saveAdapted(recipeId: number, memberIds: number[], meal: Meal): Observable<SavedRecipe> {
-        const params = { member_ids: memberIds, meal };
+    saveAdapted(recipeId: number, eating: Eating): Observable<SavedRecipe> {
+        const params = this.params(eating);
         return this.http.post<SavedRecipe>(`${this.recipes}/${recipeId}/adapted`, {}, { params });
+    }
+
+    private params({ people, meal, day }: Eating) {
+        return { member_ids: people, meal, ...(day ? { day } : {}) };
     }
 
     searchFoods(q: string): Observable<{ foods: UsdaFood[] }> {

@@ -1,7 +1,7 @@
 <h3><app-icon name="cutlery" /> {{ t('Who eats how much') }}</h3>
 
 @if (members(); as people) {
-<app-eaters [members]="people" [(eating)]="eating" [(meal)]="meal" />
+<app-eaters [members]="people" [(eating)]="eating" [(meal)]="meal" [(fit)]="fit" />
 
 @if (people.length) {
 @if (result(); as shared) {

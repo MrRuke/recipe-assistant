@@ -185,6 +185,14 @@ export const RUSSIAN = {
     'Take the amounts from the ingredient list: the steps still mention the original ones.':
         'Берите количество из списка ингредиентов: в шагах указано исходное.',
 
+    // Fitting a meal to the day
+    'Fit to what we ate today': 'Учесть, что мы уже съели сегодня',
+    'Nothing else in the diary today, so this is the usual portion.':
+        'В дневнике за сегодня больше ничего нет, поэтому порция обычная.',
+    'Eaten {eaten} kcal, {left} left. Usually {usual}.': 'Съедено {eaten} ккал, осталось {left}. Обычно {usual}.',
+    'A small meal, though it goes over the daily calories.': 'Порция небольшая, но дневная норма будет превышена.',
+    'Is a meal missing from the diary?': 'Может быть, в дневнике чего-то не хватает?',
+
     // Diary
     'I ate this': 'Я это съел(а)',
     'In the diary': 'В дневнике',
