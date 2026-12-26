@@ -6,7 +6,7 @@ import { DiaryDay } from '../../api/models/diary.i';
 import { Member } from '../../api/models/nutrition.i';
 import { SessionService } from '../../services/session.service';
 import { ToastService } from '../../services/toast.service';
-import { makeChoices, makeDay, makeEntry, makeMember, makeSnacks } from '../../testing';
+import { makeChoices, makeDay, makeEntry, makeMember, makeSnacks, makeUsualMeal } from '../../testing';
 import { DiaryComponent } from './diary.component';
 
 describe('DiaryComponent', () => {
@@ -228,6 +228,49 @@ describe('DiaryComponent', () => {
         http.expectOne('/api/snacks/2/eat').flush(makeEntry());
         await answer('/api/diary/1/2026-12-26');
         http.expectOne('/api/snacks');
+    });
+
+    it('adds a usual meal to the day shown', async () => {
+        await open();
+        await answer('/api/diary/1/2026-12-26');
+        await click('.pick-btn');
+        http.expectOne('/api/diary/1/choices').flush({ ...makeChoices(), usual: [makeUsualMeal()] });
+        await fixture.whenStable();
+        await click('.choice');
+        await click('.add-btn');
+        const request = http.expectOne('/api/usual-meals/4/eat');
+        expect(request.request.body).toEqual({ member_id: 1, day: '2026-12-26', meal: 'lunch', count: 2, grams: [150] });
+        request.flush(makeEntry());
+        await answer('/api/diary/1/2026-12-26');
+        expect(page.querySelector('app-dish-picker')).toBeNull();
+    });
+
+    it('keeps a meal as a usual one', async () => {
+        await open();
+        await answer('/api/diary/1/2026-12-26');
+        await click('.keep-entry');
+        const request = http.expectOne('/api/usual-meals');
+        expect(request.request.body).toMatchObject({ title: 'Fish', recipe_id: null, count: null });
+        expect(request.request.body.items[0]).toEqual({ name: 'Salmon', grams: 400, grams_source: 'amount' });
+        request.flush('', { status: 409, statusText: 'Conflict' });
+        await fixture.whenStable();
+        await click('.keep-entry');
+        http.expectOne('/api/usual-meals').flush(makeUsualMeal());
+        await fixture.whenStable();
+        expect(toasts).toEqual(['There is already a usual meal with this name', 'Saved to your usual meals']);
+    });
+
+    it('does not offer that for a meal that is usual already', async () => {
+        await open();
+        await answer('/api/diary/1/2026-12-26', makeDay({ entries: [makeEntry({ usual_id: 4 })] }));
+        expect(page.querySelector('.keep-entry')).toBeNull();
+    });
+
+    it('does not offer that for a portion of a recipe', async () => {
+        await open();
+        await answer('/api/diary/1/2026-12-26', makeDay({ entries: [makeEntry({ recipe_id: 7 })] }));
+        expect(page.querySelector('.keep-entry')).toBeNull();
+        expect(page.querySelector('.edit-entry')).not.toBeNull();
     });
 
     it('repeats a portion as the same recipe', async () => {

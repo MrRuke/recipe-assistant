@@ -1,5 +1,6 @@
 import { Macros } from './all.i';
 import { FoodValues, Meal, NutritionItem } from './nutrition.i';
+import { UsualMeal } from './usual-meal.i';
 
 export interface EatenFood {
     name: string;
@@ -21,6 +22,8 @@ export interface DiaryMeal {
 export interface DiaryEntry {
     id: number;
     recipe_id?: number | null;
+    /** Set when it was picked from the usual meals. */
+    usual_id?: number | null;
     /** Set when it came from the snack fridge. */
     snack_id?: number | null;
     day: string;
@@ -49,6 +52,7 @@ export interface MealToRead {
 
 /** What a person can add with a few taps. */
 export interface DiaryChoices {
+    usual: UsualMeal[];
     recipes: RecipeChoice[];
     meals: MealChoice[];
 }

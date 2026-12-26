@@ -365,6 +365,27 @@ export const RUSSIAN = {
     'Could not save this person': 'Не удалось сохранить данные',
     'Could not remove this person': 'Не удалось удалить человека',
 
+    // Usual meals
+    'Usual meals': 'Наши блюда',
+    'New usual meal': 'Новое блюдо',
+    'Edit usual meal': 'Изменить блюдо',
+    'Add a usual meal': 'Добавить блюдо',
+    'What you always eat the same way: a recipe with its sides, or just coffee with milk. Prepare it here, then pick it in the diary under "Choose a dish".':
+        'То, что вы всегда едите одинаково: рецепт с гарниром или просто кофе с молоком. Подготовьте блюдо здесь, а потом выбирайте его в дневнике через «Выбрать блюдо».',
+    'Start from a recipe, if it has one': 'Начните с рецепта, если он есть',
+    'Without a recipe': 'Без рецепта',
+    'portions, {n} kcal': 'порц., {n} ккал',
+    'What is in it?': 'Что в него входит?',
+    'Check it before saving': 'Проверьте перед сохранением',
+    'No usual meals yet.': 'Блюд пока нет.',
+    'Its recipe was deleted. Change the meal to use it again.': 'Рецепт удалён. Измените блюдо, чтобы снова его выбирать.',
+    'Its recipe has no calories or number of portions yet.': 'У рецепта ещё нет калорий или числа порций.',
+    'Complete the recipe first: it needs calories and a number of portions': 'Сначала дополните рецепт: нужны калории и число порций',
+    'There is already a usual meal with this name': 'Блюдо с таким названием уже есть',
+    'Saved to your usual meals': 'Сохранено в «Наши блюда»',
+    'Save as usual': 'В наши блюда',
+    'Prepare usual meals': 'Подготовить наши блюда',
+
     // Our products
     'Our products': 'Наши продукты',
     'Our product': 'Наш продукт',

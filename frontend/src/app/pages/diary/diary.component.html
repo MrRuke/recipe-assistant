@@ -45,7 +45,7 @@
     }
 
     @if (picking()) {
-    <app-dish-picker [memberId]="person()!" [saving]="saving()" (portion)="addPortion($event)" (repeated)="addAgain($event)"
+    <app-dish-picker [memberId]="person()!" [saving]="saving()" (usual)="addUsual($event)" (portion)="addPortion($event)" (repeated)="addAgain($event)"
         (closed)="picking.set(false)" />
     }
 
@@ -61,6 +61,9 @@
         <div class="entry-actions">
             @if (!entry.snack_id) {
             <button type="button" class="plain-btn repeat-entry" [disabled]="saving()" (click)="repeat(entry)">{{ t('Eat again') }}</button>
+            @if (!entry.recipe_id && !entry.usual_id) {
+            <button type="button" class="plain-btn keep-entry" [disabled]="saving()" (click)="keep(entry)">{{ t('Save as usual') }}</button>
+            }
             <button type="button" class="plain-btn edit-entry" (click)="edit(entry)">{{ t('Edit') }}</button>
             }
             <button type="button" class="plain-btn icon-btn delete-entry" (click)="remove(entry)"

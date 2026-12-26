@@ -213,6 +213,32 @@ class DiaryMealInput(BaseModel):
     recipe_id: int | None = None
 
 
+class UsualMealInput(BaseModel):
+    title: RequiredText
+    # Portions of a saved recipe, foods, or both.
+    recipe_id: int | None = None
+    count: float | None = Field(None, gt=0, le=100)
+    items: list[EatenFoodInput] = Field(default=[], max_length=100)
+
+    @model_validator(mode="after")
+    def has_something(self) -> Self:
+        if self.recipe_id is None and not self.items:
+            raise ValueError("choose a recipe or add a food")
+        if self.recipe_id is not None and self.count is None:
+            raise ValueError("say how many portions")
+        return self
+
+
+class EatUsualMealInput(BaseModel):
+    member_id: int
+    day: date
+    meal: Meal
+    # Portions of the recipe, when the meal has one.
+    count: float | None = Field(None, gt=0, le=100)
+    # For each food in order; 0 leaves it out this time.
+    grams: list[Annotated[float, Field(ge=0, le=5000)]]
+
+
 class DiaryPortionInput(BaseModel):
     recipe_id: int
     member_ids: list[int] = Field(min_length=1)

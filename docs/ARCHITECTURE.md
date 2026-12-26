@@ -53,6 +53,7 @@ See the [design](superpowers/specs/2026-12-26-ask-and-portion-design.md).
 | [`app/food_db.py`](../app/food_db.py) | USDA list, search, and the household's food list |
 | [`app/food_names.py`](../app/food_names.py) | Which names mean the same food; labels written into a name |
 | [`app/products.py`](../app/products.py), [`app/routers/products.py`](../app/routers/products.py) | The household's own products, and calories written in the diary ([design](superpowers/specs/2026-12-26-products-and-snacks-design.md)) |
+| [`app/usual_meals.py`](../app/usual_meals.py), [`app/routers/usual_meals.py`](../app/routers/usual_meals.py) | Meals prepared in advance: a recipe with its sides, or foods ([design](superpowers/specs/2026-12-26-usual-meals-design.md)) |
 | [`app/routers/snacks.py`](../app/routers/snacks.py) | The snack fridge; eating a snack moves it to the diary |
 | [`app/food_ai.py`](../app/food_ai.py) | Gemini: amounts to grams, ingredient names to USDA entries |
 | [`app/routers/foods.py`](../app/routers/foods.py) | Food search and corrections |
@@ -83,11 +84,13 @@ See the [design](superpowers/specs/2026-12-26-ask-and-portion-design.md).
 | [`services/photo.service.ts`](../frontend/src/app/services/photo.service.ts) | Shrinks a photo and drops its location before it is sent |
 | [`pages/people/`](../frontend/src/app/pages/people/) | Add, edit and remove people |
 | [`pages/products/`](../frontend/src/app/pages/products/) | "Our products": label values and the words they stand for |
+| [`pages/usual-meals/`](../frontend/src/app/pages/usual-meals/) | Prepare usual meals; uses the meal entry of the diary for the foods |
+| [`components/recipe-setup/`](../frontend/src/app/components/recipe-setup/) | Asks for the calories or number of portions a recipe still lacks |
 | [`components/snacks/`](../frontend/src/app/components/snacks/) | The snack fridge, on the Diary page |
 | [`components/nutrition-details/`](../frontend/src/app/components/nutrition-details/) | Calculate calories, show where they come from, correct them |
 | [`components/eaters/`](../frontend/src/app/components/eaters/), [`components/plates/`](../frontend/src/app/components/plates/) | Choose people and meal; show each portion |
 | [`components/portions/`](../frontend/src/app/components/portions/) | Share a saved dish between people, and adapt its amounts to them |
-| [`components/dish-picker/`](../frontend/src/app/components/dish-picker/) | Choose a saved recipe or an earlier meal for the diary |
+| [`components/dish-picker/`](../frontend/src/app/components/dish-picker/) | Choose a usual meal, a saved recipe or an earlier meal for the diary |
 | [`frontend/public/`](../frontend/public/) | Icons and `manifest.json`, so that a phone can put the app on its home screen. There is no service worker: the app needs a connection |
 | [`components/card.component/`](../frontend/src/app/components/card.component/) | Recipe display |
 | [`components/macros/`](../frontend/src/app/components/macros/) | Protein, fat and carbs with a bar of their share of calories |
@@ -125,7 +128,7 @@ Prefix: `/api/recipes`
 | `GET` `POST` | `/favorites/{id}/adapted` | Preview new amounts for people and a meal; save them as a new recipe |
 | `DELETE` | `/favorites/{id}` | Delete favorite |
 
-Outside that prefix: `GET POST PUT DELETE /api/products` and `/api/snacks` (with `POST /api/snacks/{id}/eat`), `GET /api/foods/usda?q=`, `PUT /api/foods`, `GET POST PUT DELETE /api/household/members`, and the diary under `/api/diary` (see its [design](superpowers/specs/2026-12-26-food-diary-design.md), and [picking a dish](superpowers/specs/2026-12-26-pick-in-diary-design.md) for `/{member_id}/choices`).
+Outside that prefix: `GET POST PUT DELETE /api/products` and `/api/snacks` (with `POST /api/snacks/{id}/eat`), the same for `/api/usual-meals` (with `POST /{id}/eat`), `GET /api/foods/usda?q=`, `PUT /api/foods`, `GET POST PUT DELETE /api/household/members`, and the diary under `/api/diary` (see its [design](superpowers/specs/2026-12-26-food-diary-design.md), and [picking a dish](superpowers/specs/2026-12-26-pick-in-diary-design.md) for `/{member_id}/choices`).
 
 Health: `GET /` → `{"message": "API works"}`.
 
@@ -151,6 +154,7 @@ saved_recipes (
 - `weights`: one per person and day. Saving one writes the smoothed weight to `household_members.weight_kg`. An accepted suggestion is stored there as `adjustment_kcal`; `kcal_since` marks when the target, goal or activity last changed.
 - `shopping_items`: one list for the family. `amounts_json` holds the amounts as written; they are added up on reading
 - `products`: the household's own foods, per 100 g, with the words that mean them in `words_json`. `saved_at` against `foods.corrected_at` decides which choice came later. Always look values up through `load_foods()`, which knows this order
+- `usual_meals`: `meal_json` has the shape of a diary meal, plus the `recipe` it starts from and the `amounts` each person ate last
 - `snacks`: values per piece and how many are at home; at zero a row stays, to be bought again
 - `diary_entries`: one row per meal, with `member_id`, `day` (local date), `meal` and `meal_json`. The JSON has the same shape as a recipe (`title`, `ingredients` with grams), so `recipe_nutrition` counts it on every read. Deleted together with the person.
 

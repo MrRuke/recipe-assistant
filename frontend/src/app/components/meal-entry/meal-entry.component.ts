@@ -41,7 +41,11 @@ export class MealEntryComponent implements OnInit {
 
     protected t = this.language.t;
     /** A saved meal to change; null for a new one. */
-    entry = input<DiaryEntry | null>(null);
+    entry = input<Pick<DiaryEntry, 'title' | 'meal' | 'items'> | null>(null);
+    /** Prepares a usual meal instead of one for the diary. */
+    usual = input(false);
+    /** Portions of a recipe that belong to the meal besides its foods. */
+    base = input<{ title: string; kcal: number } | null>(null);
     saving = input(false);
     save = output<DiaryMeal>();
     cancelled = output<void>();
@@ -59,7 +63,7 @@ export class MealEntryComponent implements OnInit {
     /** The food whose values are being replaced. */
     protected editing = signal<number | null>(null);
     protected total = computed(() =>
-        Math.round(this.foods().reduce((sum, { grams, food }) => sum + grams * food.kcal / 100, 0)));
+        Math.round(this.foods().reduce((sum, { grams, food }) => sum + grams * food.kcal / 100, this.base()?.kcal ?? 0)));
 
     ngOnInit(): void {
         const entry = this.entry();
@@ -95,7 +99,8 @@ export class MealEntryComponent implements OnInit {
                     return;
                 }
                 this.foods.update(foods => [...foods, ...found]);
-                if (!this.title()) this.title.set(title);
+                const base = this.base()?.title;
+                if (!this.title()) this.title.set(base ? `${base} + ${title}` : title);
                 this.text.set('');
                 this.photo.set(null);
             },
@@ -133,8 +138,9 @@ export class MealEntryComponent implements OnInit {
 
     protected confirm(): void {
         const items = toStore(this.foods());
-        if (!items.length || this.saving()) return;
-        this.save.emit({ meal: this.meal(), title: this.title().trim() || items[0].name, items });
+        const name = this.title().trim() || this.base()?.title || items[0]?.name;
+        if (!name || this.saving()) return;
+        this.save.emit({ meal: this.meal(), title: name, items });
     }
 
     protected kcal({ grams, food }: DraftFood): number {

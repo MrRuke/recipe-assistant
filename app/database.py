@@ -118,6 +118,15 @@ def init_sqlite():
             count INTEGER NOT NULL
         )
     """)
+    # Meals always eaten the same way. Calories are worked out on every read.
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS usual_meals (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title_key TEXT NOT NULL UNIQUE,
+            title TEXT NOT NULL,
+            meal_json TEXT NOT NULL
+        )
+    """)
     # When a food was corrected, to tell whether a product came later.
     if not any(
         r[1] == "corrected_at" for r in cursor.execute("PRAGMA table_info(foods)")

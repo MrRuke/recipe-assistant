@@ -10,6 +10,7 @@ from .routers import (
     recipes,
     shopping,
     snacks,
+    usual_meals,
     weight,
 )
 
@@ -25,6 +26,7 @@ for router in (
     shopping.router,
     products.router,
     snacks.router,
+    usual_meals.router,
 ):
     app.include_router(router, dependencies=[Depends(current_user)])
 

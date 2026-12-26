@@ -2,8 +2,10 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DiaryChoices, DiaryMeal, DiaryPortion } from '../../api/models/diary.i';
+import { provideRouter } from '@angular/router';
+import { EatenUsualMeal } from '../../api/models/usual-meal.i';
 import { ToastService } from '../../services/toast.service';
-import { makeChoices, makeFavorite } from '../../testing';
+import { makeChoices, makeFavorite, makeUsualMeal } from '../../testing';
 import { DishPickerComponent } from './dish-picker.component';
 
 describe('DishPickerComponent', () => {
@@ -13,6 +15,7 @@ describe('DishPickerComponent', () => {
     let toasts: string[];
     let portions: DiaryPortion[];
     let meals: DiaryMeal[];
+    let usual: EatenUsualMeal[];
 
     beforeEach(() => {
         vi.useFakeTimers({ toFake: ['Date'] });
@@ -27,16 +30,18 @@ describe('DishPickerComponent', () => {
     }
 
     async function show(choices?: DiaryChoices): Promise<void> {
-        TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+        TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
         http = TestBed.inject(HttpTestingController);
         toasts = [];
         portions = [];
         meals = [];
+        usual = [];
         TestBed.inject(ToastService).getToast$().subscribe(toast => toasts.push(toast.msg));
         fixture = TestBed.createComponent(DishPickerComponent);
         fixture.componentRef.setInput('memberId', 1);
         fixture.componentInstance.portion.subscribe(portion => portions.push(portion));
         fixture.componentInstance.repeated.subscribe(meal => meals.push(meal));
+        fixture.componentInstance.usual.subscribe(meal => usual.push(meal));
         page = fixture.nativeElement;
         await answer(choices);
     }
@@ -86,6 +91,45 @@ describe('DishPickerComponent', () => {
         expect(meals).toEqual([{
             meal: 'breakfast', title: 'Porridge', items: [{ name: 'Oats', grams: 60, grams_source: 'own' }],
         }]);
+    });
+
+    it('adds a usual meal with the amounts of today', async () => {
+        await show({ ...makeChoices(), usual: [makeUsualMeal()] });
+        expect(names()[0]).toBe('Meatballs with rice');
+        expect(page.querySelector('.choice')?.textContent).toContain('580 kcal');
+        await click('.choice');
+        expect(page.querySelector('.sum')?.textContent).toContain('580 kcal');
+        await click('.less');
+        await enter('.grams', '100');
+        expect(page.querySelector('.sum')?.textContent).toContain('420 kcal');
+        await click('.add-btn');
+        expect(usual).toEqual([{ id: 4, meal: 'lunch', count: 1.5, grams: [100] }]);
+    });
+
+    it('leaves out a food without grams, but not everything', async () => {
+        const coffee = makeUsualMeal({ title: 'Coffee', recipe: null, calories: 180 });
+        coffee.items.push({ ...coffee.items[0], name: 'Milk' });
+        await show({ ...makeChoices(), usual: [coffee] });
+        await click('.choice');
+        expect(page.querySelector('app-stepper')).toBeNull();
+        await enter('.grams', '');
+        await click('.add-btn');
+        expect(usual).toEqual([{ id: 4, meal: 'lunch', count: null, grams: [0, 150] }]);
+        page.querySelectorAll<HTMLInputElement>('.grams').forEach(field => {
+            field.value = '0';
+            field.dispatchEvent(new Event('input'));
+        });
+        await fixture.whenStable();
+        expect(page.querySelector<HTMLButtonElement>('.add-btn')!.disabled).toBe(true);
+    });
+
+    it('does not add a usual meal whose recipe was deleted', async () => {
+        const meal = makeUsualMeal({ calories: null });
+        Object.assign(meal.recipe!, { missing: true, dish_kcal: null });
+        await show({ ...makeChoices(), usual: [meal] });
+        await click('.choice');
+        expect(page.querySelector('.add-btn')).toBeNull();
+        expect(page.querySelector('.details a')?.getAttribute('href')).toBe('/usual-meals');
     });
 
     it('finds dishes by a part of the name', async () => {
@@ -158,7 +202,7 @@ describe('DishPickerComponent', () => {
     });
 
     it('explains an empty list', async () => {
-        await show({ recipes: [], meals: [] });
+        await show({ usual: [], recipes: [], meals: [] });
         expect(page.textContent).toContain('No saved recipes or earlier meals yet.');
     });
 });

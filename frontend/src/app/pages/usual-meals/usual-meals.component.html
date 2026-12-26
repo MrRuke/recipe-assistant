@@ -1,0 +1,60 @@
+<div class="panel">
+    @if (editing(); as meal) {
+    <button type="button" class="plain-btn back-btn" (click)="editing.set(null)"><app-icon name="back" /> {{ t('Go back') }}</button>
+    <h2>{{ t(meal === 'new' ? 'New usual meal' : 'Edit usual meal') }}</h2>
+
+    @if (recipes(); as saved) {
+    <div class="from-recipe">
+        <label for="recipe">{{ t('Start from a recipe, if it has one') }}</label>
+        <select id="recipe" class="recipe" #recipeField (change)="choose(recipeField.value)">
+            <option value="" [selected]="!recipe()">{{ t('Without a recipe') }}</option>
+            @for (option of saved; track option.id) {
+            <option [value]="option.id" [selected]="option.id === recipe()?.id">{{ option.recipe_data.title }}</option>
+            }
+        </select>
+        @if (recipe(); as chosen) {
+        @if (base(); as portions) {
+        <div class="portions">
+            <app-stepper [value]="count()" [canAdd]="count() + 0.5 <= servings()!" [name]="portions.title" (changed)="changeCount($event)" />
+            <span>{{ t('portions, {n} kcal', { n: number(round(portions.kcal)) }) }}</span>
+        </div>
+        } @else {
+        <app-recipe-setup [recipeId]="chosen.id" [counted]="!!dishKcal()" (changed)="updateRecipe($event)" />
+        }
+        }
+    </div>
+
+    <app-meal-entry [usual]="true" [base]="base()" [entry]="entry()" [saving]="saving()"
+        (save)="save($event)" (cancelled)="editing.set(null)" />
+    } @else {
+    <p class="hint">{{ t('Loading...') }}</p>
+    }
+    } @else {
+    <h2>{{ t('Usual meals') }}</h2>
+    <p class="hint">{{ t('What you always eat the same way: a recipe with its sides, or just coffee with milk. Prepare it here, then pick it in the diary under "Choose a dish".') }}</p>
+    <button type="button" class="add-usual" (click)="open(null)">{{ t('Add a usual meal') }}</button>
+
+    @for (meal of meals(); track meal.id) {
+    <div class="usual">
+        <div class="about">
+            <strong>{{ meal.title }}</strong>
+            @if (meal.calories !== null) { <span>{{ meal.calories }} {{ t('kcal') }}</span> }
+            <small>
+                @if (meal.recipe; as part) { <span>{{ part.title }} × {{ number(part.count) }}</span> }
+                @for (item of meal.items; track $index) { <span>{{ item.name }} {{ number(item.grams!) }} {{ t('g') }}</span> }
+            </small>
+            @if (meal.recipe?.missing) {
+            <small class="warning">{{ t('Its recipe was deleted. Change the meal to use it again.') }}</small>
+            } @else if (meal.calories === null) {
+            <small class="warning">{{ t('Its recipe has no calories or number of portions yet.') }}</small>
+            }
+        </div>
+        <button type="button" class="plain-btn edit-usual" (click)="open(meal)">{{ t('Edit') }}</button>
+        <button type="button" class="plain-btn icon-btn delete-usual" (click)="remove(meal)"
+            [attr.aria-label]="t('Remove {name}', { name: meal.title })"><app-icon name="trash" /></button>
+    </div>
+    } @empty {
+    @if (meals()) { <p class="hint">{{ t('No usual meals yet.') }}</p> }
+    }
+    }
+</div>

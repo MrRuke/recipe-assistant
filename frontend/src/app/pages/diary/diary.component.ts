@@ -1,10 +1,13 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Observable, Subscription } from 'rxjs';
 import { DiaryService } from '../../api/diary.service';
 import { DiaryDay, DiaryEntry, DiaryMeal, DiaryPortion } from '../../api/models/diary.i';
 import { Member } from '../../api/models/nutrition.i';
+import { EatenUsualMeal } from '../../api/models/usual-meal.i';
 import { NutritionService } from '../../api/nutrition.service';
+import { UsualMealService } from '../../api/usual-meal.service';
 import { DishPickerComponent } from '../../components/dish-picker/dish-picker.component';
 import { IconComponent } from '../../components/icon/icon.component';
 import { MacrosComponent } from '../../components/macros/macros.component';
@@ -29,6 +32,7 @@ const LAST_PERSON = 'diary-person';
 export class DiaryComponent implements OnInit {
     private diaryService = inject(DiaryService);
     private nutritionService = inject(NutritionService);
+    private usualMealService = inject(UsualMealService);
     private session = inject(SessionService);
     private toastService = inject(ToastService);
     private language = inject(LanguageService);
@@ -133,6 +137,27 @@ export class DiaryComponent implements OnInit {
 
     protected addAgain(meal: DiaryMeal): void {
         this.addPicked(this.diaryService.add(this.person()!, this.day(), meal));
+    }
+
+    protected addUsual(meal: EatenUsualMeal): void {
+        this.addPicked(this.usualMealService.eat(this.person()!, this.day(), meal));
+    }
+
+    /** Keeps a meal of the diary as a usual one. */
+    protected keep(entry: DiaryEntry): void {
+        if (this.saving()) return;
+        this.saving.set(true);
+        const items = toStore(toEaten(entry.items));
+        this.usualMealService.add({ title: entry.title, items, recipe_id: null, count: null }).subscribe({
+            next: () => {
+                this.saving.set(false);
+                this.toastService.show(this.t('Saved to your usual meals'), 'success');
+            },
+            error: (err: HttpErrorResponse) => {
+                this.saving.set(false);
+                this.report(err, err.status === 409 ? 'There is already a usual meal with this name' : 'Could not save the meal');
+            },
+        });
     }
 
     private addPicked(request: Observable<DiaryEntry>): void {

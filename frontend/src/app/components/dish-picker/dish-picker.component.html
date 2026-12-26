@@ -12,6 +12,55 @@
 <input class="search" type="search" #words [value]="search()" (input)="search.set(words.value)"
     [placeholder]="t('Search by name')" [attr.aria-label]="t('Search by name')">
 
+@if (usualMeals().shown.length) {
+<h4>{{ t('Usual meals') }}</h4>
+<ul class="usual">
+    @for (dish of usualMeals().shown; track dish.id) {
+    <li [class.open]="selected() === usualKey(dish)">
+        <button type="button" class="plain-btn choice" [attr.aria-expanded]="selected() === usualKey(dish)" (click)="selectUsual(dish)">
+            <span class="name">{{ dish.title }}</span>
+            <small>
+                @if (dish.calories === null) { {{ t('Calories not calculated yet') }} } @else { {{ dish.calories }} {{ t('kcal') }} }
+            </small>
+        </button>
+        @if (selected() === usualKey(dish)) {
+        <div class="details">
+            @if (dish.recipe?.missing) {
+            <p>{{ t('Its recipe was deleted. Change the meal to use it again.') }} <a routerLink="/usual-meals">{{ t('Usual meals') }}</a></p>
+            } @else if (dish.recipe && (!dish.recipe.dish_kcal || !dish.recipe.servings)) {
+            <app-recipe-setup [recipeId]="dish.recipe.recipe_id" [counted]="!!dish.recipe.dish_kcal" (changed)="reload()" />
+            } @else {
+            @if (dish.recipe; as part) {
+            <div class="line part">
+                <span class="name">{{ part.title }}</span>
+                <app-stepper [value]="count(part)" [canAdd]="count(part) + 0.5 <= part.servings!" [name]="part.title"
+                    (changed)="changeCount(part, $event)" />
+            </div>
+            }
+            @for (item of dish.items; track $index) {
+            <label class="line part">
+                <span class="name">{{ item.name }}</span>
+                <span class="weight"><input class="grams" type="number" min="0" max="5000" step="any" #field [value]="item.grams"
+                    (input)="setGrams($index, field)"> {{ t('g') }}</span>
+            </label>
+            }
+            <strong class="sum">{{ usualKcal(dish) }} {{ t('kcal') }}</strong>
+            <div class="line">
+                <select #mealField [attr.aria-label]="t('Meal')" (change)="setMeal(mealField.value)">
+                    @for (option of mealNames; track option) {
+                    <option [value]="option" [selected]="option === meal()">{{ t(option) }}</option>
+                    }
+                </select>
+                <button type="button" class="add-btn" [disabled]="saving() || !hasFood(dish)" (click)="addUsual(dish)">{{ t('Add to the diary') }}</button>
+            </div>
+            }
+        </div>
+        }
+    </li>
+    }
+</ul>
+}
+
 @if (recipes().shown.length) {
 <h4>{{ t('Our recipes') }}</h4>
 <ul class="recipes">
@@ -27,15 +76,8 @@
         </button>
         @if (selected() === recipe.recipe_id) {
         <div class="details">
-            @if (!recipe.dish_kcal) {
-            <button type="button" class="calculate" [disabled]="busy()" (click)="calculate(recipe)">
-                {{ t(busy() ? 'Calculating...' : 'Calculate calories') }}</button>
-            } @else if (!recipe.servings) {
-            <form class="line" novalidate (submit)="$event.preventDefault(); saveServings(recipe, servings)">
-                <label for="servings">{{ t('How many portions does it make?') }}</label>
-                <input id="servings" class="servings" type="number" min="1" max="1000" step="1" #servings>
-                <button type="submit" class="save-servings" [disabled]="busy()">{{ t('Save') }}</button>
-            </form>
+            @if (!recipe.dish_kcal || !recipe.servings) {
+            <app-recipe-setup [recipeId]="recipe.recipe_id" [counted]="!!recipe.dish_kcal" (changed)="reload()" />
             } @else {
             <div class="line">
                 <app-stepper [value]="count(recipe)" [canAdd]="count(recipe) + 0.5 <= recipe.servings" [name]="recipe.title"
@@ -84,10 +126,14 @@
 </ul>
 }
 
-@if (recipes().more || meals().more) {
+@if (usualMeals().more || recipes().more || meals().more) {
 <button type="button" class="plain-btn show-all" (click)="showAll.set(true)">{{ t('Show all') }}</button>
 }
-@if (!recipes().shown.length && !meals().shown.length) {
+@if (!usualMeals().shown.length && !recipes().shown.length && !meals().shown.length) {
 <p class="nothing">{{ t('Nothing found') }}</p>
 }
+}
+
+@if (!loading()) {
+<p class="prepare"><a routerLink="/usual-meals">{{ t('Prepare usual meals') }}</a></p>
 }

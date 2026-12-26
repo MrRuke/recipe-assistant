@@ -19,6 +19,7 @@ Phased plan to a household-aware, per-person portion assistant. See [PRODUCT_VIS
 | **P3h** | Pick a dish in the diary | Saved recipes and earlier meals added without AI |
 | **P3i** | Shopping list | One shared list from recipes and by hand, ticked off in the shop |
 | **P3j** | Products and snacks | Label values for foods the household buys; a snack fridge in the diary |
+| **P3k** | Usual meals | Meals prepared in advance and picked in the diary |
 | **P4** | Later enhancements | Better cookbooks, meal plans |
 
 ```mermaid
@@ -35,7 +36,8 @@ flowchart LR
   P3g --> P3h[P3h Pick a dish]
   P3h --> P3i[P3i Shopping]
   P3i --> P3j[P3j Products]
-  P3j --> P4[P4 Later]
+  P3j --> P3k[P3k Usual meals]
+  P3k --> P4[P4 Later]
 ```
 
 ## Open decisions
@@ -112,6 +114,12 @@ One list for the family, filled from recipes or by hand ([design](superpowers/sp
 ## P3j — Our products and the snack fridge (done 2026-12-26)
 
 Label values win over the USDA database in recipes and the diary, and snacks at home can be picked for what is left of the day ([design](superpowers/specs/2026-12-26-products-and-snacks-design.md)).
+
+---
+
+## P3k — Usual meals (done 2026-12-26)
+
+A recipe with its sides, or something small like coffee with milk, is prepared once and then picked in the diary with each person's own amounts ([design](superpowers/specs/2026-12-26-usual-meals-design.md)).
 
 ---
 

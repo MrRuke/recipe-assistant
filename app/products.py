@@ -58,7 +58,7 @@ def store_product(
             sqlite_conn.execute(
                 f"UPDATE products SET {changes} WHERE id = ?", (*row, product_id)
             )
-        _keep_diary(before)
+        _keep_meals(before)
     return next(p for p in load_products() if p["id"] == product_id)
 
 
@@ -66,28 +66,29 @@ def remove_product(product_id: int) -> None:
     before = load_foods()
     with sqlite_conn:
         sqlite_conn.execute("DELETE FROM products WHERE id = ?", (product_id,))
-        _keep_diary(before)
+        _keep_meals(before)
 
 
-def _keep_diary(before) -> None:
+def _keep_meals(before) -> None:
     """Meals that counted with a product keep its values when it no longer fits them."""
     after = load_foods()
-    for entry_id, text in sqlite_conn.execute(
-        "SELECT id, meal_json FROM diary_entries"
-    ).fetchall():
-        eaten, changed = json.loads(text), False
-        for row in eaten["ingredients"]:
-            key = food_key(row["name"])
-            old, new = before.product(key), after.product(key)
-            if row.get("values") or not old or (new and new["id"] == old["id"]):
-                continue
-            row["values"] = {value: old[value] for value in VALUES}
-            changed = True
-        if changed:
-            sqlite_conn.execute(
-                "UPDATE diary_entries SET meal_json = ? WHERE id = ?",
-                (json.dumps(eaten, ensure_ascii=False), entry_id),
-            )
+    for table in ("diary_entries", "usual_meals"):
+        for meal_id, text in sqlite_conn.execute(
+            f"SELECT id, meal_json FROM {table}"
+        ).fetchall():
+            eaten, changed = json.loads(text), False
+            for row in eaten["ingredients"]:
+                key = food_key(row["name"])
+                old, new = before.product(key), after.product(key)
+                if row.get("values") or not old or (new and new["id"] == old["id"]):
+                    continue
+                row["values"] = {value: old[value] for value in VALUES}
+                changed = True
+            if changed:
+                sqlite_conn.execute(
+                    f"UPDATE {table} SET meal_json = ? WHERE id = ?",
+                    (json.dumps(eaten, ensure_ascii=False), meal_id),
+                )
 
 
 def use_written_calories(eaten: dict, text: str) -> None:

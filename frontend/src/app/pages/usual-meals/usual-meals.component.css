@@ -1,0 +1,81 @@
+.usual {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 18px 22px;
+    border-radius: var(--radius-m);
+    background: var(--peach);
+}
+
+.usual button {
+    background: var(--panel);
+}
+
+.about {
+    flex: 1 1 220px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.about > * {
+    display: block;
+}
+
+.about strong {
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+small {
+    color: var(--ink-soft);
+}
+
+small span:not(:last-child)::after {
+    content: ', ';
+}
+
+.warning {
+    color: var(--warning);
+    font-weight: 600;
+}
+
+.add-usual {
+    margin: 20px 0 8px;
+}
+
+.back-btn {
+    margin-bottom: 18px;
+}
+
+.from-recipe {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.from-recipe label {
+    margin: 0;
+}
+
+.portions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+}
+
+@media (max-width: 640px) {
+    .add-usual {
+        width: 100%;
+    }
+
+    .about {
+        flex-basis: 100%;
+    }
+
+    .edit-usual {
+        flex: 1;
+    }
+}

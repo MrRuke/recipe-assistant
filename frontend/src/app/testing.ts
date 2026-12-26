@@ -4,6 +4,7 @@ import { Member, Nutrition } from './api/models/nutrition.i';
 import { Product } from './api/models/product.i';
 import { ShoppingItem } from './api/models/shopping.i';
 import { Snack } from './api/models/snack.i';
+import { UsualMeal } from './api/models/usual-meal.i';
 import { WeightLog } from './api/models/weight.i';
 
 /** An AI recipe as saved before own recipes existed. */
@@ -104,8 +105,22 @@ export function makeWeightLog(): WeightLog {
     };
 }
 
+/** Two of ten portions of a 2000 kcal dish, with 150 g of rice for 180 kcal. */
+export function makeUsualMeal(changes: Partial<UsualMeal> = {}): UsualMeal {
+    return {
+        id: 4, title: 'Meatballs with rice', calories: 580,
+        recipe: { recipe_id: 7, title: 'Meatballs', servings: 10, count: 2, dish_kcal: 2000, missing: false },
+        items: [{
+            name: 'Rice', amount: '', grams: 150, grams_source: 'amount', kcal: 180,
+            food: { name: 'Rice', source: 'own', usda_name: null, kcal: 120, protein_g: 2, fat_g: 0, carbs_g: 28 },
+        }],
+        ...changes,
+    };
+}
+
 export function makeChoices(): DiaryChoices {
     return {
+        usual: [],
         recipes: [
             { recipe_id: 7, title: 'Chicken for the week', servings: 10, count: 2, dish_kcal: 2000 },
             { recipe_id: 8, title: 'Borscht', servings: null, count: null, dish_kcal: 600 },

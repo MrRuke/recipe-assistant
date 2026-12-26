@@ -6,7 +6,7 @@ import { SavedRecipe } from './api/models/all.i';
 import { App } from './app';
 import { routes } from './routes';
 import { LanguageService } from './services/language.service';
-import { makeChoices, makeDay, makeEntry, makeFavorite, makeMember, makeNutrition, makeProduct, makeSnacks, makeWeightLog } from './testing';
+import { makeChoices, makeDay, makeEntry, makeFavorite, makeMember, makeNutrition, makeProduct, makeSnacks, makeUsualMeal, makeWeightLog } from './testing';
 
 /** Every screen must be fully Russian; only names from the test data may stay in Latin letters. */
 describe('Russian interface', () => {
@@ -55,7 +55,10 @@ describe('Russian interface', () => {
             http.match('/api/shopping').forEach(r => r.flush({ items: [{ id: 1, name: 'Еда', amount: '5 г', ticked: true }] }));
             http.match('/api/products').forEach(r => r.flush({ products: [makeProduct({ name: 'Сыр', words: ['сыр'] })] }));
             http.match('/api/snacks').forEach(r => r.flush({ snacks: makeSnacks().map(snack => ({ ...snack, name: 'Еда' })) }));
-            const choices = makeChoices();
+            const usual = makeUsualMeal({ title: 'Еда' });
+            usual.recipe!.title = usual.items[0].name = 'Еда';
+            http.match('/api/usual-meals').forEach(r => r.flush({ usual_meals: [usual] }));
+            const choices = { ...makeChoices(), usual: [usual] };
             [...choices.recipes, ...choices.meals].forEach(choice => choice.title = 'Еда');
             http.match('/api/diary/1/choices').forEach(r => r.flush(choices));
             http.match(r => /^\/api\/diary\/1\//.test(r.url)).forEach(r => r.flush(makeDay({
@@ -108,9 +111,13 @@ describe('Russian interface', () => {
         ['changing the password', '/people', ['.change-password']],
         ['products', '/products', []],
         ['new product', '/products', ['.add-product']],
+        ['usual meals', '/usual-meals', []],
+        ['new usual meal', '/usual-meals', ['.add-usual']],
+        ['usual meal to change', '/usual-meals', ['.edit-usual']],
+        ['a usual meal for the diary', '/diary', ['.pick-btn', '.usual .choice']],
         ['diary', '/diary', []],
         ['a snack to change', '/diary', ['.edit-snack']],
-        ['a dish for the diary', '/diary', ['.pick-btn', '.choice']],
+        ['a dish for the diary', '/diary', ['.pick-btn', '.recipes .choice']],
         ['a dish without portions', '/diary', ['.pick-btn', '.recipes li:nth-child(2) .choice']],
         ['a dish without calories', '/diary', ['.pick-btn', '.recipes li:nth-child(3) .choice']],
         ['an earlier meal', '/diary', ['.pick-btn', '.meals .choice']],

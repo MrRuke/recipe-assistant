@@ -17,6 +17,7 @@ from ..nutrition import (
 )
 from ..products import use_written_calories
 from ..schemas import DiaryMealInput, DiaryPortionInput, MealToRead
+from ..usual_meals import load_usual_meals
 from .household import find_member
 from .recipes import (
     counted_macros,
@@ -47,6 +48,7 @@ def to_entry(row: tuple, foods: dict) -> dict:
         "title": eaten["title"],
         "recipe_id": eaten.get("recipe_id"),
         "snack_id": eaten.get("snack_id"),
+        "usual_id": eaten.get("usual_id"),
         **nutrition,
     }
 
@@ -72,6 +74,20 @@ def checked_meal(form: DiaryMealInput) -> str:
     rows = [{**item.model_dump(exclude_none=True), "amount": ""} for item in form.items]
     source = {} if form.recipe_id is None else {"recipe_id": form.recipe_id}
     return meal_json(form.title, rows, **source)
+
+
+def portion_rows(recipe: dict, share: float) -> list[dict]:
+    """The weighed ingredients in this share of a dish."""
+    return [
+        {
+            "name": row["name"],
+            "amount": "",
+            "grams": round(row["grams"] * share, 1),
+            "grams_source": row["grams_source"],
+        }
+        for row in recipe["ingredients"]
+        if row.get("grams")
+    ]
 
 
 def add_entry(member_id: int, day: date, meal: str, eaten: str) -> dict:
@@ -103,9 +119,12 @@ def read_eaten_meal(req: MealToRead):
 # Before the route with a day, which would take "choices" for one.
 @router.get("/{member_id}/choices")
 async def get_choices(member_id: int):
-    """What this person can add with a few taps: saved recipes and earlier meals."""
+    """What this person can add with a few taps: usual meals, saved recipes
+    and earlier meals."""
     find_member(member_id)
     foods = load_foods()
+    usual_meals = load_usual_meals(foods, member_id)
+    listed = {food_key(meal["title"]) for meal in usual_meals}
     since = date.today() - LOOK_BACK
     rows = sqlite_conn.execute(
         f"SELECT {COLUMNS} FROM diary_entries "
@@ -122,6 +141,8 @@ async def get_choices(member_id: int):
             last_eaten[eaten["recipe_id"]] = order
             continue
         key = food_key(eaten["title"])
+        if key in listed:
+            continue
         times = meals[key]["times"] + 1 if key in meals else 1
         meals[key] = {"row": row, "times": times, "order": order}
     usual = sorted(meals.values(), key=lambda m: (m["times"], m["order"]), reverse=True)
@@ -134,6 +155,7 @@ async def get_choices(member_id: int):
     ]
     recipes.sort(key=lambda r: (last_eaten.get(r["id"], -1), r["id"]), reverse=True)
     return {
+        "usual": usual_meals,
         "recipes": [to_recipe_choice(recipe, member_id) for recipe in recipes],
         "meals": [to_meal_choice(meal["row"], foods) for meal in usual],
     }
@@ -220,16 +242,7 @@ async def add_portion(member_id: int, day: date, form: DiaryPortionInput):
         targets = [member["target_kcal"] for member in members]
         shares, _ = split_dish(calories, targets)
         share = next(s for m, s in zip(members, shares) if m["id"] == member_id)
-    rows = [
-        {
-            "name": row["name"],
-            "amount": "",
-            "grams": round(row["grams"] * share, 1),
-            "grams_source": row["grams_source"],
-        }
-        for row in recipe["ingredients"]
-        if row.get("grams")
-    ]
+    rows = portion_rows(recipe, share)
     eaten = meal_json(recipe["title"], rows, recipe_id=form.recipe_id)
     entry = add_entry(member_id, day, form.meal, eaten)
     if form.count is not None:

@@ -10,8 +10,9 @@ App for a two-person household (the owner and their wife). It should:
 6. Log weight and suggest small changes to the daily calories. Safety limits are in `app/weight.py`; do not loosen them without asking.
 7. Keep one shared shopping list, filled from recipes or by hand.
 8. Use the label values of products they often buy, and keep a list of snacks at home.
+9. Keep usual meals (a recipe with its sides, coffee with milk) to pick from in the diary.
 
-All eight work today. Adapting scales the whole dish; it does not change its balance.
+All nine work today. Adapting scales the whole dish; it does not change its balance.
 
 ## Where to look
 
